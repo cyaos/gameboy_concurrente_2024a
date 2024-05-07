@@ -1,0 +1,29 @@
+# Settings directories of VS Code text editor:
+.vscode
+
+# Compilation directories:
+bin/
+build/
+obj/
+out/
+
+# Binary files and executables:
+*.exe
+*.dll
+*.so
+*.dylib
+*.pyc
+
+# Files and directories of metadata of IDE's and text editors:
+.idea/
+*.sublime-workspace
+
+# Metadata files specific of some operating systems:
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Documentation directory:
+doc/
+
