@@ -16,11 +16,11 @@
  * @brief HTTPconnection handles all of a client's connections.
 */
 class HttpConnectionHandler{
-   protected:
+ protected:
   /// The vector of applications to be used in the webserver.
   std::vector<HttpApp*> applications;
 
-   private:
+ private:
   /**
    * @brief Handles a request made by a client.
    * 
@@ -51,7 +51,7 @@ class HttpConnectionHandler{
   */
   void setApplicationsVector(std::vector<HttpApp*> applications);
 
-   public:
+ public:
   /**
    * @brief Constructor.
    * @details Creates a new HttpHandler object.
