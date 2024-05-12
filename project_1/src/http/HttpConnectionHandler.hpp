@@ -16,11 +16,11 @@
  * @brief HTTPconnection handles all of a client's connections.
 */
 class HttpConnectionHandler{
-  protected:
+   protected:
   /// The vector of applications to be used in the webserver.
   std::vector<HttpApp*> applications;
 
-  private:
+   private:
   /**
    * @brief Handles a request made by a client.
    * 
@@ -28,7 +28,8 @@ class HttpConnectionHandler{
    * @param httpResponse the response to make.
    * @return bool true if handled, false otherwise.
    */
-  virtual bool handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  virtual bool handleHttpRequest(HttpRequest& httpRequest, 
+      HttpResponse& httpResponse);
   /**
    * @brief Route that provide an answer according to the URI value.
    * @details For example how numbers and homepage are not handled the same way.
@@ -50,7 +51,7 @@ class HttpConnectionHandler{
   */
   void setApplicationsVector(std::vector<HttpApp*> applications);
 
-  public:
+   public:
   /**
    * @brief Constructor.
    * @details Creates a new HttpHandler object.
@@ -67,6 +68,5 @@ class HttpConnectionHandler{
   */
   void handleClientConnection(Socket& client);
 };
-
 
 #endif

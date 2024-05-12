@@ -8,10 +8,10 @@
 HttpConnectionHandler::HttpConnectionHandler() {
 }
 
-HttpConnectionHandler::~HttpConnectionHandler(){
+HttpConnectionHandler::~HttpConnectionHandler() {
 }
 
-void HttpConnectionHandler::handleClientConnection(Socket& client){
+void HttpConnectionHandler::handleClientConnection(Socket& client) {
   while (true) {
   // Create an object that parses the HTTP request from the socket
     HttpRequest httpRequest(client);
@@ -48,7 +48,8 @@ void HttpConnectionHandler::handleClientConnection(Socket& client){
   }
 }
 
-bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse){
+bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest, 
+    HttpResponse& httpResponse) {
   // Print IP and port from client;
   const NetworkAddress& address = httpRequest.getNetworkAddress();
   Log::append(Log::INFO, "connection",
@@ -63,7 +64,8 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest, HttpResp
   return this->route(httpRequest, httpResponse);
 }
 
-bool HttpConnectionHandler::route(HttpRequest& httpRequest, HttpResponse& httpResponse){
+bool HttpConnectionHandler::route(HttpRequest& httpRequest,
+    HttpResponse& httpResponse) {
   // Traverse the chain of applications:
   for (size_t index = 0; index < this -> applications.size(); ++index) {
     // If this application handles the request:
@@ -77,7 +79,9 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest, HttpResponse& httpRe
   return this -> serveNotFound(httpRequest, httpResponse);  // false.
 }
 
-bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse){
+bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
+    HttpResponse& httpResponse) {
+  
   (void)httpRequest;
 
   // Set HTTP response metadata (headers)
@@ -101,7 +105,8 @@ bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest, HttpResponse
   return httpResponse.send();
 }
 
-void HttpConnectionHandler::setApplicationsVector(std::vector<HttpApp*> applications){
+void HttpConnectionHandler::setApplicationsVector(
+    std::vector<HttpApp*> applications) {
   // Set the applications vector
   this->applications = applications;
 }
