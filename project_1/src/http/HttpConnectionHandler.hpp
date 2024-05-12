@@ -9,6 +9,7 @@
 #include "Socket.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
+#include "HttpApp.hpp"
 
 
 /**
