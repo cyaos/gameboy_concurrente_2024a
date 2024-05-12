@@ -28,22 +28,20 @@ void FactWebApp::stop() {
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
   // If the home page was asked:
-  // if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
     return this -> serveHomepage(httpRequest, httpResponse);
   }
 
   // If the request starts with "fact/" is for this web app:
-  // if (httpRequest.getURI().rfind("/fact", 0) == 0) {
   if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
     return this -> serveFactorization(httpRequest, httpResponse);
   }
 
-  // Unrecognized request
+  // Unrecognized request:
   return false;
 }
 
-// TODO(you): Fix code redundancy in the following methods
+// TODO(you): Fix code redundancy in the following methods:
 
 bool FactWebApp::serveHomepage(HttpRequest& httpRequest
   , HttpResponse& httpResponse) {
@@ -66,7 +64,7 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest
     << "    <label for=\"number\">Number</label>\n"
 
     // TODO(you) el input hay que cambiarlo por uno de tipo texto, ya que de
-    // número sólo permite uno y texto más.
+    // número sólo permite un único input, mientras que texto más inputs.
     << "    <input type=\"number\" name=\"number\" required/>\n"
     << "    <button type=\"submit\">Factorize</button>\n"
     << "  </form>\n"
@@ -87,8 +85,8 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
   // If a number was asked in the form "/fact/1223"
   // or "/fact?number=1223"
   // TODO(you): URI can be a multi-value list, e.g: 100,2784,-53,200771728
-  // TODO(you): Use arbitrary precision for numbers larger than int64_t
-  // TODO(you): Modularize this method
+  // TODO(you): Use arbitrary precision for numbers larger than int64_t.
+  // TODO(you): Modularize this method.
   std::smatch matches;
   std::regex inQuery("^/fact/fact(/|\\?number=)(\\d+)$");
   // Ésta expresión regular es complicada, se puede hacer una combinación de

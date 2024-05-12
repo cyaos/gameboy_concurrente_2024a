@@ -1,3 +1,5 @@
+// Copyright 2024 GameBoy
+
 #ifndef GOLDBACHWEBAPP_HPP
 #define GOLDBACHWEBAPP_HPP
 
@@ -43,3 +45,4 @@ class GoldbachWebApp : public HttpApp {
 };
 
 #endif  // FACTWEBAPP_HPP
+

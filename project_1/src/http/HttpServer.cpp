@@ -12,7 +12,7 @@
 #include "NetworkAddress.hpp"
 #include "Socket.hpp"
 
-// TODO(you): Implement connection handlers argument
+// TODO(you): Implement connection handlers argument.
 const char* const usage =
   "Usage: webserv [port] [handlers]\n"
   "\n"
@@ -35,7 +35,10 @@ void HttpServer::chainWebApp(HttpApp* application) {
   this -> applications.push_back(application);
 }
 
-int HttpServer::run(int argc, char* argv[]) {
+int64_t HttpServer::run(int argc, char* argv[]) {
+  // Bool flag that determine if at some point all web apps must be stopped.
+  // false → don't stop web apps.
+  // true  → stop web apps.
   bool stopApps = false;
 
   try {
@@ -46,11 +49,11 @@ int HttpServer::run(int argc, char* argv[]) {
 
       // Start all web applications:
       this -> startApps();
-      stopApps = true;
+      stopApps = true;  // web apps must be stopped at some point.
 
       // TODO(you) crear las instancias de la cadena de producción.
       // Definir la comunicación entre los elementos de la cadena de producción.
-      // Siguiendo el ejemplo de ProducerConsumerTest.cpp
+      // Siguiendo el ejemplo de ProducerConsumerTest.cpp.
       // Iniciar los elementos de la cadena de producción.
 
       // Start waiting for connections:
@@ -84,12 +87,12 @@ int HttpServer::run(int argc, char* argv[]) {
   }
 
   // If applications were started:
-  if (stopApps) {
+  if (stopApps == true) {
     this -> stopApps();
   }
 
-  // Stop the log service:
-  Log::getInstance().stop();
+  Log::getInstance().stop();  // Stop the log service.
+
   return EXIT_SUCCESS;
 }
 
@@ -100,7 +103,8 @@ void HttpServer::startApps() {
 }
 
 void HttpServer::stopApps() {
-  // Stop web applications. Give them an opportunity to clean up.
+  // Stop all the web applications, but give them a chance to clean up the
+  // resources they used.
   for (size_t index = 0; index < this -> applications.size(); ++index) {
     this -> applications[index] -> stop();
   }
@@ -114,14 +118,14 @@ void HttpServer::stop() {
 }
 
 bool HttpServer::analyzeArguments(int argc, char* argv[]) {
-  // Traverse all command-line arguments to verify if the user typed help:
+  // Traverse command-line arguments to verify if the user typed help:
   for (uint64_t index = 1; index < (uint64_t) argc; ++index) {
     const std::string argument = argv[index];  // Get current argument.
 
     // Display program usage if help is sent as an argument:
     if (argument.find("help") != std::string::npos) {
       std::cout << usage;
-      return false;
+      return false;  // The program can't continue its execution.
     }
   }
 
@@ -130,22 +134,22 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
     this -> port = argv[1];  // Use the port sent by the user.
   }
 
-  return true;
+  return true;  // The program can continue its execution.
 }
 
 void HttpServer::handleClientConnection(Socket& client) {
   // TODO(you): Make this method concurrent. Store client connections (sockets)
-  // into a collection (e.g thread-safe queue) and stop in web server
+  // into a collection (e.g thread-safe queue) and stop in web server.
 
-  // TODO(you): Move following loop to a consumer HttpConnectionHandler class
+  // TODO(you): Move following loop to a consumer HttpConnectionHandler class.
 
-  // While the same client asks for HTTP requests in the same connection
+  // While the same client asks for HTTP requests in the same connection:
   while (true) {
-    // Create an object that parses the HTTP request from the socket
+    // Create an object that parses the HTTP request from the socket:
     HttpRequest httpRequest(client);
 
     // If the request is not valid or an error happened:
-    if (!httpRequest.parse()) {
+    if (httpRequest.parse() == false) {
       // Non-valid requests are normal after a previous valid request. Do not
       // close the connection yet, because the valid request may take time to
       // be processed. Just stop waiting for more requests.
@@ -153,7 +157,7 @@ void HttpServer::handleClientConnection(Socket& client) {
     }
 
     // A complete HTTP client request was received. Create an object for the
-    // server responds to that client's request
+    // server responds to that client's request:
     HttpResponse httpResponse(client);
 
     // Give subclass a chance to respond the HTTP request:
@@ -168,19 +172,19 @@ void HttpServer::handleClientConnection(Socket& client) {
       break;
     }
 
-    // This version handles just one client request per connection
-    // TODO(you): Remove this break after parallelizing this method
+    // This version handles just one client request per connection.
+    // TODO(you): Remove this break after parallelizing this method.
     // Se elimina ya que la conexión debe seguir recibiendo requests de un mismo
     // socket.
     break;
   }
 }
 
-// TODO(you): Move the following methods to your HttpConnectionHandler
+// TODO(you): Move the following methods to your HttpConnectionHandler.
 
 bool HttpServer::handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
-  // Print IP and port from client;
+  // Print the IP and port from client:
   const NetworkAddress& address = httpRequest.getNetworkAddress();
   Log::append(Log::INFO, "connection",
     std::string("connection established with client ") + address.getIP()
@@ -191,7 +195,7 @@ bool HttpServer::handleHttpRequest(HttpRequest& httpRequest,
     + ' ' + httpRequest.getURI()
     + ' ' + httpRequest.getHttpVersion());
 
-  return this->route(httpRequest, httpResponse);
+  return this -> route(httpRequest, httpResponse);
 }
 
 // TODO(you): Provide HttpConnectionHandler access to the array of web apps
@@ -231,6 +235,6 @@ bool HttpServer::serveNotFound(HttpRequest& httpRequest
     << "  <hr><p><a href=\"/\">Homepage</a></p>\n"
     << "</html>\n";
 
-  // Send the response to the client (user agent)
+  // Send the response to the client (user agent):
   return httpResponse.send();
 }

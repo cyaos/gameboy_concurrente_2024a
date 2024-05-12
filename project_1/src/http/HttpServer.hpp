@@ -98,7 +98,7 @@ class HttpServer : public TcpServer {
   void chainWebApp(HttpApp* application);
 
   /// Start the web server for listening client connections and HTTP requests.
-  int run(int argc, char* argv[]);
+  int64_t run(int argc, char* argv[]);
 
   /// Stop the web server. The server may stop not immediately. It will stop
   /// for listening further connection requests at once, but pending HTTP
@@ -111,7 +111,7 @@ class HttpServer : public TcpServer {
   void listenForever(const char* port);
 
  protected:
-  /// Analyze the command line arguments.
+  /// Analyze the command line arguments sent to the program.
   /// @return true if program can continue execution, false otherwise.
   bool analyzeArguments(int argc, char* argv[]);
 

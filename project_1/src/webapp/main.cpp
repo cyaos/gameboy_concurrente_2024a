@@ -22,7 +22,7 @@ void handle_sigint(int signal) {
 
 /// Start the web server execution:
 int main(int argc, char* argv[]) {
-  // Create the web application(s):
+  // Create the web application(s) instances:
   FactWebApp factWebApp;
   // GoldbachWebApp goldbachWebApp;
 
