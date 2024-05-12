@@ -5,9 +5,10 @@
 
 #include <vector>
 
-#include "TcpServer.hpp"
+#include "HttpConnectionHandler.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
+#include "TcpServer.hpp"
 
 #define DEFAULT_PORT "8080"
 
@@ -56,6 +57,11 @@ is sent to the client.
 class HttpServer : public TcpServer {
   DISABLE_COPY(HttpServer);
 
+ private:
+  /// Constructor.
+  /// Singleton. Implement code in run method instead.
+  HttpServer();
+
  protected:
   /// Lookup criteria for searching network information about this host:
   struct addrinfo hints;
@@ -72,26 +78,31 @@ class HttpServer : public TcpServer {
 
   // TODO(you): Crear los punteros y vectores de punteros a las instancias que
   // componen la cadena de producción. Instancias de los productores,
-  // consumidores,
+  // consumidores y demás.
 
   // TODO(you): Crear un vector de consumidores al igual que en consumer test.
 
  public:
-  /// Constructor:
-  HttpServer();
-
-  /// Destructor:
+  /// Destructor.
+  /// Singleton. Implement code in stop method instead.
   ~HttpServer();
 
-  /// Registers a web application to the chain:
+  /// Static method. The instance of the unique HttServer object is created the
+  /// first time this method is called.
+  static HttpServer& getInstance() {
+    static HttpServer instance;
+    return instance;
+  }
+
+  /// Registers a web application to the chain.
   void chainWebApp(HttpApp* application);
 
-  /// Start the web server for listening client connections and HTTP requests:
+  /// Start the web server for listening client connections and HTTP requests.
   int run(int argc, char* argv[]);
 
   /// Stop the web server. The server may stop not immediately. It will stop
   /// for listening further connection requests at once, but pending HTTP
-  /// requests that are enqueued will be allowed to finish:
+  /// requests that are enqueued will be allowed to finish.
   void stop();
 
   /// Indifinetelly listen for client connection requests and accept all of them

@@ -31,6 +31,7 @@ void Log::start(const std::string& logFilename) {
   } else {
     assert(this -> file.is_open() == false);
     this -> file.open(logFilename, std::ios::app);
+    
     if (!this -> file) {
       throw std::runtime_error("could not open log file for appending: "
         + logFilename);

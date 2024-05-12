@@ -91,34 +91,42 @@ class Log {
     WARNING,
     ERROR,
   };
+  
   /// The respective texts for the message types
   static const char* const MESSAGE_TYPE_TEXT[];
 
  private:
   /// All write operations are mutually exclusive.
   std::mutex mutex;
+  
   /// The output stream where all output will be sent.
   /// This can point to file or std::cout.
   std::ostream output;
+  
   /// The log filename. If empty, std::cout will be used.
   std::string filename;
+  
   /// The log file if using named files.
   std::ofstream file;
 
  public:
   /// Get access to the unique instance of this Singleton class.
   static Log& getInstance();
+  
   /// Open the log file for appending.
   /// @param logFilename If no filename is given, standard output is used.
   /// @throw std::runtime_error if file could not be open.
   void start(const std::string& logFilename = std::string());
+  
   /// Closes the log file.
   void stop();
+  
   /// Appends a record to the log file.
   /// @throw std::runtime_error if record could not be written.
   /// @see append
   void write(MessageType type, const std::string& category
     , const std::string& text);
+    
   /// Appends a record to the log file.
   /// This is a convenience static method that calls write.
   /// @param type A constant: DEBUG, INFO, WARNING, ERROR.
@@ -134,6 +142,7 @@ class Log {
  private:
   /// Singleton. Implement code in start() method instead.
   Log();
+  
   /// Singleton. Implement code in stop() method instead.
   ~Log() = default;
 };

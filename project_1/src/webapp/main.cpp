@@ -5,6 +5,7 @@
 
 #include "HttpServer.hpp"
 #include "FactWebApp.hpp"
+// #include "GoldbachWebApp.hpp"
 
 #include <signal.h>  // NOLINT
 
@@ -21,24 +22,15 @@ void handle_sigint(int signal) {
 
 /// Start the web server execution:
 int main(int argc, char* argv[]) {
-  // TODO(you): el server debe ser Singleton.
-  // Pasar ésto a singleton para que puedan funcionar las llamadas a signal.
-
-  // Create the web server:
-  HttpServer httpServer;
-
-  // Create a factorization web application:
+  // Create the web application(s):
   FactWebApp factWebApp;
-
-  // Create a Goldback web application:
   // GoldbachWebApp goldbachWebApp;
 
-  // Register the web application(s) with the web server:
-  httpServer.chainWebApp(&factWebApp);
-  // httpServer.chainWebApp(&goldbackWebApp);
+  // Register the web application(s) to the web server:
+  HttpServer::getInstance().chainWebApp(&factWebApp);
+  // HttpServer::getInstance().chainWebApp(&GoldbachWebApp);
 
-  return httpServer.run(argc, argv);  // Run the web server.
+  return HttpServer::getInstance().run(argc, argv);  // Run the web server.
 }
 
 #endif  // WEBSERVER
-

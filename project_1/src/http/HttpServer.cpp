@@ -115,7 +115,7 @@ void HttpServer::stop() {
 
 bool HttpServer::analyzeArguments(int argc, char* argv[]) {
   // Traverse all command-line arguments to verify if the user typed help:
-  for (uint64_t index = 1; index < argc; ++index) {
+  for (uint64_t index = 1; index < (uint64_t) argc; ++index) {
     const std::string argument = argv[index];  // Get current argument.
 
     // Display program usage if help is sent as an argument:
