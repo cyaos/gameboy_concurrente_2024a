@@ -44,5 +44,4 @@ class GoldbachWebApp : public HttpApp {
   bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
 };
 
-#endif  // FACTWEBAPP_HPP
-
+#endif  // GOLDBACHWEBAPP_HPP
