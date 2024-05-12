@@ -18,6 +18,7 @@
 class HttpConnectionHandler{
  protected:
   /// Vector of applications to be used in the webserver.
+  /// The vector of applications to be used in the webserver.
   std::vector<HttpApp*> applications;
 
  private:
