@@ -13,13 +13,15 @@
  */
 class Util {
   DISABLE_COPY(Util);
-  /// Constructor
+
+  /// Constructor:
   Util() = delete;
-  /// Destructor
+
+  /// Destructor:
   ~Util() = delete;
 
- public:  // Random number generation
-  /// Generates a pseudo-random integer number in range [min, max[
+ public:  // Random number generation:
+  /// Generates a pseudo-random integer number in range [min, max[.
   static int random(int min, int max);
 
  public:  // Concurrency

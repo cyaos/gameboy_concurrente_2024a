@@ -16,11 +16,11 @@
  * @brief HTTPconnection handles all of a client's connections.
 */
 class HttpConnectionHandler{
-   protected:
-  /// The vector of applications to be used in the webserver.
+ protected:
+  /// Vector of applications to be used in the webserver.
   std::vector<HttpApp*> applications;
 
-   private:
+ private:
   /**
    * @brief Handles a request made by a client.
    * 
@@ -28,45 +28,50 @@ class HttpConnectionHandler{
    * @param httpResponse the response to make.
    * @return bool true if handled, false otherwise.
    */
-  virtual bool handleHttpRequest(HttpRequest& httpRequest, 
-      HttpResponse& httpResponse);
+  virtual bool handleHttpRequest(HttpRequest& httpRequest,
+    HttpResponse& httpResponse);
+
   /**
    * @brief Route that provide an answer according to the URI value.
-   * @details For example how numbers and homepage are not handled the same way.
+   * @details Example: how numbers and homepage are not handled the same way.
    * @param httpRequest the request that will be routed.
    * @param httpResponse the response made by the application.
   */
   bool route(HttpRequest& httpRequest, HttpResponse& httpResponse);
+
   /**
    * @brief Shows a 'non found' resource in the server.
-   * @details It is called when a request is not handled
-   * @param httpRequest request to be handled
-   * @param httpResponse response to be made
+   * @details It is called when a request is not handled.
+   * @param httpRequest request to be handled.
+   * @param httpResponse response to be made.
    * @return bool true if the request was handled, false otherwise.
   */
   bool serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse);
+
   /**
-   * @brief Sets the list of applications used on the webserver
-   * @param applications the applications that will be used to handle requests.
+   * @brief Sets the list of applications used on the web server.
+   * @param applications Applications that will be used to handle requests.
   */
   void setApplicationsVector(std::vector<HttpApp*> applications);
 
-   public:
+ public:
   /**
    * @brief Constructor.
    * @details Creates a new HttpHandler object.
   */
   HttpConnectionHandler();
+
   /**
-   * @brief Destructor
+   * @brief Destructor.
    * @details Destroys the HttpHandler object.
   */
   ~HttpConnectionHandler();
+
   /**
-   * @brief This method is called each time a client connection request is accepted.
+   * @brief Method called each time a client connection request is accepted.
    * @param client a socket to be consumed.
   */
   void handleClientConnection(Socket& client);
 };
 
-#endif
+#endif  // HTTPCONNECTIONHANDLER_H

@@ -1,5 +1,7 @@
 // Copyright 2024 GameBoy
 
+#include <string>
+
 #include "HttpConnectionHandler.hpp"
 #include "Log.hpp"
 #include "HttpApp.hpp"
@@ -48,9 +50,10 @@ void HttpConnectionHandler::handleClientConnection(Socket& client) {
   }
 }
 
-bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest, 
+bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
-  // Print IP and port from client;
+
+  // Print IP and port from client:
   const NetworkAddress& address = httpRequest.getNetworkAddress();
   Log::append(Log::INFO, "connection",
     std::string("connection established with client ") + address.getIP()
@@ -81,7 +84,7 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
 
 bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
-  
+
   (void)httpRequest;
 
   // Set HTTP response metadata (headers)
