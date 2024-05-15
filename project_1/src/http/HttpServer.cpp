@@ -18,7 +18,7 @@ const char* const usage =
   "\n"
   "  port        Network port to listen incoming HTTP requests, default "
     DEFAULT_PORT "\n"
-  "  handlers     Number of connection handler theads\n";
+  "  handlers     Number of connection handler theads (positive)\n";
 
 HttpServer::HttpServer() {
 }
@@ -129,9 +129,29 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
     }
   }
 
+  // Program arguments:
+  // argv[0] → program name
+  // argv[1] → port
+  // argv[2] → max_connections
+
   // If the program recieved 2 or more arguments:
   if (argc >= 2) {
     this -> port = argv[1];  // Use the port sent by the user.
+  }
+
+  // If the program recieved 3 arguments:
+  if (argc == 3) {
+    // If 0 or negative number was sent as number of HttpConnectionHandlers:
+    if (0 >= std::stoll(argv[2])) {
+      std::cout << usage;
+      return false;
+
+    } else {
+      // Use number of HttpConnectionHandlers sent by the user:
+      this -> totalHttpConnectionHandlers = std::stoll(argv[2]);
+    }
+  } else {
+    this -> totalHttpConnectionHandlers = std::thread::hardware_concurrency();
   }
 
   return true;  // The program can continue its execution.
@@ -198,7 +218,7 @@ bool HttpServer::handleHttpRequest(HttpRequest& httpRequest,
   return this -> route(httpRequest, httpResponse);
 }
 
-// TODO(you): Provide HttpConnectionHandler access to the array of web apps
+// TODO(you): Provide HttpConnectionHandler access to the array of web apps.
 
 bool HttpServer::route(HttpRequest& httpRequest, HttpResponse& httpResponse) {
   // Traverse the chain of applications:

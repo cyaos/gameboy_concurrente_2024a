@@ -11,20 +11,17 @@
 #include "HttpRequest.hpp"
 #include "HttpApp.hpp"
 
-
 /**
  * @brief HTTPconnection handles all of a client's connections.
 */
-class HttpConnectionHandler{
+class HttpConnectionHandler {
  protected:
   /// Vector of applications to be used in the webserver.
-  /// The vector of applications to be used in the webserver.
   std::vector<HttpApp*> applications;
 
  private:
   /**
    * @brief Handles a request made by a client.
-   * 
    * @param httpRequest the request.
    * @param httpResponse the response to make.
    * @return bool true if handled, false otherwise.

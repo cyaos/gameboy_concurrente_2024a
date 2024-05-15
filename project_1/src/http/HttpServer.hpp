@@ -3,6 +3,8 @@
 #ifndef HTTPSERVER_H
 #define HTTPSERVER_H
 
+#include <csignal>
+#include <thread>
 #include <vector>
 
 #include "HttpConnectionHandler.hpp"
@@ -68,6 +70,8 @@ class HttpServer : public TcpServer {
 
   /// TCP port where this web server will listen for connections:
   const char* port = DEFAULT_PORT;
+
+  uint64_t totalHttpConnectionHandlers = 0;
 
   /// Chain of registered web applications. Each time an incoming HTTP request
   /// is received, the request is provided to each application of this chain.

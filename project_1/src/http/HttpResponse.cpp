@@ -16,22 +16,24 @@ HttpResponse::~HttpResponse() {
 
 bool HttpResponse::setStatusCode(int statusCode,
   const std::string& reasonPhrase) {
-  // Accept all given reason phrases
+  // Accept all given reason phrases:
   if (reasonPhrase.length() > 0) {
     this->statusCode = statusCode;
     this->reasonPhrase = reasonPhrase;
+
     return true;
   }
 
-  // No reason phrase was given, use a standard one
+  // No reason phrase was given, use a standard one:
   const ReasonPhrases::const_iterator& itr
     = HttpResponse::reasonPhrases.find(statusCode);
 
-  // If status code is standard
+  // If status code is standard:
   if (itr != HttpResponse::reasonPhrases.end()) {
-    // Use the standard reason phrase
+    // Use the standard reason phrase:
     this->statusCode = statusCode;
     this->reasonPhrase = itr->second;
+
     return true;
   }
 
@@ -42,29 +44,29 @@ bool HttpResponse::setStatusCode(int statusCode,
 bool HttpResponse::send() {
   const std::string& sep = HttpMessage::lineSeparator;
 
-  // Send status line, e.g: "HTTP/1.0 200 Tuanis\r\n"
+  // Send status line, e.g: "HTTP/1.0 200 Tuanis\r\n".
   this->socket << this->buildStatusLine() << sep;
 
-  // Send message header
+  // Send message header:
   for (HttpMessage::Headers::const_iterator itr = this->headers.begin();
     itr != this->headers.end(); ++itr) {
-    // Send a metadata pair of key: value, e.g: "Server: My Web Server"
+    // Send a metadata pair of key: value, e.g: "Server: My Web Server".
     this->socket << itr->first << ": " << itr->second << sep;
   }
 
-  // Build and send Content-Type and Content-Length from body
+  // Build and send Content-Type and Content-Length from body.
   if (!this->sendBodyMetadata()) {
     return false;
   }
 
-  // HTTP Messages must separate header and body by an empty line
+  // HTTP Messages must separate header and body by an empty line.
   this->socket << sep;
 
   // Send the body contents
   // TODO(any): body must be skipped in responses to HEAD/CONNECT request
-  // methods and for 1xx, 204, and 304 responses. See RFC-7230
+  // methods and for 1xx, 204, and 304 responses. See RFC-7230.
   // https://tools.ietf.org/html/rfc7230#section-3.3
-  // TODO(any): stringstream is not suitable for binary data
+  // TODO(any): stringstream is not suitable for binary data.
   this->socket << this->body().str();
 
   // Flush de bytes to the peer

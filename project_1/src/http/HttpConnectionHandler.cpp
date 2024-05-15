@@ -15,7 +15,7 @@ HttpConnectionHandler::~HttpConnectionHandler() {
 
 void HttpConnectionHandler::handleClientConnection(Socket& client) {
   while (true) {
-  // Create an object that parses the HTTP request from the socket
+  // Create an object that parses the HTTP request from the socket:
     HttpRequest httpRequest(client);
 
     // If the request is not valid or an error happened:
@@ -27,7 +27,7 @@ void HttpConnectionHandler::handleClientConnection(Socket& client) {
     }
 
     // A complete HTTP client request was received. Create an object for the
-    // server responds to that client's request
+    // server responds to that client's request.
     HttpResponse httpResponse(client);
 
     // Give subclass a chance to respond the HTTP request:
@@ -37,13 +37,13 @@ void HttpConnectionHandler::handleClientConnection(Socket& client) {
 
     // If subclass did not handle the request or the client used HTTP/1.0:
     if (!handled || httpRequest.getHttpVersion() == "HTTP/1.0") {
-      // The socket will not be more used, so close the connection:
+      // The socket will not be used anymore, so close the connection:
       client.close();
       break;
     }
 
-    // This version handles just one client request per connection
-    // TODO(you): Remove this break after parallelizing this method
+    // This version handles just one client request per connection.
+    // TODO(you): Remove this break after parallelizing this method.
     // Se elimina ya que la conexión debe seguir recibiendo requests de un mismo
     // socket.
     break;
@@ -64,7 +64,7 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
     + ' ' + httpRequest.getURI()
     + ' ' + httpRequest.getHttpVersion());
 
-  return this->route(httpRequest, httpResponse);
+  return this -> route(httpRequest, httpResponse);
 }
 
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
@@ -72,8 +72,9 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
   // Traverse the chain of applications:
   for (size_t index = 0; index < this -> applications.size(); ++index) {
     // If this application handles the request:
-    HttpApp* app = this -> applications[index];
-    if (app -> handleHttpRequest(httpRequest, httpResponse)) {
+    HttpApp* currentApp = this -> applications[index];
+
+    if (currentApp -> handleHttpRequest(httpRequest, httpResponse)) {
         return true;
     }
   }
@@ -85,14 +86,14 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
 bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
 
-  (void)httpRequest;
+  (void) httpRequest;
 
-  // Set HTTP response metadata (headers)
+  // Set HTTP response metadata (headers):
   httpResponse.setStatusCode(404);
   httpResponse.setHeader("Server", "AttoServer v1.0");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
 
-  // Build the body of the response
+  // Build the body of the response:
   std::string title = "Not found";
   httpResponse.body() << "<!DOCTYPE html>\n"
     << "<html lang=\"en\">\n"
@@ -104,12 +105,12 @@ bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
     << "  <hr><p><a href=\"/\">Homepage</a></p>\n"
     << "</html>\n";
 
-  // Send the response to the client (user agent)
+  // Send the response to the client (user agent):
   return httpResponse.send();
 }
 
 void HttpConnectionHandler::setApplicationsVector(
     std::vector<HttpApp*> applications) {
-  // Set the applications vector
-  this->applications = applications;
+  // Set the applications vector:
+  this -> applications = applications;
 }
