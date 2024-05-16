@@ -67,6 +67,7 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
   return this->route(httpRequest, httpResponse);
 }
 
+
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
   // Traverse the chain of applications:
@@ -109,7 +110,7 @@ bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
 }
 
 void HttpConnectionHandler::setApplicationsVector(
-    std::vector<HttpApp*> applications) {
+    std::vector<HttpApp*> &applications) {
   // Set the applications vector
   this->applications = applications;
 }
