@@ -7,6 +7,7 @@
 #include <thread>
 #include <vector>
 
+#include "Queue.hpp"
 #include "HttpConnectionHandler.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
@@ -71,8 +72,6 @@ class HttpServer : public TcpServer {
   /// TCP port where this web server will listen for connections:
   const char* port = DEFAULT_PORT;
 
-  uint64_t totalHttpConnectionHandlers = 0;
-
   /// Chain of registered web applications. Each time an incoming HTTP request
   /// is received, the request is provided to each application of this chain.
   /// If an application detects the request is for it, the application will
@@ -80,11 +79,14 @@ class HttpServer : public TcpServer {
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
 
-  // TODO(you): Crear los punteros y vectores de punteros a las instancias que
-  // componen la cadena de producción. Instancias de los productores,
-  // consumidores y demás.
+  /// Ammount of HttpConnectionHandlers the server can manage.
+  uint64_t totalHttpConnectionHandlers = 0;
 
-  // TODO(you): Crear un vector de consumidores al igual que en consumer test.
+  /// Vector of httpConnectionHandlers pointers.
+  std::vector<HttpConnectionHandler*> httpConnectionHandlers;
+
+  /// Queue of sockets for the http connection handlers to consume from.
+  Queue<Socket*> socketConsumingQueue;
 
  public:
   /// Destructor.

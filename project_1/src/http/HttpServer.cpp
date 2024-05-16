@@ -47,6 +47,9 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       // Start the log service:
       Log::getInstance().start();
 
+      // Initiate the production chain:
+      // ...
+
       // Start all web applications:
       this -> startApps();
       stopApps = true;  // web apps must be stopped at some point.

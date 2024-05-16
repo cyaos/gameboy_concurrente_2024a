@@ -8,6 +8,7 @@
 #include <string>
 
 #include "GoldbachWebApp.hpp"
+#include "Queue.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
 
