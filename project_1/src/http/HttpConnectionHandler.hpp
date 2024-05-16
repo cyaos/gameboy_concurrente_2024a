@@ -73,6 +73,8 @@ class HttpConnectionHandler{
    * @param client a socket to be consumed.
   */
   void handleClientConnection(Socket& client);
+  bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
+    HttpResponse& httpResponse);
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H
