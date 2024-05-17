@@ -135,3 +135,15 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
   // Send the response to the client (user agent):
   return httpResponse.send();
 }
+
+void find_primefact(int64_t start, int64_t end, int64_t number,
+                               std::vector<int64_t>& factors) {
+  for (int64_t i = start; i <= end; i++) {
+    while (number % i == 0) {
+      if (is_prime(i)) {
+        factors.push_back(i);
+      }
+      number /= i;
+    }
+  }
+}
