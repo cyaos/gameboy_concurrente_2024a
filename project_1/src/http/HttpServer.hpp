@@ -87,7 +87,7 @@ class HttpServer : public TcpServer {
   std::vector<HttpConnectionHandler*> httpConnectionHandlers;
 
   /// Queue of sockets pointers for the httpConnectionHandlers to consume from.
-  Queue<Socket>* socketQueue;
+  Queue<Socket> socketQueue;
 
  public:
   /// Destructor.

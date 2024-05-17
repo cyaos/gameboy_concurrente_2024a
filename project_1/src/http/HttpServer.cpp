@@ -101,23 +101,14 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 }
 
 void HttpServer::createHttpConnectionHandlers() {
-  this -> socketQueue = new Queue<Socket>;
-  this -> httpConnectionHandlers.resize(maxConnections);
+  this -> httpConnectionHandlers.reserve(maxConnections);
 
   // Create all Http Connection Handlers:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
-    // Create a new HttpConnectionHandler pointer:
-    HttpConnectionHandler* newHandler = new HttpConnectionHandler;
-
-    newHandler -> applications = &this -> applications;
-    newHandler -> socketQueue = this -> socketQueue;
-
-    // newHandler -> setApplicationsVector(&this -> applications);
-
-
-    this -> httpConnectionHandlers.push_back(newHandler);
-
-    newHandler -> startThread();
+    this -> httpConnectionHandlers.push_back
+    (new HttpConnectionHandler(&this->applications,
+     &this->socketQueue));
+    this->httpConnectionHandlers[i]->startThread();
   }
 }
 
@@ -241,7 +232,7 @@ void HttpServer::logMainThreadId() const {
 
 void HttpServer::handleClientConnection(Socket& client) {
   std::cout << "new connection\n";
-  this -> socketQueue -> enqueue(client);
+  this -> socketQueue.enqueue(client);
 }
 
 // TODO(you): Move the following methods to your HttpConnectionHandler.
