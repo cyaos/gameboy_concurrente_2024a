@@ -7,7 +7,12 @@
 #include "HttpApp.hpp"
 #include "NetworkAddress.hpp"
 
-HttpConnectionHandler::HttpConnectionHandler() {
+HttpConnectionHandler::HttpConnectionHandler(
+  std::vector<HttpApp*>* applications,
+  Queue<Socket>* queue = nullptr):
+  applications(applications) {
+  this->applications = applications;
+  this->consumingQueue = queue;
 }
 
 HttpConnectionHandler::~HttpConnectionHandler() {

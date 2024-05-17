@@ -15,12 +15,14 @@
 /**
  * @brief HTTPconnection handles connections from a queue.
 */
-class HttpConnectionHandler : public Consumer<Socket> {
- // protected:
+class HttpConnectionHandler : virtual public Consumer<Socket> {
+ protected:
+  std::vector<HttpApp*>* applications;
+
  private:
   /**
-   * @brief
-   * @return
+   * @brief Calls consume forever to begin processing sockets in queue
+   * @return error or success state of operation
    */
   int run() override;
 
@@ -30,8 +32,6 @@ class HttpConnectionHandler : public Consumer<Socket> {
    * @param httpResponse the response to make.
    * @return bool true if handled, false otherwise.
    */
-  // virtual bool handleHttpRequest(HttpRequest& httpRequest,
-  //  HttpResponse& httpResponse);
   bool handleHttpRequest(HttpRequest& httpRequest,
   HttpResponse& httpResponse);
 
@@ -53,43 +53,26 @@ class HttpConnectionHandler : public Consumer<Socket> {
   bool serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
   /**
-   * @brief Sets the list of applications used on the web server.
-   * @param applications Applications that will be used to handle requests.
-  */
-  void setApplicationsVector(std::vector<HttpApp*> &applications);
-
-  /**
-   * @brief
+   * @brief Process the given socket.
+   * @param data socket to be processed.
    */
   void consume(Socket data) override;
 
  public:
-  /// Vector of application pointers to be used in the webserver.
-  std::vector<HttpApp*>* applications;
-  Queue<Socket>* socketQueue;
-
   /**
    * @brief Constructor.
    * @details Creates a new HttpHandler object.
+   * @param applications pointer where the applications are stored.
+   * @param queue where all sockets will be stored.
   */
-  HttpConnectionHandler();
+  HttpConnectionHandler(std::vector<HttpApp*>* applications,
+    Queue<Socket>* queue);
 
   /**
    * @brief Destructor.
    * @details Destroys the HttpHandler object.
   */
   ~HttpConnectionHandler();
-
-  /**
-   *
-   */
-  void setWebApps(const std::vector<HttpApp*>& applications);
-
-  /**
-   * @brief Method called each time a client connection request is accepted.
-   * @param client a socket to be consumed.
-  */
-  //void handleClientConnection(Socket& client);
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H
