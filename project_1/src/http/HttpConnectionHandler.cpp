@@ -67,6 +67,7 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
   return this -> route(httpRequest, httpResponse);
 }
 
+
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
   // Traverse the chain of applications:
@@ -110,7 +111,29 @@ bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
 }
 
 void HttpConnectionHandler::setApplicationsVector(
+<<<<<<< HEAD
     std::vector<HttpApp*> applications) {
   // Set the applications vector:
   this -> applications = applications;
+=======
+    std::vector<HttpApp*> &applications) {
+  // Set the applications vector
+  this->applications = applications;
+>>>>>>> origin/creating-handler
+}
+
+bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
+    HttpResponse& httpResponse) {
+  // Print the IP and port from client:
+  const NetworkAddress& address = httpRequest.getNetworkAddress();
+  Log::append(Log::INFO, "connection",
+    std::string("connection established with client ") + address.getIP()
+    + " port " + std::to_string(address.getPort()));
+
+  // Print HTTP request:
+  Log::append(Log::INFO, "request", httpRequest.getMethod()
+    + ' ' + httpRequest.getURI()
+    + ' ' + httpRequest.getHttpVersion());
+
+  return this -> route(httpRequest, httpResponse);
 }

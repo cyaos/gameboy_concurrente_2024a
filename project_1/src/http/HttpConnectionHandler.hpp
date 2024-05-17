@@ -12,11 +12,11 @@
 #include "HttpApp.hpp"
 
 /**
- * @brief HTTPconnection handles all of a client's connections.
+ * @brief HTTPconnection handles connections from a queue.
 */
 class HttpConnectionHandler {
  protected:
-  /// Vector of applications to be used in the webserver.
+  /// Vector of application pointers to be used in the webserver.
   std::vector<HttpApp*> applications;
 
  private:
@@ -50,7 +50,7 @@ class HttpConnectionHandler {
    * @brief Sets the list of applications used on the web server.
    * @param applications Applications that will be used to handle requests.
   */
-  void setApplicationsVector(std::vector<HttpApp*> applications);
+  void setApplicationsVector(std::vector<HttpApp*> &applications);
 
  public:
   /**
@@ -64,12 +64,14 @@ class HttpConnectionHandler {
    * @details Destroys the HttpHandler object.
   */
   ~HttpConnectionHandler();
-
+  void setWebApps(const std::vector<HttpApp*>& applications);
   /**
    * @brief Method called each time a client connection request is accepted.
    * @param client a socket to be consumed.
   */
   void handleClientConnection(Socket& client);
+  bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
+    HttpResponse& httpResponse);
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H
