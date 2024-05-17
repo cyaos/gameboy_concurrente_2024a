@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "common.hpp"
+#include "Consumer.hpp"
 #include "Socket.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
@@ -14,20 +15,25 @@
 /**
  * @brief HTTPconnection handles connections from a queue.
 */
-class HttpConnectionHandler {
- protected:
-  /// Vector of application pointers to be used in the webserver.
-  std::vector<HttpApp*> applications;
-
+class HttpConnectionHandler : public Consumer<Socket> {
+ // protected:
  private:
+  /**
+   * @brief
+   * @return
+   */
+  int run() override;
+
   /**
    * @brief Handles a request made by a client.
    * @param httpRequest the request.
    * @param httpResponse the response to make.
    * @return bool true if handled, false otherwise.
    */
-  virtual bool handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse);
+  // virtual bool handleHttpRequest(HttpRequest& httpRequest,
+  //  HttpResponse& httpResponse);
+  bool handleHttpRequest(HttpRequest& httpRequest,
+  HttpResponse& httpResponse);
 
   /**
    * @brief Route that provide an answer according to the URI value.
@@ -52,7 +58,16 @@ class HttpConnectionHandler {
   */
   void setApplicationsVector(std::vector<HttpApp*> &applications);
 
+  /**
+   * @brief
+   */
+  void consume(Socket data) override;
+
  public:
+  /// Vector of application pointers to be used in the webserver.
+  std::vector<HttpApp*>* applications;
+  Queue<Socket>* socketQueue;
+
   /**
    * @brief Constructor.
    * @details Creates a new HttpHandler object.
@@ -64,14 +79,17 @@ class HttpConnectionHandler {
    * @details Destroys the HttpHandler object.
   */
   ~HttpConnectionHandler();
+
+  /**
+   *
+   */
   void setWebApps(const std::vector<HttpApp*>& applications);
+
   /**
    * @brief Method called each time a client connection request is accepted.
    * @param client a socket to be consumed.
   */
-  void handleClientConnection(Socket& client);
-  bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse);
+  //void handleClientConnection(Socket& client);
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H

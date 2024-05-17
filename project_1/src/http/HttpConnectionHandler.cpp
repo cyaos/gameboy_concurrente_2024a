@@ -13,9 +13,15 @@ HttpConnectionHandler::HttpConnectionHandler() {
 HttpConnectionHandler::~HttpConnectionHandler() {
 }
 
-void HttpConnectionHandler::handleClientConnection(Socket& client) {
+int HttpConnectionHandler::run() {
+  this -> consumeForever();
+  return 0;
+}
+
+void HttpConnectionHandler::consume(Socket client) {
+  // While a specific client asks for HttpRequests in the same connection:
   while (true) {
-  // Create an object that parses the HTTP request from the socket:
+    // Create an object that parses the HTTP request from the socket:
     HttpRequest httpRequest(client);
 
     // If the request is not valid or an error happened:
@@ -50,38 +56,20 @@ void HttpConnectionHandler::handleClientConnection(Socket& client) {
   }
 }
 
-bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) {
-
-  // Print IP and port from client:
-  const NetworkAddress& address = httpRequest.getNetworkAddress();
-  Log::append(Log::INFO, "connection",
-    std::string("connection established with client ") + address.getIP()
-    + " port " + std::to_string(address.getPort()));
-
-  // Print HTTP request:
-  Log::append(Log::INFO, "request", httpRequest.getMethod()
-    + ' ' + httpRequest.getURI()
-    + ' ' + httpRequest.getHttpVersion());
-
-  return this -> route(httpRequest, httpResponse);
-}
-
-
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
   // Traverse the chain of applications:
-  for (size_t index = 0; index < this -> applications.size(); ++index) {
+  for (size_t index = 0; index < applications->size(); ++index) {
     // If this application handles the request:
-    HttpApp* currentApp = this -> applications[index];
+    HttpApp* currentApp = (*applications)[index];
 
-    if (currentApp -> handleHttpRequest(httpRequest, httpResponse)) {
+    if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
         return true;
     }
   }
 
   // Unrecognized request:
-  return this -> serveNotFound(httpRequest, httpResponse);  // false.
+  return this->serveNotFound(httpRequest, httpResponse);  // false.
 }
 
 bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
@@ -108,18 +96,6 @@ bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
 
   // Send the response to the client (user agent):
   return httpResponse.send();
-}
-
-void HttpConnectionHandler::setApplicationsVector(
-<<<<<<< HEAD
-    std::vector<HttpApp*> applications) {
-  // Set the applications vector:
-  this -> applications = applications;
-=======
-    std::vector<HttpApp*> &applications) {
-  // Set the applications vector
-  this->applications = applications;
->>>>>>> origin/creating-handler
 }
 
 bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,

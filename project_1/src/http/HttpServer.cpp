@@ -47,22 +47,22 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       // Start the log service:
       Log::getInstance().start();
 
-      // Initiate the production chain:
-      // ...
+      // Log the main thread Id:
+      this -> logMainThreadId();
 
       // Start all web applications:
       this -> startApps();
       stopApps = true;  // web apps must be stopped at some point.
-
-      this -> logMainThreadId();
 
       // TODO(you) crear las instancias de la cadena de producción.
       // Definir la comunicación entre los elementos de la cadena de producción.
       // Siguiendo el ejemplo de ProducerConsumerTest.cpp.
       // Iniciar los elementos de la cadena de producción.
 
-      // Start waiting for connections:
+      // Initiate the production chain:
+      this -> createHttpConnectionHandlers();
 
+      // Start waiting for connections:
       this -> listenForConnections(this -> port);  // tcpserver function.
 
       const NetworkAddress& address = this -> getNetworkAddress();
@@ -98,6 +98,27 @@ int64_t HttpServer::run(int argc, char* argv[]) {
   Log::getInstance().stop();  // Stop the log service.
 
   return EXIT_SUCCESS;
+}
+
+void HttpServer::createHttpConnectionHandlers() {
+  this -> socketQueue = new Queue<Socket>;
+  this -> httpConnectionHandlers.resize(maxConnections);
+
+  // Create all Http Connection Handlers:
+  for (uint64_t i = 0; i < this -> maxConnections; i++) {
+    // Create a new HttpConnectionHandler pointer:
+    HttpConnectionHandler* newHandler = new HttpConnectionHandler;
+
+    newHandler -> applications = &this -> applications;
+    newHandler -> socketQueue = this -> socketQueue;
+
+    // newHandler -> setApplicationsVector(&this -> applications);
+
+
+    this -> httpConnectionHandlers.push_back(newHandler);
+
+    newHandler -> startThread();
+  }
 }
 
 void HttpServer::startApps() {
@@ -175,7 +196,7 @@ void HttpServer::logMainThreadId() const {
     (Log::MessageType::INFO, "mainthread", "Main thread ID: " +mainThreadIdStr);
 }
 
-void HttpServer::handleClientConnection(Socket& client) {
+/*void HttpServer::handleClientConnection(Socket& client) {
   // TODO(you): Make this method concurrent. Store client connections (sockets)
   // into a collection (e.g thread-safe queue) and stop in web server.
 
@@ -216,10 +237,16 @@ void HttpServer::handleClientConnection(Socket& client) {
     // socket.
     break;
   }
+}*/
+
+void HttpServer::handleClientConnection(Socket& client) {
+  std::cout << "new connection\n";
+  this -> socketQueue -> enqueue(client);
 }
 
 // TODO(you): Move the following methods to your HttpConnectionHandler.
 
+/*
 bool HttpServer::handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
   // Print the IP and port from client:
@@ -234,10 +261,11 @@ bool HttpServer::handleHttpRequest(HttpRequest& httpRequest,
     + ' ' + httpRequest.getHttpVersion());
 
   return this -> route(httpRequest, httpResponse);
-}
+}*/
 
 // TODO(you): Provide HttpConnectionHandler access to the array of web apps.
 
+/*
 bool HttpServer::route(HttpRequest& httpRequest, HttpResponse& httpResponse) {
   // Traverse the chain of applications:
   for (size_t index = 0; index < this -> applications.size(); ++index) {
@@ -250,8 +278,9 @@ bool HttpServer::route(HttpRequest& httpRequest, HttpResponse& httpResponse) {
 
   // Unrecognized request:
   return this -> serveNotFound(httpRequest, httpResponse);  // false.
-}
+}*/
 
+/*
 bool HttpServer::serveNotFound(HttpRequest& httpRequest
   , HttpResponse& httpResponse) {
   (void)httpRequest;
@@ -275,4 +304,4 @@ bool HttpServer::serveNotFound(HttpRequest& httpRequest
 
   // Send the response to the client (user agent):
   return httpResponse.send();
-}
+}*/

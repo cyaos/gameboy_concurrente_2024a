@@ -87,7 +87,7 @@ class HttpServer : public TcpServer {
   std::vector<HttpConnectionHandler*> httpConnectionHandlers;
 
   /// Queue of sockets pointers for the httpConnectionHandlers to consume from.
-  Queue<Socket*> socketQueue;
+  Queue<Socket>* socketQueue;
 
  public:
   /// Destructor.
@@ -97,8 +97,8 @@ class HttpServer : public TcpServer {
   /// Static method. The instance of the unique HttServer object is created the
   /// first time this method is called.
   static HttpServer& getInstance() {
-    static HttpServer instance;
-    return instance;
+    static HttpServer server;
+    return server;
   }
 
   /// Registers a web application to the chain.
@@ -125,6 +125,10 @@ class HttpServer : public TcpServer {
   /// @return true if program can continue execution, false otherwise.
   bool analyzeArguments(int argc, char* argv[]);
 
+  /// Create a certain ammount of Http Connection Handlers that will asume the
+  /// role of execution threads to make the webserver concurrent.
+  void createHttpConnectionHandlers();
+
   /// Start all registered applications, given them a chance to build their
   /// data structures just before starting to run.
   void startApps();
@@ -134,6 +138,7 @@ class HttpServer : public TcpServer {
   void stopApps();
 
   /// This method is called each time a client connection request is accepted.
+  /// Overrides the method defined in TCP Server class.
   void handleClientConnection(Socket& client) override;
 
   /// Called each time an HTTP request is received. Web server should analyze
@@ -142,18 +147,18 @@ class HttpServer : public TcpServer {
   /// @return true on success and the server will continue handling further
   /// HTTP requests, or false if server should stop accepting requests from
   /// this client (e.g: HTTP/1.0)
-  virtual bool handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse);
+  // virtual bool handleHttpRequest(HttpRequest& httpRequest,
+  // HttpResponse& httpResponse);
 
   /// Route, that provide an answer according to the URI value.
   /// For example, home page is handled different than a number.
-  bool route(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  // bool route(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
   /// Sends a page for a non found resouce in this server. This method is called
   /// if none of the registered web applications handled the request.
   /// If you want to override this method, create a web app, e.g NotFoundWebApp
   /// that reacts to all URIs, and chain it as the last web.
-  bool serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  // bool serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse);
 };
 
 #endif  // HTTPSERVER_H
