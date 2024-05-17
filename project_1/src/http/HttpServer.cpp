@@ -54,13 +54,14 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       this -> startApps();
       stopApps = true;  // web apps must be stopped at some point.
 
+      this -> logMainThreadId();
+
       // TODO(you) crear las instancias de la cadena de producción.
       // Definir la comunicación entre los elementos de la cadena de producción.
       // Siguiendo el ejemplo de ProducerConsumerTest.cpp.
       // Iniciar los elementos de la cadena de producción.
 
       // Start waiting for connections:
-      // TODO(you): Log the main thread id.
 
       this -> listenForConnections(this -> port);  // tcpserver function.
 
@@ -151,13 +152,27 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
 
     } else {
       // Use number of HttpConnectionHandlers sent by the user:
-      this -> totalHttpConnectionHandlers = std::stoll(argv[2]);
+      this -> maxConnections = std::stoll(argv[2]);
     }
   } else {
-    this -> totalHttpConnectionHandlers = std::thread::hardware_concurrency();
+    this -> maxConnections = std::thread::hardware_concurrency();
   }
 
   return true;  // The program can continue its execution.
+}
+
+void HttpServer::logMainThreadId() const {
+    // Get main the thread Id:
+    std::thread::id mainThreadId = std::this_thread::get_id();
+
+    // Convert the gotten Id to std::string type:
+    std::ostringstream oss;
+    oss << mainThreadId;
+    std::string mainThreadIdStr = oss.str();
+
+    // Log the main thread Id value:
+    Log::getInstance().write
+    (Log::MessageType::INFO, "mainthread", "Main thread ID: " +mainThreadIdStr);
 }
 
 void HttpServer::handleClientConnection(Socket& client) {

@@ -79,14 +79,15 @@ class HttpServer : public TcpServer {
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
 
-  /// Ammount of HttpConnectionHandlers the server can manage.
-  uint64_t totalHttpConnectionHandlers = 0;
+  /// Max ammount of HttpConnectionHandlers the web server can manage
+  /// simultaneously.
+  uint64_t maxConnections = 0;
 
   /// Vector of httpConnectionHandlers pointers.
   std::vector<HttpConnectionHandler*> httpConnectionHandlers;
 
-  /// Queue of sockets for the http connection handlers to consume from.
-  Queue<Socket*> socketConsumingQueue;
+  /// Queue of sockets pointers for the httpConnectionHandlers to consume from.
+  Queue<Socket*> socketQueue;
 
  public:
   /// Destructor.
@@ -115,6 +116,9 @@ class HttpServer : public TcpServer {
   /// For each accepted connection request, the virtual onConnectionAccepted()
   /// will be called. Inherited classes must override that method.
   void listenForever(const char* port);
+
+  /// Log ID of the main thread.
+  void logMainThreadId() const;
 
  protected:
   /// Analyze the command line arguments sent to the program.
