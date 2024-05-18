@@ -141,7 +141,7 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
       // << "  <p>-3: invalid number</p>\n"
       // << "  <h2>13</h2>\n"
       // << "  <p>-13 is prime</p>\n"
-      << "  <hr><p><a href=\"/\">Back</a></p>\n"
+      << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
       << "</html>\n";
   } else {
     // Build the body for an invalid request:
@@ -153,7 +153,7 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
       << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
       << "  <h1 class=\"err\">" << title << "</h1>\n"
       << "  <p>Invalid request for factorization</p>\n"
-      << "  <hr><p><a href=\"/\">Back</a></p>\n"
+      << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
       << "</html>\n";
   }
 
