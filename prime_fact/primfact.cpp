@@ -27,30 +27,29 @@ void findPrimeFact(int64_t start, int64_t end, int64_t number, std::vector<int64
 }
 
 std::vector<int64_t> countFactors(const std::vector<int64_t>& factors) {
-    std::vector<int64_t> powers;
-    if (factors.empty()) {
-        return powers;
-    }
-
-    int64_t current_factor = factors[0];
-    int64_t count = 0;
-
-    for (size_t i = 0; i < factors.size(); ++i) {
-        if (factors[i] == current_factor) {
-            count++;
-        } else {
-            powers.push_back(current_factor);
-            powers.push_back(count);
-            current_factor = factors[i];
-            count = 1;
-        }
-    }
-
-    // Añadir el último factor y su cuenta
-    powers.push_back(current_factor);
-    powers.push_back(count);
-
+  std::vector<int64_t> powers;
+  if (factors.empty()) {
     return powers;
+  }
+
+  int64_t current_factor = factors[0];
+  int64_t count = 0;
+
+  for (size_t i = 0; i < factors.size(); ++i) {
+    if (factors[i] == current_factor) {
+      count++;
+    } else {
+      powers.push_back(current_factor);
+      powers.push_back(count);
+      current_factor = factors[i];
+      count = 1;
+    }
+  }
+
+  powers.push_back(current_factor);
+  powers.push_back(count);
+
+  return powers;
 }
 
 int main (){

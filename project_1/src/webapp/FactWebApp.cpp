@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "../model/FactModel.hpp"
 #include "FactWebApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
@@ -103,19 +104,43 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
     // Build the body of the response.
 
     // Todo lo necesario para crear el HTML ya esta incluido aquí.
+    FactModel fact = FactModel(number);
     std::string title = "Prime factorization of " + std::to_string(number);
     httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
       << "<html lang=\"en\">\n"
       << "  <meta charset=\"ascii\"/>\n"
       << "  <title>" << title << "</title>\n"
       << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-      << "  <h1>" << title << "</h1>\n"
-      << "  <h2>200</h2>\n"
-      << "  <p>200 = 2<sup>3</sup> 5<sup>2</sup></p>\n"
-      << "  <h2 class=\"err\">-3</h2>\n"
-      << "  <p>-3: invalid number</p>\n"
-      << "  <h2>13</h2>\n"
-      << "  <p>-13 is prime</p>\n"
+      << "  <h1>" << title << "</h1>\n";
+      if(number > 1 && fact.isPrime(number)){
+        httpResponse.body() << "  <h2>" << number << "</h2>\n"
+      << "  <p>" << number << " is prime</p>\n";
+      }else if(number > 1 && !fact.isPrime(number)){
+        httpResponse.body() << "  <h2>" << number << "</h2>\n";
+        fact.findPrimeFact();
+        std::vector<int64_t> powers = fact.getPowers();
+        for(int64_t i = 0; i < (int64_t)powers.size(); i+=2){
+          httpResponse.body() << "  <p>" << number << " = " << powers[i]
+          << "<sup>" << powers[i+1] << "</sup>";
+        }
+        httpResponse.body() << "</p>\n";
+      }else if(number == 1){
+        httpResponse.body() << "  <h2>1</h2>\n"
+        << "  <p>1 it's not prime neither composite\n" 
+        << "  its only factor its itselft</p>\n";
+      }else if (number < 1){
+        httpResponse.body()
+        << "  <h2 class=\"err\">" << number << "</h2>\n"
+        << "  <p>" << number << ": invalid number</p>\n";
+      }
+      httpResponse.body() 
+
+      // << "  <h2>200</h2>\n"
+      // << "  <p>200 = 2<sup>3</sup> 5<sup>2</sup></p>\n"
+      // << "  <h2 class=\"err\">-3</h2>\n"
+      // << "  <p>-3: invalid number</p>\n"
+      // << "  <h2>13</h2>\n"
+      // << "  <p>-13 is prime</p>\n"
       << "  <hr><p><a href=\"/\">Back</a></p>\n"
       << "</html>\n";
   } else {
