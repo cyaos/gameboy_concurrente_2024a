@@ -116,12 +116,13 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
         httpResponse.body() << "  <h2>" << number << "</h2>\n"
       << "  <p>" << number << " is prime</p>\n";
       }else if(number > 1 && !fact.isPrime(number)){
-        httpResponse.body() << "  <h2>" << number << "</h2>\n";
+        httpResponse.body() << "  <h2>" << number << "</h2>\n"
+        << "  <p>" << number << " = ";
         fact.findPrimeFact();
         std::vector<int64_t> powers = fact.getPowers();
         for(int64_t i = 0; i < (int64_t)powers.size(); i+=2){
-          httpResponse.body() << "  <p>" << number << " = " << powers[i]
-          << "<sup>" << powers[i+1] << "</sup>";
+          httpResponse.body() << powers[i]
+          << "<sup>" << powers[i+1] << " </sup>";
         }
         httpResponse.body() << "</p>\n";
       }else if(number == 1){
@@ -134,13 +135,6 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
         << "  <p>" << number << ": invalid number</p>\n";
       }
       httpResponse.body() 
-
-      // << "  <h2>200</h2>\n"
-      // << "  <p>200 = 2<sup>3</sup> 5<sup>2</sup></p>\n"
-      // << "  <h2 class=\"err\">-3</h2>\n"
-      // << "  <p>-3: invalid number</p>\n"
-      // << "  <h2>13</h2>\n"
-      // << "  <p>-13 is prime</p>\n"
       << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
       << "</html>\n";
   } else {
@@ -160,15 +154,3 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
   // Send the response to the client (user agent):
   return httpResponse.send();
 }
-
-// void find_primefact(int64_t start, int64_t end, int64_t number,
-//                                std::vector<int64_t>& factors) {
-//   for (int64_t i = start; i <= end; i++) {
-//     while (number % i == 0) {
-//       if (is_prime(i)) {
-//         factors.push_back(i);
-//       }
-//       number /= i;
-//     }
-//   }
-// }

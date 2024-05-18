@@ -13,7 +13,7 @@ bool FactModel::isPrime(int64_t n){
 }
 
 void FactModel::findPrimeFact() {
-  int64_t start = 0;
+  int64_t start = 2;
   int64_t end = std::sqrt(number);
   for (int64_t i = start; i <= end; i++) {
     if (isPrime(i)) {  // Verifica si el número es primo
