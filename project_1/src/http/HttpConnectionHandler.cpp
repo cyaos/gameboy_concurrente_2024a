@@ -57,7 +57,7 @@ void HttpConnectionHandler::consume(Socket client) {
     // TODO(you): Remove this break after parallelizing this method.
     // Se elimina ya que la conexión debe seguir recibiendo requests de un mismo
     // socket.
-    break;
+    //break;
   }
 }
 
@@ -69,7 +69,7 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
     HttpApp* currentApp = (*applications)[index];
 
     if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
-        return true;
+      return true;
     }
   }
 
