@@ -27,7 +27,7 @@ void FactWebApp::stop() {
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
-  succesGettingNumber = false;
+  
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
     return this -> serveHomepage(httpRequest, httpResponse);
@@ -35,6 +35,7 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
 
   // If the request starts with "fact/" is for this web app:
   if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
+    //succesGettingNumber = true;
     return true;
   }
 
@@ -79,6 +80,7 @@ bool FactWebApp::getUserNumber(HttpRequest& httpRequest
   , HttpResponse& httpResponse, int64_t* num){
   (void)httpRequest;
   (void)httpResponse;
+  succesGettingNumber = false;
   // TODO(you): URI can be a multi-value list, e.g: 100,2784,-53,200771728
   // TODO(you): Use arbitrary precision for numbers larger than int64_t.
   std::smatch matches;

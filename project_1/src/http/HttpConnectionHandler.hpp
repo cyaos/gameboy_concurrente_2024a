@@ -21,7 +21,6 @@ class HttpConnectionHandler : virtual public Consumer<Socket> {
   std::vector<HttpApp*>* applications;
   std::vector<Model*>* models;
   int64_t number;
-  bool toFactorize;
 
  private:
   /**

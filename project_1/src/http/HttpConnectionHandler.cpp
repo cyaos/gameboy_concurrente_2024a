@@ -105,7 +105,7 @@ bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
     << "  <style>body {font-family: monospace} h1 {color: red}</style>\n"
     << "  <h1>" << title << "</h1>\n"
     << "  <p>The requested resouce was not found on this server.</p>\n"
-    << "  <hr><p><a href=\"/\">Homepage</a></p>\n"
+    << "  <hr><p><a href=\"/fact\">Homepage</a></p>\n"
     << "</html>\n";
 
   // Send the response to the client (user agent):
