@@ -5,6 +5,7 @@
 
 #include "HttpServer.hpp"
 #include "FactWebApp.hpp"
+#include "../model/FactModel.hpp"
 // #include "GoldbachWebApp.hpp"
 
 #include <signal.h>  // NOLINT
@@ -24,10 +25,12 @@ void handle_sigint(int signal) {
 int main(int argc, char* argv[]) {
   // Create the web application(s) instances:
   FactWebApp factWebApp;
+  FactModel factModel;
   // GoldbachWebApp goldbachWebApp;
 
   // Register the web application(s) to the web server:
   HttpServer::getInstance().chainWebApp(&factWebApp);
+  HttpServer::getInstance().chainModel(&factModel);
   // HttpServer::getInstance().chainWebApp(&GoldbachWebApp);
 
   return HttpServer::getInstance().run(argc, argv);  // Run the web server.

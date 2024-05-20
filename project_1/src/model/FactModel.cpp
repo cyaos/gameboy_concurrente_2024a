@@ -3,6 +3,17 @@
 #include <iostream>
 #include "FactModel.hpp"
 
+std::vector<int64_t> FactModel::handleHttpRequest(int64_t n){
+  this->number = n;
+
+  if(number > 1 && !isPrime(number)){
+    findPrimeFact();
+  }else{
+    powers.clear();
+  }
+  return powers;
+}
+
 bool FactModel::isPrime(int64_t n){
   for (int i = 2; i < n; i++){
     if (n % i == 0){

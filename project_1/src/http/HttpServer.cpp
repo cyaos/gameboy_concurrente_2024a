@@ -35,6 +35,11 @@ void HttpServer::chainWebApp(HttpApp* application) {
   this -> applications.push_back(application);
 }
 
+void HttpServer::chainModel(Model* model){
+  assert(model);
+  this -> models.push_back(model);
+}
+
 int64_t HttpServer::run(int argc, char* argv[]) {
   // Bool flag that determine if at some point all web apps must be stopped.
   // false → don't stop web apps.
@@ -106,8 +111,8 @@ void HttpServer::createHttpConnectionHandlers() {
   // Create all Http Connection Handlers:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
     this -> httpConnectionHandlers.push_back
-    (new HttpConnectionHandler(&this->applications,
-     &this->socketQueue));
+    (new HttpConnectionHandler(&this->applications, &this->models,
+    &this->socketQueue));
     this->httpConnectionHandlers[i]->startThread();
   }
 }

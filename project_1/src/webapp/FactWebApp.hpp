@@ -32,6 +32,11 @@ class FactWebApp : public HttpApp {
   /// clean up and finish as well.
   void stop() override;
 
+  bool getUserNumber(HttpRequest& httpRequest, 
+    HttpResponse& httpResponsen, int64_t* num) override;
+  bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse, 
+    int64_t number, std::vector<int64_t> result) override;
+
  protected:
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()
   /// @return true If this application handled the request, false otherwise
@@ -41,7 +46,8 @@ class FactWebApp : public HttpApp {
   /// Handle a HTTP request that starts with "/fact"
   /// @return true if the factorization was handled, false if it must be
   /// handled by another application
-  bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  bool serveFactorization(HttpRequest& httpRequest, 
+  HttpResponse& httpResponse, int64_t number, std::vector<int64_t> result);
 };
 
 #endif  // FACTWEBAPP_HPP

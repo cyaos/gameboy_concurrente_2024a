@@ -6,11 +6,14 @@
 #include "Log.hpp"
 #include "HttpApp.hpp"
 #include "NetworkAddress.hpp"
+#include "../model/Model.hpp"
 
 HttpConnectionHandler::HttpConnectionHandler(
-  std::vector<HttpApp*>* applications,
+  std::vector<HttpApp*>* applications, std::vector<Model*>* models,
   Queue<Socket>* queue = nullptr):
-  applications(applications) {
+  applications(applications)
+  {
+  this->models = models; 
   this->applications = applications;
   this->consumingQueue = queue;
 }
@@ -67,9 +70,15 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
   for (size_t index = 0; index < applications->size(); ++index) {
     // If this application handles the request:
     HttpApp* currentApp = (*applications)[index];
-
+    Model* currentModel = (*models)[index];
+    int64_t* num = &this->number;
+    std::vector<int64_t> result;
     if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
-      return true;
+      bool readed = currentApp->getUserNumber(httpRequest, httpResponse, num);
+      if (readed){
+        result = currentModel->handleHttpRequest(this->number);
+        return currentApp->showResult(httpRequest, httpResponse, number, result);
+      }
     }
   }
 
@@ -117,4 +126,12 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
     + ' ' + httpRequest.getHttpVersion());
 
   return this -> route(httpRequest, httpResponse);
+}
+
+void HttpConnectionHandler::setNumber(int64_t n){
+  this->number = n;
+}
+
+int64_t HttpConnectionHandler::getNumber(){
+  return this->number;
 }
