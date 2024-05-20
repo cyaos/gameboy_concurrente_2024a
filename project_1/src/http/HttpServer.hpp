@@ -112,6 +112,9 @@ class HttpServer : public TcpServer {
   /// requests that are enqueued will be allowed to finish.
   void stop();
 
+  /// .
+  void finalize();
+
   /// Indifinetelly listen for client connection requests and accept all of them
   /// For each accepted connection request, the virtual onConnectionAccepted()
   /// will be called. Inherited classes must override that method.

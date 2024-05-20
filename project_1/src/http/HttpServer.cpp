@@ -3,6 +3,7 @@
 #include <cassert>
 #include <stdexcept>
 #include <string>
+// #include <syslog.h>
 
 #include "HttpApp.hpp"
 #include "HttpServer.hpp"
@@ -19,6 +20,15 @@ const char* const usage =
   "  port        Network port to listen incoming HTTP requests, default "
     DEFAULT_PORT "\n"
   "  handlers     Number of connection handler theads (positive)\n";
+
+void handleSignal(int signal) {
+  // SIGINT 2 → Interrupt the current process.
+  // printf("Thread Caught signal %d.\n\n", signal);
+  std::stringstream ss("");
+  ss<<"Signal " << signal << " caught by thread " << std::this_thread::get_id();
+  std::cout << ss.str() << std::endl;
+  HttpServer::getInstance().stop();  // Stop the webserver execution.
+}
 
 HttpServer::HttpServer() {
 }
@@ -40,6 +50,17 @@ int64_t HttpServer::run(int argc, char* argv[]) {
   // false → don't stop web apps.
   // true  → stop web apps.
   bool stopApps = false;
+
+  // Associate SIGINT (signal interrupt) with the signal handler function.
+  // Allows the program to catch this signal and release resources before
+  // termination.
+  // Ctrl+C
+  signal(SIGINT, handleSignal);
+
+  // Associate SIGTERM (signal termination) with the signal handler function.
+  // Soft terminates the current process.
+  // kill
+  signal(SIGTERM, handleSignal);
 
   try {
     // If valid arguments were sent to the program:
@@ -85,15 +106,15 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       this -> acceptAllConnections();
     }
   } catch (const std::runtime_error& error) {
-    std::cerr << "error: " << error.what() << std::endl;
-    // llamar a wait to finish (ProducerConsumerTest)
-    // TODO(you) Detener los elementos de la cadena de producción.
+    std::cerr << "Exception: " << error.what() << std::endl;
   }
 
   // If applications were started:
   if (stopApps == true) {
-    this -> stopApps();
+    this -> stopApps();  // Stop all web apps.
   }
+
+  this -> finalize();  // Finalize the server execution.
 
   Log::getInstance().stop();  // Stop the log service.
 
@@ -106,9 +127,9 @@ void HttpServer::createHttpConnectionHandlers() {
   // Create all Http Connection Handlers:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
     this -> httpConnectionHandlers.push_back
-    (new HttpConnectionHandler(&this->applications,
-     &this->socketQueue));
-    this->httpConnectionHandlers[i]->startThread();
+    (new HttpConnectionHandler(&this -> applications,
+     &this -> socketQueue));
+    this -> httpConnectionHandlers[i] -> startThread();
   }
 }
 
@@ -123,6 +144,24 @@ void HttpServer::stopApps() {
   // resources they used.
   for (size_t index = 0; index < this -> applications.size(); ++index) {
     this -> applications[index] -> stop();
+  }
+}
+
+void HttpServer::finalize() {
+  //
+  for (size_t i = 0; i < this -> maxConnections; i++) {
+    Socket emptySocket;
+    this -> socketQueue.enqueue(emptySocket);  // Push an empty socket.
+  }
+
+  // Wait to finish (join execution threads):
+  for (size_t i = 0; i < this -> maxConnections; i++) {
+    this -> httpConnectionHandlers[i] -> waitToFinish();  // join.
+  }
+
+  // Free Http Connection Handlers pointers:
+  for (size_t i = 0; i < this -> maxConnections; i++) {
+    delete this -> httpConnectionHandlers[i];  // free.
   }
 }
 
@@ -187,112 +226,7 @@ void HttpServer::logMainThreadId() const {
     (Log::MessageType::INFO, "mainthread", "Main thread ID: " +mainThreadIdStr);
 }
 
-/*void HttpServer::handleClientConnection(Socket& client) {
-  // TODO(you): Make this method concurrent. Store client connections (sockets)
-  // into a collection (e.g thread-safe queue) and stop in web server.
-
-  // TODO(you): Move following loop to a consumer HttpConnectionHandler class.
-
-  // While the same client asks for HTTP requests in the same connection:
-  while (true) {
-    // Create an object that parses the HTTP request from the socket:
-    HttpRequest httpRequest(client);
-
-    // If the request is not valid or an error happened:
-    if (httpRequest.parse() == false) {
-      // Non-valid requests are normal after a previous valid request. Do not
-      // close the connection yet, because the valid request may take time to
-      // be processed. Just stop waiting for more requests.
-      break;
-    }
-
-    // A complete HTTP client request was received. Create an object for the
-    // server responds to that client's request:
-    HttpResponse httpResponse(client);
-
-    // Give subclass a chance to respond the HTTP request:
-    // Pasa los parámetros por copia, no por referencia.
-    // Retorna un booleano indicando si se pudo o no manejar el request enviado.
-    const bool handled = this -> handleHttpRequest(httpRequest, httpResponse);
-
-    // If subclass did not handle the request or the client used HTTP/1.0:
-    if (!handled || httpRequest.getHttpVersion() == "HTTP/1.0") {
-      // The socket will not be more used, so close the connection:
-      client.close();
-      break;
-    }
-
-    // This version handles just one client request per connection.
-    // TODO(you): Remove this break after parallelizing this method.
-    // Se elimina ya que la conexión debe seguir recibiendo requests de un mismo
-    // socket.
-    break;
-  }
-}*/
-
 void HttpServer::handleClientConnection(Socket& client) {
-  std::cout << "new connection\n";
+  std::cout << "---new connection---\n\n";
   this -> socketQueue.enqueue(client);
 }
-
-// TODO(you): Move the following methods to your HttpConnectionHandler.
-
-/*
-bool HttpServer::handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) {
-  // Print the IP and port from client:
-  const NetworkAddress& address = httpRequest.getNetworkAddress();
-  Log::append(Log::INFO, "connection",
-    std::string("connection established with client ") + address.getIP()
-    + " port " + std::to_string(address.getPort()));
-
-  // Print HTTP request:
-  Log::append(Log::INFO, "request", httpRequest.getMethod()
-    + ' ' + httpRequest.getURI()
-    + ' ' + httpRequest.getHttpVersion());
-
-  return this -> route(httpRequest, httpResponse);
-}*/
-
-// TODO(you): Provide HttpConnectionHandler access to the array of web apps.
-
-/*
-bool HttpServer::route(HttpRequest& httpRequest, HttpResponse& httpResponse) {
-  // Traverse the chain of applications:
-  for (size_t index = 0; index < this -> applications.size(); ++index) {
-    // If this application handles the request:
-    HttpApp* app = this -> applications[index];
-    if (app -> handleHttpRequest(httpRequest, httpResponse)) {
-      return true;
-    }
-  }
-
-  // Unrecognized request:
-  return this -> serveNotFound(httpRequest, httpResponse);  // false.
-}*/
-
-/*
-bool HttpServer::serveNotFound(HttpRequest& httpRequest
-  , HttpResponse& httpResponse) {
-  (void)httpRequest;
-
-  // Set HTTP response metadata (headers)
-  httpResponse.setStatusCode(404);
-  httpResponse.setHeader("Server", "AttoServer v1.0");
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii");
-
-  // Build the body of the response
-  std::string title = "Not found";
-  httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "  <meta charset=\"ascii\"/>\n"
-    << "  <title>" << title << "</title>\n"
-    << "  <style>body {font-family: monospace} h1 {color: red}</style>\n"
-    << "  <h1>" << title << "</h1>\n"
-    << "  <p>The requested resouce was not found on this server.</p>\n"
-    << "  <hr><p><a href=\"/\">Homepage</a></p>\n"
-    << "</html>\n";
-
-  // Send the response to the client (user agent):
-  return httpResponse.send();
-}*/

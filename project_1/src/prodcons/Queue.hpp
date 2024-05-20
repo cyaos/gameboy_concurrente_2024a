@@ -39,7 +39,7 @@ class Queue {
 
   /// Destructor
   ~Queue() {
-    // TODO(jhc): clear()?
+    clear();
   }
 
   /// Produces an element that is pushed in the queue.
@@ -62,6 +62,13 @@ class Queue {
     this -> mutex.unlock();
 
     return result;
+  }
+
+  /// Clears all elements from the queue.
+  void clear() {
+    std::lock_guard<std::mutex> lock(mutex);
+    // Clears the queue replacing the actual queue with a new and empty one:
+    queue = std::queue<DataType>();
   }
 };
 

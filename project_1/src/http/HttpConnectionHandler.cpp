@@ -57,7 +57,7 @@ void HttpConnectionHandler::consume(Socket client) {
     // TODO(you): Remove this break after parallelizing this method.
     // Se elimina ya que la conexión debe seguir recibiendo requests de un mismo
     // socket.
-    break;
+    //break;
   }
 }
 
