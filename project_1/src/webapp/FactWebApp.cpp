@@ -7,7 +7,6 @@
 #include <stdexcept>
 #include <string>
 
-#include "../model/FactModel.hpp"
 #include "FactWebApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
@@ -28,6 +27,7 @@ void FactWebApp::stop() {
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
+  succesGettingNumber = false;
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
     return this -> serveHomepage(httpRequest, httpResponse);
@@ -35,7 +35,7 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
 
   // If the request starts with "fact/" is for this web app:
   if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
-    return this -> serveFactorization(httpRequest, httpResponse);
+    return true;
   }
 
   // Unrecognized request:
@@ -75,36 +75,61 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest
   return httpResponse.send();
 }
 
-bool FactWebApp::serveFactorization(HttpRequest& httpRequest
-  , HttpResponse& httpResponse) {
+bool FactWebApp::getUserNumber(HttpRequest& httpRequest
+  , HttpResponse& httpResponse, int64_t* num){
   (void)httpRequest;
-
-  // Set HTTP response metadata (headers):
-  httpResponse.setHeader("Server", "AttoServer v1.0");
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii");
-
-  // If a number was asked in the form "/fact/1223"
-  // or "/fact?number=1223"
+  (void)httpResponse;
   // TODO(you): URI can be a multi-value list, e.g: 100,2784,-53,200771728
   // TODO(you): Use arbitrary precision for numbers larger than int64_t.
-  // TODO(you): Modularize this method.
   std::smatch matches;
   std::regex inQuery("^/fact/fact(/|\\?number=)(\\d+)$");
-  // Ésta expresión regular es complicada, se puede hacer una combinación de
-  // manejo de strings y de expresiones regulares.
-  // Lo bueno de las expresiones regulares es que identifican fácilmente
-  // solicitudes maliciosas a diferencia del manejo de strings que no.
-  // Hacer solo manejo de strings es complicado ya que se deben manejar muchos
-  // casos distintos.
   if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
     assert(matches.length() >= 3);
     const int64_t number = std::stoll(matches[2]);
+    *num = number;
+    succesGettingNumber = true;
+    return true;
+  }
+  succesGettingNumber = false;
+  return false;
+}
+
+bool FactWebApp::showResult(HttpRequest& httpRequest, HttpResponse& httpResponse, 
+int64_t number, std::vector<int64_t> result) {
+  return this->serveFactorization(httpRequest, httpResponse, number, result);
+}
+
+bool FactWebApp::serveFactorization(HttpRequest& httpRequest
+  , HttpResponse& httpResponse, int64_t number, std::vector<int64_t> result) {
+  (void)httpRequest;
+  httpResponse.setHeader("Server", "AttoServer v1.0");
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii");
+  // Set HTTP response metadata (headers):
+  // httpResponse.setHeader("Server", "AttoServer v1.0");
+  // httpResponse.setHeader("Content-type", "text/html; charset=ascii");
+
+  // // If a number was asked in the form "/fact/1223"
+  // // or "/fact?number=1223"
+  // // TODO(you): URI can be a multi-value list, e.g: 100,2784,-53,200771728
+  // // TODO(you): Use arbitrary precision for numbers larger than int64_t.
+  // // TODO(you): Modularize this method.
+  // std::smatch matches;
+  // std::regex inQuery("^/fact/fact(/|\\?number=)(\\d+)$");
+  // // Ésta expresión regular es complicada, se puede hacer una combinación de
+  // // manejo de strings y de expresiones regulares.
+  // // Lo bueno de las expresiones regulares es que identifican fácilmente
+  // // solicitudes maliciosas a diferencia del manejo de strings que no.
+  // // Hacer solo manejo de strings es complicado ya que se deben manejar muchos
+  // // casos distintos.
+  if (succesGettingNumber) {
+  //   assert(matches.length() >= 3);
+  //   const int64_t number = std::stoll(matches[2]);
 
     // TODO(you): Factorization must not be done by factorization threads.
     // Build the body of the response.
 
     // Todo lo necesario para crear el HTML ya esta incluido aquí.
-    FactModel fact = FactModel(number);
+    //FactModel fact = FactModel(number);
     std::string title = "Prime factorization of " + std::to_string(number);
     httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
       << "<html lang=\"en\">\n"
@@ -112,24 +137,22 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
       << "  <title>" << title << "</title>\n"
       << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
       << "  <h1>" << title << "</h1>\n";
-      if(number > 1 && fact.isPrime(number)){
+      if(number > 1 && result.empty()){
         httpResponse.body() << "  <h2>" << number << "</h2>\n"
       << "  <p>" << number << " is prime</p>\n";
-      }else if(number > 1 && !fact.isPrime(number)){
+      }else if(number > 1 && !result.empty()){
         httpResponse.body() << "  <h2>" << number << "</h2>\n"
         << "  <p>" << number << " = ";
-        fact.findPrimeFact();
-        std::vector<int64_t> powers = fact.getPowers();
-        for(int64_t i = 0; i < (int64_t)powers.size(); i+=2){
-          httpResponse.body() << powers[i]
-          << "<sup>" << powers[i+1] << " </sup>";
+        for(int64_t i = 0; i < (int64_t)result.size(); i+=2){
+          httpResponse.body() << result[i]
+          << "<sup>" << result[i+1] << " </sup>";
         }
         httpResponse.body() << "</p>\n";
       }else if(number == 1){
         httpResponse.body() << "  <h2>1</h2>\n"
         << "  <p>1 it's not prime neither composite\n" 
         << "  its only factor its itselft</p>\n";
-      }else if (number < 1){
+      }else if (number <= 0){
         httpResponse.body()
         << "  <h2 class=\"err\">" << number << "</h2>\n"
         << "  <p>" << number << ": invalid number</p>\n";

@@ -4,6 +4,8 @@
 #define HTTPAPP_H
 
 #include "common.hpp"
+#include <iostream>
+#include <vector>
 
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
@@ -17,6 +19,8 @@ class HttpApp {
   /// require child classes to allow copying.
   DISABLE_COPY(HttpApp);
 
+ protected:
+  bool succesGettingNumber;
  public:
   /// Constructor:
   HttpApp() = default;
@@ -32,6 +36,10 @@ class HttpApp {
   /// and another chained application should handle it.
   virtual bool handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) = 0;
+  virtual bool getUserNumber(HttpRequest& httpRequest, 
+    HttpResponse& httpResponse, int64_t* num) = 0;
+  virtual bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
+  int64_t number, std::vector<int64_t> result) = 0;
 
   /// Called when the web server stops, in order to allow the web application
   /// clean up resoruces and finish as well.

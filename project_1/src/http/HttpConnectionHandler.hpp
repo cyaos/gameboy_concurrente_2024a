@@ -11,6 +11,7 @@
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
 #include "HttpApp.hpp"
+#include "../model/Model.hpp"
 
 /**
  * @brief HTTPconnection handles connections from a queue.
@@ -18,6 +19,9 @@
 class HttpConnectionHandler : virtual public Consumer<Socket> {
  protected:
   std::vector<HttpApp*>* applications;
+  std::vector<Model*>* models;
+  int64_t number;
+  bool toFactorize;
 
  private:
   /**
@@ -66,13 +70,16 @@ class HttpConnectionHandler : virtual public Consumer<Socket> {
    * @param queue where all sockets will be stored.
   */
   HttpConnectionHandler(std::vector<HttpApp*>* applications,
-    Queue<Socket>* queue);
+    std::vector<Model*>* models, Queue<Socket>* queue);
 
   /**
    * @brief Destructor.
    * @details Destroys the HttpHandler object.
   */
   ~HttpConnectionHandler();
+
+  void setNumber(int64_t n);
+  int64_t getNumber();
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H

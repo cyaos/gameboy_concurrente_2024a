@@ -106,6 +106,7 @@ class HttpMessage {
   std::string guessContentType() const;
   /// @return true if this object has the same message than the other's.
   bool operator==(const HttpMessage& other) const;
+
 };
 
 #endif  // HTTPMESSAGE_H
