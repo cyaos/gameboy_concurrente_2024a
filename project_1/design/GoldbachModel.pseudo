@@ -1,0 +1,88 @@
+
+// Find if the number is prime
+procedure isPrime(n)
+  if n is 2 then
+    return 1
+  end if
+
+  if n module 2 is 0 then
+    return 0
+  end if
+
+  // Iterate from 2 to sqrt n to see if it has any factors
+  for i = 2 to i * i <= n do
+    if n module i is 0 OR n modeul i + 2 is 0 then
+      return 0
+    end if
+  end for
+  
+  return 1;
+end procedure
+
+// Slightly modified code from the professor
+procedure goldbach_odd(number)
+  // Create a vector of numbers to return
+  numbers = []
+  sumCount = 0
+  for a = 2 till number - 1
+    if isPrime(a) then
+      continue
+    else 
+      for b = a till number - 1
+        if isPrime(b) then
+          continue
+        else 
+          c = number - a - back
+          if c >= b and isPrime(c)
+            number.push(a)
+            number.push(b)
+            number.push(c)
+          end if
+        end if
+      end for
+    end if
+  end for
+  // Stored after the sums
+  numbers.push(sumCount)
+  return numbers
+end procedure
+
+procedure goldbach_even(number)
+  numbers = []
+  sumCount = 0
+  for a = 2 to number - 1 do
+    if not isPrime(a) then
+      continue
+    else 
+      b = number - a;
+      if b >= a and isPrime(b) then
+        // pushes result to numbers vector
+        numbers.push(a)
+        numbers.push(b)
+        sumCount++
+      end if
+    end if
+  end for
+
+  // the sumCount is stored after the sums
+  numbers.push(sumCount)
+  return numbers
+end procedure
+
+procedure handleHttpRequest(n)
+  results = []
+  // Conjecture is true for all natural numbers greater than 3
+  if n < 4 then
+    return results
+  end if
+
+  // Check if the number is odd or even and move to the
+  // corresponding function
+  if n module 2 then
+    results = goldbach_odd(n)
+  else
+    results = goldbach_even(n)
+  end if
+  return results
+end procedure
+
