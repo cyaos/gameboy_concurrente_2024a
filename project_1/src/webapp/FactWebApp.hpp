@@ -33,7 +33,7 @@ class FactWebApp : public HttpApp {
   void stop() override;
 
   bool getUserNumber(HttpRequest& httpRequest, 
-    HttpResponse& httpResponsen, int64_t* num) override;
+    HttpResponse& httpResponsen, std::vector<int64_t>* num) override;
   bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse, 
     int64_t number, std::vector<int64_t> result) override;
 
