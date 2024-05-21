@@ -101,7 +101,7 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
         << "  <title>" << title << "</title>\n"
         << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
         << "  <h1>" << title << "</h1>\n";
-    if ((number < 5 && number % 2) || (number < 2)) {
+    if ((number <= 5 && number % 2) || (number <= 2)) {
       // in case of a number smaller than 2
       httpResponse.body() << "  <h2 class=\"err\">" << number << "</h2>\n"
                           << "  <p>" << number
@@ -112,13 +112,13 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
       sumCount = result.back();
       result.pop_back();
       httpResponse.body() << "  <h2>" << number << "</h2>\n"
-                          << "  <p>" << number << " = \n";
-      for (int64_t i = 0; i < sumCount; i += 3) {
+                          << "  <p>" << number << " = <br>\n";
+      for (int64_t i = 0; i < sumCount * 3; i += 3) {
         a = result[i];
         b = result[i + 1];
         c = result[i + 2];
 
-        httpResponse.body() << a << " + " << b << " + " << c << "\n";
+        httpResponse.body() << a << " + " << b << " + " << c << "<br>\n";
       }
 
       httpResponse.body() << "</p>\n";
@@ -127,12 +127,12 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
       sumCount = result.back();
       result.pop_back();
       httpResponse.body() << "  <h2>" << number << "</h2>\n"
-                          << "  <p>" << number << " = \n";
-      for (int64_t i = 0; i < sumCount; i += 2) {
+                          << "  <p>" << number << " = <br>\n";
+      for (int64_t i = 0; i < sumCount * 2; i += 2) {
         a = result[i];
         b = result[i + 1];
 
-        httpResponse.body() << a << " + " << b << "\n";
+        httpResponse.body() << a << " + " << b << "<br>\n";
       }
       httpResponse.body() << "</p>\n";
     }
