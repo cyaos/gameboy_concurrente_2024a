@@ -5,19 +5,24 @@
 
 #include "HttpServer.hpp"
 #include "FactWebApp.hpp"
+#include "GoldbachWebApp.hpp"
 #include "../model/FactModel.hpp"
-// #include "GoldbachWebApp.hpp"
+#include "../model/GoldbachModel.hpp"
 
 /// Start the web server execution:
 int main(int argc, char* argv[]) {
   // Create the web application(s) instances:
   FactWebApp factWebApp;
   FactModel factModel;
+  GoldbachWebApp goldbachWebApp;
+  GoldbachModel goldbachModel;
   // GoldbachWebApp goldbachWebApp;
 
   // Register the web application(s) to the web server:
   HttpServer::getInstance().chainWebApp(&factWebApp);
   HttpServer::getInstance().chainModel(&factModel);
+  HttpServer::getInstance().chainWebApp(&goldbachWebApp);
+  HttpServer::getInstance().chainModel(&goldbachModel);
   // HttpServer::getInstance().chainWebApp(&GoldbachWebApp);
 
   return HttpServer::getInstance().run(argc, argv);  // Run the web server.

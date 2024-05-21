@@ -4,6 +4,7 @@
 #define GOLDBACHWEBAPP_HPP
 
 #include "HttpApp.hpp"
+#include <vector>
 
 /**
 @brief A web application that checks goldbach conjecture
@@ -26,7 +27,7 @@ class GoldbachWebApp : public HttpApp {
   /// and another chained application should handle it.
 
   bool handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) override;
+                         HttpResponse& httpResponse) override;
   /// Called when the web server stops, in order to allow the web application
   /// clean up and finish as well.
 
@@ -38,10 +39,16 @@ class GoldbachWebApp : public HttpApp {
   /// Sends the homepage as HTTP response
   bool serveHomepage(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
+  bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
+                  int64_t number, std::vector<int64_t> result);
   /// Handle a HTTP request that starts with "/goldbach"
   /// @return true if the request was handled, false if it must be
   /// handled by another application
-  bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse,
+                     int64_t number, std::vector<int64_t> result);
+
+  bool getUserNumber(HttpRequest& httpRequest, HttpResponse& httpResponse,
+                     std::vector<int64_t>* num);
 };
 
 #endif  // GOLDBACHWEBAPP_HPP

@@ -7,9 +7,7 @@
 
 int64_t number;
 
-GoldbachModel::~GoldbachModel() {}
-
-int isPrime(int64_t n) {
+int GoldbachModel::isPrime(int64_t n) {
   // if it's even
   if (n % 2 == 0) {
     return 0;
@@ -50,10 +48,6 @@ std::vector<int64_t> GoldbachModel::goldbach_odd(int64_t number) {
   }
   // the sumCount is stored after the sums
   numbers.push_back(sumCount);
-
-  // we store a -1 to signal this was an odd number
-  numbers.push_back((int64_t)-1);
-
   return numbers;
 }
 
@@ -76,10 +70,6 @@ std::vector<int64_t> GoldbachModel::goldbach_even(int64_t number) {
   }
   // the sumCount is stored after the sums
   numbers.push_back(sumCount);
-
-  // we store a -2 as a flag that this was an even number
-  numbers.push_back((int64_t)-2);
-  
   return numbers;
 }
 
