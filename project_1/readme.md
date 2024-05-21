@@ -22,7 +22,7 @@ make clean; make -j [number of cores your CPU contains]
 ```
 
 ## Program Execution:
-4. In order to initialize the execution of the web server, type the following commands:
+In order to initialize the execution of the web server, type the following commands:
 
 Default values:
 ```
@@ -43,8 +43,35 @@ Once the server is running, type the following line in a web browser:
 localhost:[port]/[web app]
 ```
 
+### Factorization Web App:
+
 Factorization Web App:
-![ConcurrentWebServerDiagram](./img/fact_menu.png)
+![Factorization Web App](./img/fact_menu.png)
+
+
+Input:
+![Factorization Web App Input](./img/fact_input.png)
+
+
+Output:
+![Factorization Web App Input](./img/fact_output.png)
+
+
+### Goldbach Web App:
+
+Goldbach Web App:
+![Goldbach Web App](./img/goldbach_menu.png)
+
+
+Input:
+![Goldbach Web App Input](./img/goldbach_input.png)
+
+
+Output:
+![Goldbach Web App Output](./img/goldbach_output.png)
+
+
+### Web app invalid request:
 
 Invalid Request:
 ![ConcurrentWebServerDiagram](./img/invalid_request.png)
