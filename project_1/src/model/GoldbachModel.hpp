@@ -1,3 +1,4 @@
+// Copyright 2024 GameBoy
 #include <cmath>
 #include <iostream>
 #include <utility>

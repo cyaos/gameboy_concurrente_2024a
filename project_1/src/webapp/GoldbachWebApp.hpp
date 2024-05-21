@@ -3,8 +3,9 @@
 #ifndef GOLDBACHWEBAPP_HPP
 #define GOLDBACHWEBAPP_HPP
 
-#include "HttpApp.hpp"
 #include <vector>
+
+#include "HttpApp.hpp"
 
 /**
 @brief A web application that checks goldbach conjecture
