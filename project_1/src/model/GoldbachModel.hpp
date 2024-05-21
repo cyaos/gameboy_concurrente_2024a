@@ -8,7 +8,7 @@
 
 class GoldbachModel : public Model {
  private:
-  int64_t number;
+  // int64_t number;
   std::vector<int64_t> aVect;
   std::vector<int64_t> bVect;
 

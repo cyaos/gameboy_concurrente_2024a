@@ -83,12 +83,11 @@ bool GoldbachWebApp::serveHomepage(HttpRequest& httpRequest,
 bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
                                    HttpResponse& httpResponse, int64_t number,
                                    std::vector<int64_t> result) {
-  int64_t sumCount;
-  int64_t a;
-  int64_t b;
-  int64_t c;
-  (void)httpRequest;
-  // set the headers
+  int64_t sumCount, a, b, c = 0;
+
+  (void) httpRequest;
+
+  // Set the headers:
   httpResponse.setHeader("Server", "AttoServer v1.0");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
   if (succesGettingNumber) {
