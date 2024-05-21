@@ -19,14 +19,12 @@ class GoldbachModel : public Model {
    * @return 1 if the number is prime, 0 otherwise
    */
   int isPrime(int64_t n);
-  
   /**
    * @brief finds Goldbach sum for an odd number
    * @param number the user input
    * @return vector containing all the solutions
    */
   std::vector<int64_t> goldbach_odd(int64_t number);
-
   /**
    * @brief finds Goldbach sum for an even number
    * @param number the user input
