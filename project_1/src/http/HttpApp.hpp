@@ -37,7 +37,7 @@ class HttpApp {
   virtual bool handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) = 0;
   virtual bool getUserNumber(HttpRequest& httpRequest, 
-    HttpResponse& httpResponse, int64_t* num) = 0;
+    HttpResponse& httpResponse, std::vector<int64_t>* num) = 0;
   virtual bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
   int64_t number, std::vector<int64_t> result) = 0;
 

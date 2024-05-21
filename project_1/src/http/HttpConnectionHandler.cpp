@@ -71,13 +71,23 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
     // If this application handles the request:
     HttpApp* currentApp = (*applications)[index];
     Model* currentModel = (*models)[index];
-    int64_t* num = &this->number;
-    std::vector<int64_t> result;
+    std::vector<int64_t>* num = &this->number;
+    //std::vector<int64_t> result;
     if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
       bool readed = currentApp->getUserNumber(httpRequest, httpResponse, num);
+      //Log::append(Log::INFO, "numbers readed", std::to_string(this->number[0]) );
+      // if(number.empty()){
+      //   Log::append(Log::INFO, "numbers readed", "vacio" );
+      // }else{
+      //   Log::append(Log::INFO, "numbers readed", std::to_string(this->number[0]) );
+      // }
       if (readed){
-        result = currentModel->handleHttpRequest(this->number);
-        return currentApp->showResult(httpRequest, httpResponse, number, result);
+        for (int64_t i = 0; i < (int64_t)this->number.size(); i++){
+          //Log::append(Log::INFO, "numbers readed", std::to_string(this->number[0]) );
+          std::vector<int64_t> result = currentModel->handleHttpRequest(this->number[i]);
+          currentApp->showResult(httpRequest, httpResponse, number[i], result);
+        }
+        return httpResponse.send();
       }
     }
   }
@@ -128,10 +138,10 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
   return this -> route(httpRequest, httpResponse);
 }
 
-void HttpConnectionHandler::setNumber(int64_t n){
-  this->number = n;
-}
+// void HttpConnectionHandler::setNumber(int64_t n){
+//   this->number = n;
+// }
 
-int64_t HttpConnectionHandler::getNumber(){
-  return this->number;
-}
+// int64_t HttpConnectionHandler::getNumber(){
+//   return this->number;
+// }

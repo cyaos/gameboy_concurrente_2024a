@@ -20,7 +20,7 @@ class HttpConnectionHandler : virtual public Consumer<Socket> {
  protected:
   std::vector<HttpApp*>* applications;
   std::vector<Model*>* models;
-  int64_t number;
+  std::vector<int64_t> number;
 
  private:
   /**

@@ -5,6 +5,8 @@
 
 std::vector<int64_t> FactModel::handleHttpRequest(int64_t n){
   this->number = n;
+  factors.clear();
+  powers.clear();
 
   if(number > 1 && !isPrime(number)){
     findPrimeFact();

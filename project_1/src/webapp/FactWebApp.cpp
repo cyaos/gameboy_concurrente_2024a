@@ -67,7 +67,7 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest
 
     // TODO(you) el input hay que cambiarlo por uno de tipo texto, ya que de
     // número sólo permite un único input, mientras que texto más inputs.
-    << "    <input type=\"number\" name=\"number\" required/>\n"
+    << "    <input type=\"text\" name=\"number\" required/>\n"
     << "    <button type=\"submit\">Factorize</button>\n"
     << "  </form>\n"
     << "</html>\n";
@@ -77,23 +77,35 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest
 }
 
 bool FactWebApp::getUserNumber(HttpRequest& httpRequest
-  , HttpResponse& httpResponse, int64_t* num){
-  (void)httpRequest;
+  , HttpResponse& httpResponse, std::vector<int64_t>* num){
   (void)httpResponse;
-  succesGettingNumber = false;
-  // TODO(you): URI can be a multi-value list, e.g: 100,2784,-53,200771728
-  // TODO(you): Use arbitrary precision for numbers larger than int64_t.
-  std::smatch matches;
-  std::regex inQuery("^/fact/fact(/|\\?number=)(\\d+)$");
-  if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
-    assert(matches.length() >= 3);
-    const int64_t number = std::stoll(matches[2]);
-    *num = number;
-    succesGettingNumber = true;
-    return true;
-  }
-  succesGettingNumber = false;
-  return false;
+    succesGettingNumber = false;
+
+    std::string uri = httpRequest.getURI();
+    std::vector<int64_t> temp;
+    // Expresión regular para buscar números en el texto de la URI.
+    std::regex numberRegex("-?\\d+(?:\\.\\d+)?");
+
+    // Busca todas las coincidencias de la expresión regular en la URI.
+    std::sregex_iterator it(uri.begin(), uri.end(), numberRegex);
+    std::sregex_iterator end;
+
+    // Itera sobre las coincidencias y guarda los números en el vector.
+    for (; it != end; ++it) {
+        std::string matchStr = it->str();
+        int64_t number = std::stoll(matchStr);
+        //Log::append(Log::INFO, "numbers readed", std::to_string(number));
+        temp.push_back(number);
+    }
+
+    // Si se encontraron números, establece el indicador de éxito y devuelve true.
+    *num = temp;
+    if (!temp.empty()) {
+        succesGettingNumber = true;
+        return true;
+    }
+    // Si no se encontraron números, devuelve false.
+    return false;
 }
 
 bool FactWebApp::showResult(HttpRequest& httpRequest, HttpResponse& httpResponse, 
@@ -177,5 +189,5 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
   }
 
   // Send the response to the client (user agent):
-  return httpResponse.send();
+  return true;
 }
