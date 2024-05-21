@@ -13,7 +13,6 @@
 #include "NetworkAddress.hpp"
 #include "Socket.hpp"
 
-// TODO(you): Implement connection handlers argument.
 const char* const usage =
   "Usage: webserv [port] [handlers]\n"
   "\n"
@@ -23,11 +22,9 @@ const char* const usage =
 
 void handleSignal(int signal) {
   // SIGINT 2 → Interrupt the current process.
-  // printf("Thread Caught signal %d.\n\n", signal);
-  std::stringstream ss("");
-  ss << "Signal " << signal << " caught by thread "
-  << std::this_thread::get_id();
-  std::cout << ss.str() << std::endl;
+  std::thread::id currentThreadId = std::this_thread::get_id();
+  std::cout << "Thread " << currentThreadId << " caught signal " << signal
+  << "\n";
   HttpServer::getInstance().stop();  // Stop the webserver execution.
 }
 
@@ -81,11 +78,6 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       this -> startApps();
       stopApps = true;  // web apps must be stopped at some point.
 
-      // TODO(you) crear las instancias de la cadena de producción.
-      // Definir la comunicación entre los elementos de la cadena de producción.
-      // Siguiendo el ejemplo de ProducerConsumerTest.cpp.
-      // Iniciar los elementos de la cadena de producción.
-
       // Initiate the production chain:
       this -> createHttpConnectionHandlers();
 
@@ -103,10 +95,6 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       // that stops the acceptAllConnections() invocation and enters in the
       // catch below. Then, the main thread can continue stopping apps,
       /// finishing the server and any further cleaning it requires.
-
-      // Éste método no detiene inmediatamente el programa, sino que espera a
-      // un nuevo request para que falle e irse al catch.
-      // Se debe hacer otra consulta para detener al servidor.
 
       // Aquí es donde el programa se queda enciclado:
       this -> acceptAllConnections();
@@ -133,9 +121,9 @@ void HttpServer::createHttpConnectionHandlers() {
   // Create all Http Connection Handlers:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
     this -> httpConnectionHandlers.push_back
-    (new HttpConnectionHandler(&this->applications, &this->models,
-    &this->socketQueue));
-    this->httpConnectionHandlers[i]->startThread();
+    (new HttpConnectionHandler(&this -> applications, &this -> models,
+    &this -> socketQueue));
+    this -> httpConnectionHandlers[i] -> startThread();
   }
 }
 
@@ -154,7 +142,7 @@ void HttpServer::stopApps() {
 }
 
 void HttpServer::finalize() {
-  //
+  // Send stop conditions to end the consuming loop:
   for (size_t i = 0; i < this -> maxConnections; i++) {
     Socket emptySocket;
     this -> socketQueue.enqueue(emptySocket);  // Push an empty socket.
