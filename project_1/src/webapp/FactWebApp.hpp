@@ -33,8 +33,22 @@ class FactWebApp : public HttpApp {
   /// clean up and finish as well.
   void stop() override;
 
+  /// @brief read the number(s) inserted by the user and store them in a
+  /// vector
+  /// @param httpRequest server request
+  /// @param httpResponse server response
+  /// @param num vector in wich the numbers are stored
+  /// @return true if succes, false otherwhise
   bool getUserNumber(HttpRequest& httpRequest,
     HttpResponse& httpResponsen, std::vector<int64_t>* num) override;
+
+  /// @brief shows to the user, in the interface, the result of the operation
+  /// based on the received vector that carries the results
+  /// @param httpRequest server request
+  /// @param httpResponse server response
+  /// @param number number in wich the operation was made
+  /// @param result vector that contains the result
+  /// @return true by default
   bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
     int64_t number, std::vector<int64_t> result) override;
 

@@ -18,8 +18,11 @@
 */
 class HttpConnectionHandler : virtual public Consumer<Socket> {
  protected:
+  /// chain of apps
   std::vector<HttpApp*>* applications;
+  /// chain of models
   std::vector<Model*>* models;
+  /// vector with the numbers inserted by the user
   std::vector<int64_t> number;
 
  private:
@@ -77,8 +80,6 @@ class HttpConnectionHandler : virtual public Consumer<Socket> {
   */
   ~HttpConnectionHandler();
 
-  void setNumber(int64_t n);
-  int64_t getNumber();
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H

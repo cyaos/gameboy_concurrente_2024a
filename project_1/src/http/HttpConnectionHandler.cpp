@@ -56,10 +56,6 @@ void HttpConnectionHandler::consume(Socket client) {
     }
 
     // This version handles just one client request per connection.
-    // TODO(you): Remove this break after parallelizing this method.
-    // Se elimina ya que la conexión debe seguir recibiendo requests de un mismo
-    // socket.
-    // break;
   }
 }
 
@@ -67,18 +63,24 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   // Traverse the chain of applications:
   for (size_t index = 0; index < applications->size(); ++index) {
-    // If this application handles the request:
     HttpApp* currentApp = (*applications)[index];
     Model* currentModel = (*models)[index];
+    // Pointer to the vector in wich the numbers inserted by the user are going
+    // to be stored
     std::vector<int64_t>* num = &this->number;
     if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
+      // If this application handles the request:
       bool readed = currentApp->getUserNumber(httpRequest, httpResponse, num);
       if (readed) {
+        // if the numbers were stored succesfully
         for (int64_t i = 0; i < (int64_t)this->number.size(); i++) {
+          // aplying the operation to every number stored
           std::vector<int64_t> result =
           currentModel->handleHttpRequest(this->number[i]);
+          // prepares the output with the result
           currentApp->showResult(httpRequest, httpResponse, number[i], result);
         }
+        // shows the result to the user, by the interface
         return httpResponse.send();
       }
     }
