@@ -11,10 +11,9 @@
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
 
-/**
-@brief Base class for all web applications that can be registered with the
-web server.
-*/
+
+/// @brief Base class for all web applications that can be registered with the
+/// web server.
 class HttpApp {
   /// Web application objects are usually complex. This base class does not
   /// require child classes to allow copying.

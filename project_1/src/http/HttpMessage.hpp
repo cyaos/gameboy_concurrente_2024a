@@ -37,10 +37,9 @@ struct IgnoreCaseLess {
   }
 };
 
-/**
- * @brief Base class for HTTP request and HTTP response messages.
- * @details See https://jeisson.ecci.ucr.ac.cr/appweb/material/#http_messages
- */
+
+/// @brief Base class for HTTP request and HTTP response messages.
+/// @details See https://jeisson.ecci.ucr.ac.cr/appweb/material/#http_messages
 class HttpMessage {
  public:
   /// Objects of this class can be copied, but avoid innecesary copies.

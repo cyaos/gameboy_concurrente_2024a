@@ -6,9 +6,9 @@
 #include <vector>
 #include "HttpApp.hpp"
 
-/**
-@brief A web application that calculates prime factors of a series of numbers.
-*/
+
+/// @brief A web application that calculates prime factors of a
+/// series of numbers.
 class FactWebApp : public HttpApp {
   /// Objects of this class cannot be copied.
   DISABLE_COPY(FactWebApp);

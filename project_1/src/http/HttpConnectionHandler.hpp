@@ -13,9 +13,9 @@
 #include "Socket.hpp"
 #include "common.hpp"
 
-/**
- * @brief HTTPconnection handles connections from a queue.
- */
+
+/// @brief HTTPconnection handles connections from a queue.
+
 class HttpConnectionHandler : virtual public Consumer<Socket> {
  protected:
   /// chain of apps

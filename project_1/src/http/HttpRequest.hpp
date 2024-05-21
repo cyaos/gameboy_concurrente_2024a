@@ -9,10 +9,9 @@
 
 class Socket;
 
-/**
- * @brief Manages request messages coming from clients.
- * @details See https://jeisson.ecci.ucr.ac.cr/appweb/material/#http_messages
- */
+
+/// @brief Manages request messages coming from clients.
+/// @details See https://jeisson.ecci.ucr.ac.cr/appweb/material/#http_messages
 class HttpRequest : public HttpMessage {
  public:
   /// Objects of this class can be copied, but avoid innecesary copies.
