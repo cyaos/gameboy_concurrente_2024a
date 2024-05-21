@@ -11,9 +11,8 @@
 HttpConnectionHandler::HttpConnectionHandler(
   std::vector<HttpApp*>* applications, std::vector<Model*>* models,
   Queue<Socket>* queue = nullptr):
-  applications(applications)
-  {
-  this->models = models; 
+  applications(applications) {
+  this->models = models;
   this->applications = applications;
   this->consumingQueue = queue;
 }
@@ -57,27 +56,32 @@ void HttpConnectionHandler::consume(Socket client) {
     }
 
     // This version handles just one client request per connection.
-    // TODO(you): Remove this break after parallelizing this method.
-    // Se elimina ya que la conexión debe seguir recibiendo requests de un mismo
-    // socket.
-    //break;
   }
 }
 
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) {
+  HttpResponse& httpResponse) {
   // Traverse the chain of applications:
   for (size_t index = 0; index < applications->size(); ++index) {
-    // If this application handles the request:
     HttpApp* currentApp = (*applications)[index];
     Model* currentModel = (*models)[index];
-    int64_t* num = &this->number;
-    std::vector<int64_t> result;
+    // Pointer to the vector in wich the numbers inserted by the user are going
+    // to be stored
+    std::vector<int64_t>* num = &this->number;
     if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
+      // If this application handles the request:
       bool readed = currentApp->getUserNumber(httpRequest, httpResponse, num);
-      if (readed){
-        result = currentModel->handleHttpRequest(this->number);
-        return currentApp->showResult(httpRequest, httpResponse, number, result);
+      if (readed) {
+        // if the numbers were stored succesfully
+        for (int64_t i = 0; i < (int64_t)this->number.size(); i++) {
+          // aplying the operation to every number stored
+          std::vector<int64_t> result =
+          currentModel->handleHttpRequest(this->number[i]);
+          // prepares the output with the result
+          currentApp->showResult(httpRequest, httpResponse, number[i], result);
+        }
+        // shows the result to the user, by the interface
+        return httpResponse.send();
       }
     }
   }
@@ -126,12 +130,4 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
     + ' ' + httpRequest.getHttpVersion());
 
   return this -> route(httpRequest, httpResponse);
-}
-
-void HttpConnectionHandler::setNumber(int64_t n){
-  this->number = n;
-}
-
-int64_t HttpConnectionHandler::getNumber(){
-  return this->number;
 }

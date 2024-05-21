@@ -1,0 +1,81 @@
+
+// Handle an HTTP request to factorize a number
+procedure handleHttpRequest(n)
+  this.number = n
+  factors.clear()
+  powers.clear()
+
+  // If the number is greater than 1 and not prime, find its prime factors
+  if number > 1 and not isPrime(number) then 
+    findPrimeFact()
+  else
+    powers.clear()
+  end if
+
+  return powers
+end procedure
+
+// Check if a number is prime
+procedure isPrime(n)
+  for i from 2 to n-1:
+    if n % i == 0:
+      return false
+    end if
+  end for
+  return true
+end procedure
+
+// Find the prime factors of the number
+procedure findPrimeFact()
+  start = 2
+  end = sqrt(number)
+  for i from start to end do 
+    // Check if 'i' is prime
+    if isPrime(i) then 
+      // Find all prime factors of 'i'
+      while number % i == 0 do
+        factors.push_back(i)
+        number /= i
+      end while
+    end if
+  end for
+
+  // If there is a remaining prime factor greater than the square root
+  if number > 1 and isPrime(number) then 
+    factors.push_back(number)
+  end if
+
+  powers = countFactors()
+end procedure
+
+// Get the powers of the prime factors
+procedure getPowers()
+  return powers
+end procedure
+
+// Count the occurrences of each prime factor
+procedure countFactors()
+  pow = []
+  if factors is empty then 
+    return pow
+  end if
+
+  current_factor = factors[0]
+  count = 0
+
+  for i from 0 to factors.size() - 1 do
+    if factors[i] == current_factor then
+      count++
+    else:
+      pow.push_back(current_factor)
+      pow.push_back(count)
+      current_factor = factors[i]
+      count = 1
+    end if
+  end for
+
+  pow.push_back(current_factor)
+  pow.push_back(count)
+
+  return pow
+end procedure
