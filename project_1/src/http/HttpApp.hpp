@@ -3,9 +3,9 @@
 #ifndef HTTPAPP_H
 #define HTTPAPP_H
 
-#include "common.hpp"
 #include <iostream>
 #include <vector>
+#include "common.hpp"
 
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
@@ -21,6 +21,7 @@ class HttpApp {
 
  protected:
   bool succesGettingNumber;
+
  public:
   /// Constructor:
   HttpApp() = default;
@@ -36,10 +37,25 @@ class HttpApp {
   /// and another chained application should handle it.
   virtual bool handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) = 0;
-  virtual bool getUserNumber(HttpRequest& httpRequest, 
-    HttpResponse& httpResponse, int64_t* num) = 0;
+
+  /// @brief read the number(s) inserted by the user and store them in a
+  /// vector
+  /// @param httpRequest server request
+  /// @param httpResponse server response
+  /// @param num vector in wich the numbers are stored
+  /// @return true if succes, false otherwhise
+  virtual bool getUserNumber(HttpRequest& httpRequest,
+    HttpResponse& httpResponse, std::vector<int64_t>* num) = 0;
+  
+  /// @brief shows to the user, in the interface, the result of the operation
+  /// based on the received vector that carries the results
+  /// @param httpRequest server request
+  /// @param httpResponse server response
+  /// @param number number in wich the operation was made
+  /// @param result vector that contains the result
+  /// @return true by default
   virtual bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
-  int64_t number, std::vector<int64_t> result) = 0;
+    int64_t number, std::vector<int64_t> result) = 0;
 
   /// Called when the web server stops, in order to allow the web application
   /// clean up resoruces and finish as well.
