@@ -3,6 +3,7 @@
 #ifndef FACTWEBAPP_HPP
 #define FACTWEBAPP_HPP
 
+#include <vector>
 #include "HttpApp.hpp"
 
 /**
@@ -32,9 +33,9 @@ class FactWebApp : public HttpApp {
   /// clean up and finish as well.
   void stop() override;
 
-  bool getUserNumber(HttpRequest& httpRequest, 
+  bool getUserNumber(HttpRequest& httpRequest,
     HttpResponse& httpResponsen, std::vector<int64_t>* num) override;
-  bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse, 
+  bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
     int64_t number, std::vector<int64_t> result) override;
 
  protected:
@@ -46,7 +47,7 @@ class FactWebApp : public HttpApp {
   /// Handle a HTTP request that starts with "/fact"
   /// @return true if the factorization was handled, false if it must be
   /// handled by another application
-  bool serveFactorization(HttpRequest& httpRequest, 
+  bool serveFactorization(HttpRequest& httpRequest,
   HttpResponse& httpResponse, int64_t number, std::vector<int64_t> result);
 };
 

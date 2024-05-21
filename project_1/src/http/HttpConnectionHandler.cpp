@@ -11,9 +11,8 @@
 HttpConnectionHandler::HttpConnectionHandler(
   std::vector<HttpApp*>* applications, std::vector<Model*>* models,
   Queue<Socket>* queue = nullptr):
-  applications(applications)
-  {
-  this->models = models; 
+  applications(applications) {
+  this->models = models;
   this->applications = applications;
   this->consumingQueue = queue;
 }
@@ -60,31 +59,24 @@ void HttpConnectionHandler::consume(Socket client) {
     // TODO(you): Remove this break after parallelizing this method.
     // Se elimina ya que la conexión debe seguir recibiendo requests de un mismo
     // socket.
-    //break;
+    // break;
   }
 }
 
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) {
+  HttpResponse& httpResponse) {
   // Traverse the chain of applications:
   for (size_t index = 0; index < applications->size(); ++index) {
     // If this application handles the request:
     HttpApp* currentApp = (*applications)[index];
     Model* currentModel = (*models)[index];
     std::vector<int64_t>* num = &this->number;
-    //std::vector<int64_t> result;
     if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
       bool readed = currentApp->getUserNumber(httpRequest, httpResponse, num);
-      //Log::append(Log::INFO, "numbers readed", std::to_string(this->number[0]) );
-      // if(number.empty()){
-      //   Log::append(Log::INFO, "numbers readed", "vacio" );
-      // }else{
-      //   Log::append(Log::INFO, "numbers readed", std::to_string(this->number[0]) );
-      // }
-      if (readed){
-        for (int64_t i = 0; i < (int64_t)this->number.size(); i++){
-          //Log::append(Log::INFO, "numbers readed", std::to_string(this->number[0]) );
-          std::vector<int64_t> result = currentModel->handleHttpRequest(this->number[i]);
+      if (readed) {
+        for (int64_t i = 0; i < (int64_t)this->number.size(); i++) {
+          std::vector<int64_t> result =
+          currentModel->handleHttpRequest(this->number[i]);
           currentApp->showResult(httpRequest, httpResponse, number[i], result);
         }
         return httpResponse.send();
@@ -137,11 +129,3 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
 
   return this -> route(httpRequest, httpResponse);
 }
-
-// void HttpConnectionHandler::setNumber(int64_t n){
-//   this->number = n;
-// }
-
-// int64_t HttpConnectionHandler::getNumber(){
-//   return this->number;
-// }

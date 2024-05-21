@@ -25,7 +25,8 @@ void handleSignal(int signal) {
   // SIGINT 2 → Interrupt the current process.
   // printf("Thread Caught signal %d.\n\n", signal);
   std::stringstream ss("");
-  ss<<"Signal " << signal << " caught by thread " << std::this_thread::get_id();
+  ss << "Signal " << signal << " caught by thread "
+  << std::this_thread::get_id();
   std::cout << ss.str() << std::endl;
   HttpServer::getInstance().stop();  // Stop the webserver execution.
 }
@@ -45,7 +46,7 @@ void HttpServer::chainWebApp(HttpApp* application) {
   this -> applications.push_back(application);
 }
 
-void HttpServer::chainModel(Model* model){
+void HttpServer::chainModel(Model* model) {
   assert(model);
   this -> models.push_back(model);
 }

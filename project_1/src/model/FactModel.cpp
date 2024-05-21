@@ -1,24 +1,26 @@
+// Copyright 2024 GameBoy
+
 #include <vector>
 #include <cmath>
 #include <iostream>
 #include "FactModel.hpp"
 
-std::vector<int64_t> FactModel::handleHttpRequest(int64_t n){
+std::vector<int64_t> FactModel::handleHttpRequest(int64_t n) {
   this->number = n;
   factors.clear();
   powers.clear();
 
-  if(number > 1 && !isPrime(number)){
+  if (number > 1 && !isPrime(number)) {
     findPrimeFact();
-  }else{
+  } else {
     powers.clear();
   }
   return powers;
 }
 
-bool FactModel::isPrime(int64_t n){
-  for (int i = 2; i < n; i++){
-    if (n % i == 0){
+bool FactModel::isPrime(int64_t n) {
+  for (int i = 2; i < n; i++) {
+    if (n % i == 0) {
       return false;
     }
   }
@@ -37,13 +39,14 @@ void FactModel::findPrimeFact() {
     }
   }
 
-  if (number > 1 && isPrime(number)) {  // Si queda un factor primo mayor que la raíz cuadrada
+  if (number > 1 && isPrime(number)) {
+    // Si queda un factor primo mayor que la raíz cuadrada
     factors.push_back(number);
   }
   powers = countFactors();
 }
 
-std::vector<int64_t> FactModel::getPowers(){
+std::vector<int64_t> FactModel::getPowers() {
   return powers;
 }
 

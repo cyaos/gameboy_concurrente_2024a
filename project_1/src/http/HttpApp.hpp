@@ -3,9 +3,9 @@
 #ifndef HTTPAPP_H
 #define HTTPAPP_H
 
-#include "common.hpp"
 #include <iostream>
 #include <vector>
+#include "common.hpp"
 
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
@@ -21,6 +21,7 @@ class HttpApp {
 
  protected:
   bool succesGettingNumber;
+
  public:
   /// Constructor:
   HttpApp() = default;
@@ -36,7 +37,7 @@ class HttpApp {
   /// and another chained application should handle it.
   virtual bool handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) = 0;
-  virtual bool getUserNumber(HttpRequest& httpRequest, 
+  virtual bool getUserNumber(HttpRequest& httpRequest,
     HttpResponse& httpResponse, std::vector<int64_t>* num) = 0;
   virtual bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
   int64_t number, std::vector<int64_t> result) = 0;
