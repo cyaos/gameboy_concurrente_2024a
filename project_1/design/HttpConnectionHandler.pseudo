@@ -1,0 +1,110 @@
+
+// Constructor 
+procedure HttpConnectionHandler(applications, models, queue = null)
+  applications = applications
+  models = models
+  consumingQueue = queue
+end procedure 
+
+// Destructor
+procedure ~HttpConnectionHandler():
+end procedure
+
+// Method to run the connection handler
+procedure run()
+  consumeForever()
+  return 0
+end procedure
+
+// Method to consume client requests
+procedure consume(client)
+  while true:
+    // Parse the HTTP request from the client socket
+    httpRequest = new HttpRequest(client)
+
+    // If the request is invalid or an error occurred
+    if not httpRequest.parse() then 
+        // Stop waiting for more requests
+        break
+    end if
+
+    // Create a response object for the client's request
+    httpResponse = new HttpResponse(client)
+
+    // Handle the HTTP request
+    handled = handleHttpRequest(httpRequest, httpResponse)
+
+    // If the request was not handled or the client used HTTP/1.0
+    if not handled or httpRequest.getHttpVersion() == "HTTP/1.0":
+      // Close the client connection
+      client.close()
+      break
+    end if
+  end while
+end procedure
+
+// Method to route the HTTP request to the appropriate application
+procedure route(httpRequest, httpResponse)
+  for each application in applications:
+    currentApp = application
+    currentModel = models[applications.index(application)]
+    num = this.number
+
+    // Check if the current application can handle the HTTP request
+    if currentApp.handleHttpRequest(httpRequest, httpResponse) is true then 
+      // Attempt to read user numbers from the request
+      readed = currentApp.getUserNumber(httpRequest, httpResponse, num)
+
+      if readed:
+        for number in this.number:
+          // Process the number using the current model
+          // and show the result to the client
+          result = currentModel.handleHttpRequest(number)
+          currentApp.showResult(httpRequest, httpResponse, number, result)
+
+          return httpResponse.send()
+        end for
+
+        // If the request was not recognized, return a 404 response
+        return serveNotFound(httpRequest, httpResponse)
+        
+      end if
+    end if
+end procedure
+
+// Method to handle a "Not Found" response
+procedure serveNotFound(httpRequest, httpResponse):
+  // Set response status and headers
+  httpResponse.setStatusCode(404)
+  httpResponse.setHeader("Server", "AttoServer v1.0")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+
+  // Build the body of the response
+  title = "Not found"
+  httpResponse.body() << "<!DOCTYPE html>\n"
+                      << "<html lang=\"en\">\n"
+                      << "  <meta charset=\"ascii\"/>\n"
+                      << "  <title>" << title << "</title>\n"
+                      << "  <style>body {font-family: monospace} h1 {color: red}</style>\n"
+                      << "  <h1>" << title << "</h1>\n"
+                      << "  <p>The requested resource was not found on this server.</p>\n"
+                      << "  <hr><p><a href=\"/fact\">Homepage</a></p>\n"
+                      << "</html>\n"
+
+  // Send the response to the client
+  return httpResponse.send()
+end procedure
+
+
+// Method to handle the HTTP request
+procedure handleHttpRequest(httpRequest, httpResponse):
+  // Log the client's IP and port
+  address = httpRequest.getNetworkAddress()
+  Log.append(Log.INFO, "connection", "connection established with client " + address.getIP() + " port " + address.getPort())
+
+  // Log the HTTP request details
+  Log.append(Log.INFO, "request", httpRequest.getMethod() + ' ' + httpRequest.getURI() + ' ' + httpRequest.getHttpVersion())
+
+  // Route the request to the appropriate application
+  return route(httpRequest, httpResponse)
+end procedure
