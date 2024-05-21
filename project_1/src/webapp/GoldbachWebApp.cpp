@@ -149,8 +149,8 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
                         << "  <style>body {font-family: monospace} .err "
                            "{color: red}</style>\n"
                         << "  <h1 class=\"err\">" << title << "</h1>\n"
-                        << "  <p>Invalid request for factorization</p>\n"
-                        << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
+                        << "  <p>Invalid request for goldbach</p>\n"
+                        << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
                         << "</html>\n";
   }
   return true;
