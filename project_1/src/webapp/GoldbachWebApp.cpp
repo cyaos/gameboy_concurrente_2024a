@@ -83,12 +83,11 @@ bool GoldbachWebApp::serveHomepage(HttpRequest& httpRequest,
 bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
                                    HttpResponse& httpResponse, int64_t number,
                                    std::vector<int64_t> result) {
-  int64_t sumCount;
-  int64_t a;
-  int64_t b;
-  int64_t c;
-  (void)httpRequest;
-  // set the headers
+  int64_t sumCount, a, b, c = 0;
+
+  (void) httpRequest;
+
+  // Set the headers:
   httpResponse.setHeader("Server", "AttoServer v1.0");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
   if (succesGettingNumber) {
@@ -101,7 +100,7 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
         << "  <title>" << title << "</title>\n"
         << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
         << "  <h1>" << title << "</h1>\n";
-    if ((number < 5 && number % 2) || (number < 2)) {
+    if ((number <= 5 && number % 2) || (number <= 2)) {
       // in case of a number smaller than 2
       httpResponse.body() << "  <h2 class=\"err\">" << number << "</h2>\n"
                           << "  <p>" << number
@@ -112,13 +111,13 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
       sumCount = result.back();
       result.pop_back();
       httpResponse.body() << "  <h2>" << number << "</h2>\n"
-                          << "  <p>" << number << " = \n";
-      for (int64_t i = 0; i < sumCount; i += 3) {
+                          << "  <p>" << number << " = <br>\n";
+      for (int64_t i = 0; i < sumCount * 3; i += 3) {
         a = result[i];
         b = result[i + 1];
         c = result[i + 2];
 
-        httpResponse.body() << a << " + " << b << " + " << c << "\n";
+        httpResponse.body() << a << " + " << b << " + " << c << "<br>\n";
       }
 
       httpResponse.body() << "</p>\n";
@@ -127,12 +126,12 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
       sumCount = result.back();
       result.pop_back();
       httpResponse.body() << "  <h2>" << number << "</h2>\n"
-                          << "  <p>" << number << " = \n";
-      for (int64_t i = 0; i < sumCount; i += 2) {
+                          << "  <p>" << number << " = <br>\n";
+      for (int64_t i = 0; i < sumCount * 2; i += 2) {
         a = result[i];
         b = result[i + 1];
 
-        httpResponse.body() << a << " + " << b << "\n";
+        httpResponse.body() << a << " + " << b << "<br>\n";
       }
       httpResponse.body() << "</p>\n";
     }
@@ -149,8 +148,8 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
                         << "  <style>body {font-family: monospace} .err "
                            "{color: red}</style>\n"
                         << "  <h1 class=\"err\">" << title << "</h1>\n"
-                        << "  <p>Invalid request for factorization</p>\n"
-                        << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
+                        << "  <p>Invalid request for goldbach</p>\n"
+                        << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
                         << "</html>\n";
   }
   return true;

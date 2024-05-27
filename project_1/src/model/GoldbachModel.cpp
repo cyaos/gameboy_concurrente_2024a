@@ -1,3 +1,4 @@
+// Copyright 2024 GameBoy
 #include "GoldbachModel.hpp"
 
 #include <cmath>
@@ -8,7 +9,10 @@
 int64_t number;
 
 int GoldbachModel::isPrime(int64_t n) {
-  // if it's even
+  // if it's even but not 2
+  if (n == 2) {
+    return 1;
+  }
   if (n % 2 == 0) {
     return 0;
   }

@@ -9,10 +9,10 @@
 
 #include "HttpMessage.hpp"
 
-/**
- * @brief Manages response messages from server to clients.
- * @details See https://jeisson.ecci.ucr.ac.cr/appweb/material/#http_messages
- */
+
+/// @brief Manages response messages from server to clients.
+/// @details See https://jeisson.ecci.ucr.ac.cr/appweb/material/#http_messages
+
 class HttpResponse : public HttpMessage {
  public:
   /// Objects of this class can be copied, but avoid innecesary copies.

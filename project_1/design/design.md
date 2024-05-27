@@ -13,3 +13,8 @@ Applying the product-consumer pattern, a production chain is put into use that h
 The main thread (only producer) enqueue Sockets that must be consumed be a determined number of HttpConnectionHandlers (secondary threads). Each one manages HttpRequests and HttpResponses to create Web Apps and get results with each model/solver.
 
 ![ConcurrentWebServerDiagram](ConcurrentWebServerDiagram.svg)
+
+
+## Analysis Document:
+
+[Analysis Document](../readme.md)
