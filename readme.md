@@ -14,7 +14,7 @@ team for the Parallel and Concurrent Programming course (CI-0117).
 - Elizabeth Huang Wu
 
 
-## Project 1:
+## Project 1.1:
 
 This project is about a program that simulates a concurrent and distributed web
 server. This server allows the use of 2 web applications, where given a series
@@ -27,6 +27,11 @@ The server must be able to accept and handle multiple connections concurrently.
 [Analysis Document](project_1/readme.md)
 
 
-## Project 2:
+## Project 1.2:
+
+-...
+
+
+### Analysis Document:
 
 -...
