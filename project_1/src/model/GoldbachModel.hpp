@@ -20,5 +20,5 @@ class GoldbachModel : public Model {
   int isPrime(int64_t);
   std::vector<int64_t> goldbach_odd(int64_t number);
   std::vector<int64_t> goldbach_even(int64_t number);
-  std::vector<int64_t> handleHttpRequest(int64_t n) override;
+  std::vector<int64_t> handleOperation(int64_t n) override;
 };

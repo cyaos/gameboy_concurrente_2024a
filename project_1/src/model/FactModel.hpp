@@ -73,7 +73,7 @@ class FactModel : public Model{
   /// @param n number to factorize
   /// @return a vector with the factors and their powers if the prime
   /// factorization was succesfull, an empty vector otherwise
-  std::vector<int64_t> handleHttpRequest(int64_t n) override;
+  std::vector<int64_t> handleOperation(int64_t n) override;
 
  private:
   /// @brief takes the vector factors and organize them in the way that was

@@ -73,7 +73,7 @@ std::vector<int64_t> GoldbachModel::goldbach_even(int64_t number) {
   return numbers;
 }
 
-std::vector<int64_t> GoldbachModel::handleHttpRequest(int64_t n) {
+std::vector<int64_t> GoldbachModel::handleOperation(int64_t n) {
   std::vector<int64_t> results;
   // conjecture is true for all natural numbers greater than 2
   if (n < 2) {

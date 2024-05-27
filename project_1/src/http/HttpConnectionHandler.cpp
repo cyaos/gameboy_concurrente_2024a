@@ -76,7 +76,7 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
         for (int64_t i = 0; i < (int64_t)this->number.size(); i++) {
           // aplying the operation to every number stored
           std::vector<int64_t> result =
-          currentModel->handleHttpRequest(this->number[i]);
+          currentModel->handleOperation(this->number[i]);
           // prepares the output with the result
           currentApp->showResult(httpRequest, httpResponse, number[i], result);
         }

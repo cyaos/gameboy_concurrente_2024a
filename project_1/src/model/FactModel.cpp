@@ -5,7 +5,7 @@
 #include <iostream>
 #include "FactModel.hpp"
 
-std::vector<int64_t> FactModel::handleHttpRequest(int64_t n) {
+std::vector<int64_t> FactModel::handleOperation(int64_t n) {
   // stores the number to make a prime factorization, resets the vectors
   this->number = n;
   factors.clear();
