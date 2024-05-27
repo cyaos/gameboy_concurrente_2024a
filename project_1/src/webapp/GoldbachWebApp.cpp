@@ -38,6 +38,11 @@ bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
     return true;
   }
 
+  // If the request starts with "/" it shows the main home page
+  if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
+    return this->overallHomePage(httpRequest, httpResponse);
+  }
+
   // Unrecognized request:
   return false;
 }
@@ -73,7 +78,8 @@ bool GoldbachWebApp::serveHomepage(HttpRequest& httpRequest,
       << "    <label for=\"number\">Number</label>\n"
       << "    <input type=\"text\" name=\"number\" required/>\n"
       << "    <button type=\"submit\">Goldbach</button>\n"
-      << "  </form>\n"
+      << "  </form>\n\n"
+      << "  <p><a href=\"/\">Homepage</a></p>\n"
       << "</html>\n";
 
   // Send the response to the client (user agent):

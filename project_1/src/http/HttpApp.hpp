@@ -7,6 +7,8 @@
 #include <vector>
 
 #include "common.hpp"
+#include "HttpResponse.hpp"
+#include "HttpRequest.hpp"
 
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
@@ -61,6 +63,14 @@ class HttpApp {
   /// Called when the web server stops, in order to allow the web application
   /// clean up resoruces and finish as well.
   virtual void stop();
+
+  /// @brief Shows the main homepage where the user is able to choose between
+  /// the applications to use
+  /// @param httpRequest server request
+  /// @param httpResponse server response
+  /// @return true if the application handled the response
+  /// false if else
+  bool overallHomePage(HttpRequest& httpRequest, HttpResponse& httpResponse);
 };
 
 #endif  // HTTPAPP_H

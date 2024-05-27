@@ -32,6 +32,10 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
     return this -> serveHomepage(httpRequest, httpResponse);
   }
+  // If the request starts with "/" it shows the main home page
+  if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
+    return this -> overallHomePage(httpRequest, httpResponse);
+  }
 
   // If the request starts with "fact/" is for this web app:
   if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
@@ -62,7 +66,8 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest
     << "    <label for=\"number\">Number</label>\n"
     << "    <input type=\"text\" name=\"number\" required/>\n"
     << "    <button type=\"submit\">Factorize</button>\n"
-    << "  </form>\n"
+    << "  </form>\n\n"
+    << "  <p><a href=\"/\">Homepage</a></p>\n"
     << "</html>\n";
 
   // Send the response to the client (user agent):
