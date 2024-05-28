@@ -53,9 +53,9 @@ In order to initialize the execution of the web server, the program must recieve
 
 - argv[0] = program name
 
-- argv[1] = port that the server will connect to.
+- argv[1] = port that the server will connect to
 
-- argv[2] = Max ammount of connection handlers that the program will use.
+- argv[2] = Max ammount of connection handlers that the program will use
 
 
 If the user don't include any argument, the program will use the default ones:
@@ -77,6 +77,15 @@ Once the server is running, type the following line in a web browser:
 localhost:[port]/[web app]
 ```
 
+Is recommended to use a modern version of Mozilla Firefox Extended Support Release, like `115.11.0esr (64-bit)`.
+
+### Homepage:
+
+Select the desired webapp.
+
+![Homepage](./img/homepage.png)
+
+
 ### Factorization Web App:
 
 Factorization Web App:
@@ -88,7 +97,7 @@ Input:
 
 
 Output:
-![Factorization Web App Input](./img/fact_output.png)
+![Factorization Web App Output](./img/fact_output.png)
 
 
 ### Goldbach Web App:
@@ -108,7 +117,7 @@ Output:
 ### Web app invalid request:
 
 Invalid Request:
-![ConcurrentWebServerDiagram](./img/invalid_request.png)
+![Invalid Request](./img/invalid_request.png)
 
 
 ## Program Termination:
