@@ -11,11 +11,7 @@
 HttpConnectionHandler::HttpConnectionHandler(
   std::vector<HttpApp*>* applications, std::vector<Model*>* models,
   Queue<Socket>* queue = nullptr):
-  applications(applications) {
-  this->models = models;
-  this->applications = applications;
-  this->consumingQueue = queue;
-}
+  Consumer(queue), applications(applications), models(models){}
 
 HttpConnectionHandler::~HttpConnectionHandler() {
 }

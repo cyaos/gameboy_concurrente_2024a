@@ -221,6 +221,6 @@ void HttpServer::logMainThreadId() const {
 }
 
 void HttpServer::handleClientConnection(Socket& client) {
-  std::cout << "---new connection---\n\n";
+  Log::append(Log::INFO, "New Connection", "");
   this -> socketQueue.enqueue(client);
 }
