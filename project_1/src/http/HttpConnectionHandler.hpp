@@ -5,24 +5,26 @@
 
 #include <vector>
 
-#include "../model/Model.hpp"
+#include "common.hpp"
 #include "Consumer.hpp"
 #include "HttpApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
+#include "Model.hpp"
 #include "Socket.hpp"
-#include "common.hpp"
-
 
 /// @brief HTTPconnection handles connections from a queue.
 
+//  class HttpConnectionHandler : public Assembler<Socket, requestResponse_t> {
 class HttpConnectionHandler : virtual public Consumer<Socket> {
  protected:
-  /// chain of apps
+  /// Chain of apps.
   std::vector<HttpApp*>* applications;
-  /// chain of models
+
+  /// Chain of models.
   std::vector<Model*>* models;
-  /// vector with the numbers inserted by the user
+
+  /// Vector with the numbers inserted by the user.
   std::vector<int64_t> number;
 
  private:

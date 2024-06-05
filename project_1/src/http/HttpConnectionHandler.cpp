@@ -2,19 +2,18 @@
 
 #include <string>
 
+#include "HttpApp.hpp"
 #include "HttpConnectionHandler.hpp"
 #include "Log.hpp"
-#include "HttpApp.hpp"
+#include "Model.hpp"
 #include "NetworkAddress.hpp"
-#include "../model/Model.hpp"
 
 HttpConnectionHandler::HttpConnectionHandler(
   std::vector<HttpApp*>* applications, std::vector<Model*>* models,
   Queue<Socket>* queue = nullptr):
-  Consumer(queue), applications(applications), models(models){}
+  Consumer(queue), applications(applications), models(models) {}
 
-HttpConnectionHandler::~HttpConnectionHandler() {
-}
+HttpConnectionHandler::~HttpConnectionHandler() {}
 
 int HttpConnectionHandler::run() {
   this -> consumeForever();
@@ -58,32 +57,34 @@ void HttpConnectionHandler::consume(Socket client) {
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   // Traverse the chain of applications:
-  for (size_t index = 0; index < applications->size(); ++index) {
+  for (size_t index = 0; index < applications -> size(); ++index) {
     HttpApp* currentApp = (*applications)[index];
     Model* currentModel = (*models)[index];
     // Pointer to the vector in wich the numbers inserted by the user are going
     // to be stored
-    std::vector<int64_t>* num = &this->number;
+    std::vector<int64_t>* num = &this -> number;
     if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
       // If this application handles the request:
-      bool readed = currentApp->getUserNumber(httpRequest, httpResponse, num);
+      bool readed = currentApp -> getUserNumber(httpRequest, httpResponse, num);
       if (readed) {
-        // if the numbers were stored succesfully
-        for (int64_t i = 0; i < (int64_t)this->number.size(); i++) {
-          // aplying the operation to every number stored
+        // if the numbers were stored successfully:
+        for (int64_t i = 0; i < (int64_t) this -> number.size(); i++) {
+          // Applying the operation to every number stored
           std::vector<int64_t> result =
-          currentModel->handleOperation(this->number[i]);
-          // prepares the output with the result
-          currentApp->showResult(httpRequest, httpResponse, number[i], result);
+          currentModel -> handleOperation(this -> number[i]);
+
+          // Prepares the output with the result:
+          currentApp-> showResult(httpRequest, httpResponse, number[i], result);
         }
-        // shows the result to the user, by the interface
+
+        // Shows the result to the user, by the interface:
         return httpResponse.send();
       }
     }
   }
 
   // Unrecognized request:
-  return this->serveNotFound(httpRequest, httpResponse);  // false.
+  return this -> serveNotFound(httpRequest, httpResponse);  // false.
 }
 
 bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
