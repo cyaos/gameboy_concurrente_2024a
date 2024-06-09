@@ -10,30 +10,34 @@
 #include "HttpResponse.hpp"
 #include "Socket.hpp"
 
-//  Struct that stores/encapsulates httpRequests and httpResponses.
-typedef struct requestResponse {
-  HttpRequest* httpRequestPtr;
-  HttpResponse* httpResponsePtr;
+/// @brief Struct that stores/encapsulates httpRequests and httpResponses
+/// from a socket.
+struct HttpPackage {
 
-    public:
-      // Default constructor.
-      /*
-      requestResponse(HttpRequest* httpRequestPtr = nullptr,
-                      HttpResponse* httpResppnsePtr = nullptr)
-      //
-      : HttpRequest(httpRequestPtr)
-      , HttpResponse(httpResponsePtr) {}*/
+  // Atributos del struct
+  HttpResponse httpResponsePtr;
+  HttpRequest httpRequestPtr;
+  Socket socket;
 
-      requestResponse(void) {
-        this -> httpRequestPtr = nullptr;
-        this -> httpResponsePtr = nullptr;
-      }
+  /// @brief Constructor por omision
+  HttpPackage() : httpResponsePtr(socket),
+    httpRequestPtr(socket) {}
 
-      // Operator overload to check stop condition.
-      inline bool operator==(const requestResponse &other) const {
-          return this -> httpRequestPtr == other.httpRequestPtr
-          && this -> httpResponsePtr == other.httpResponsePtr;
-    }
-} requestResponse_t;
+  /// @brief Constructor
+  /// @param socket el socket que contiene el request y el response
+  explicit HttpPackage(const Socket& socket) : httpResponsePtr(socket),
+    httpRequestPtr(socket) {
+    this->socket = socket;
+  }
+
+  /// @brief Overload del operador == para comparaciónes entre
+  /// packets.
+  /// @param other El otro paquete
+  /// @return un entero que significa true o false.
+  int operator==(const HttpPackage & other) const {
+    return this->socket  == other.socket;
+  }
+
+};
 
 #endif  // STRUCTS_HPP
