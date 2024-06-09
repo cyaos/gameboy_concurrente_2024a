@@ -38,9 +38,24 @@ std::string HttpDispatcher::extractKey(const HttpPackage& data) const {
   return applicationKey;
 }
 
-void HttpDispatcher::consume(HttpPackage data) {}
-void HttpDispatcher::stop() {}
+void HttpDispatcher::consume(HttpPackage data) {
+  // Consigue la clave de la applicación
+  const std::string& applicationKey = this->extractKey(data);
+  // Utilizando la clase definida en Dispatcher y el mapa se busca la clave
+  const auto& itr = this->toQueues.find(applicationKey);
+  if ( itr != this->toQueues.end() ) {
+    // Ingresa el struct al queue
+    itr->second->enqueue(data);
+  }
+}
 
+void HttpDispatcher::stop() {
+  HttpPackage empty;
+  // Se ingresa un paquete vacío para hacer un stop
+  this->consumingQueue->enqueue(empty);
+  // Se espera a que la función termine
+  this->waitToFinish();
+}
 
 /*std::string HttpDispatcher::exctractKey(const requestResponse_t &rq) const {
   std::string uri = rq.HttpRequest.getURI();
