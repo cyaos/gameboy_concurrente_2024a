@@ -41,10 +41,11 @@ std::string HttpDispatcher::extractKey(const HttpPackage& data) const {
 void HttpDispatcher::consume(HttpPackage data) {
   // Consigue la clave de la applicación
   const std::string& applicationKey = this->extractKey(data);
-  // Utilizando la clase definida en Dispatcher y el mapa se busca la clave
+  // Utilizando la clase definida en Dispatcher y el mapa se busca si existe
+  // una sub-cola para la clave
   const auto& itr = this->toQueues.find(applicationKey);
   if ( itr != this->toQueues.end() ) {
-    // Ingresa el struct al queue
+    // Ingresa el struct a la subcola si se encuentra
     itr->second->enqueue(data);
   }
 }
