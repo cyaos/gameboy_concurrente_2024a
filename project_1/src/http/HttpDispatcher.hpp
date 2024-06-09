@@ -26,7 +26,7 @@ class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
   /// @brief Consigue la clave de la applicación en la URI
   /// @param data Contiene al httpRequest y httpResponse
   /// @return la clave de la applicación en una cadena
-  std::string extractKey(const HttpPackage& data) const;
+  std::string extractKey(const HttpPackage& data) const override;
 
   /// @brief Inserta la data a la cola respectiva de la applicación 
   /// que corresponde a la clave

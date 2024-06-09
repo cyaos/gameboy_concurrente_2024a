@@ -38,6 +38,9 @@ std::string HttpDispatcher::extractKey(const HttpPackage& data) const {
   return applicationKey;
 }
 
+void HttpDispatcher::consume(HttpPackage data) {}
+void HttpDispatcher::stop() {}
+
 
 /*std::string HttpDispatcher::exctractKey(const requestResponse_t &rq) const {
   std::string uri = rq.HttpRequest.getURI();
