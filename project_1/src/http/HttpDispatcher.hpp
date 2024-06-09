@@ -4,7 +4,7 @@
 #define HTTPDISPATCHER_H
 
 #include <string>
-
+#include <iostream>
 #include "Dispatcher.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
@@ -16,15 +16,27 @@ class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
  private:
   // ...
  public:
+  HttpDispatcher();
+  ~HttpDispatcher();
+
+  /// @brief Empieza el consumer forever
+  /// @return EXIT_SUCCESS cuando consumeForever termina
   int run() override;
 
-  // El método consume ya esta implementado en Dispatcher.hpp
+  /// @brief Consigue la clave de la applicación en la URI
+  /// @param data Contiene al httpRequest y httpResponse
+  /// @return la clave de la applicación en una cadena
+  std::string extractKey(const HttpPackage& data) const;
 
-  // void consume(Socket socket) override;
-  // void produce(requestResponse reqResp) override;
-  // produce ya esta implementada en Producer.hpp
+  /// @brief Inserta la data a la cola respectiva de la applicación 
+  /// que corresponde a la clave
+  /// @details Se hace override al metodo para procesar cualquier dato
+  /// extraida del queue
+  /// @param data 
+  void consume(HttpPackage data) override;
 
-  //  std::string exctractKey(const requestResponse_t &rq) const override;
+  /// @brief 
+  void stop();
 };
 
 #endif  // HTTPDISPATCHER_H
