@@ -35,7 +35,7 @@ class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
   /// @param data 
   void consume(HttpPackage data) override;
 
-  /// @brief 
+  /// @brief Envia una condicion de parada a consumeForever
   void stop();
 };
 
