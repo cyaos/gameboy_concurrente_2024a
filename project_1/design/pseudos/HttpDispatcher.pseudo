@@ -1,0 +1,38 @@
+procedure HttpDispatcher():
+  createOwnQueue()
+end procedure
+
+// Destructor: Cleans up by deleting the consuming queue if it exists
+procedure ~HttpDispatcher():
+  if consumingQueue exists then
+    delete consumingQueue
+    set consumingQueue to null
+  end if
+end procedure
+
+procedure run():
+  consumeForever()
+  return SUCCESS
+end procedure
+
+procedure extractKey(data):
+    applicationKey = ""
+    uriLine = data.httpRequestPtr.getURI()
+    initialPos = find '/' in uriLine
+    finalPos = find '?' in uriLine
+    applicationKey = substring of uriLine from (initialPos+1) to (finalPos-initialPos-1)
+    return applicationKey
+end procedure
+
+function consume(data):
+  applicationKey = extractKey(data)
+  if toQueues contains applicationKey then
+    enqueue data in the sub-queue corresponding to applicationKey
+  end if
+end procedure
+
+procedure stop()
+    emptyPackage = create empty HttpPackage
+    enqueue emptyPackage in consumingQueue
+    waitToFinish()
+end procedure
