@@ -103,6 +103,7 @@ class HttpServer : public TcpServer {
 
   /// Registers a web application to the chain.
   void chainWebApp(HttpApp* application);
+  /// Registers a model to the chain
   void chainModel(Model* model);
   /// Start the web server for listening client connections and HTTP requests.
   int64_t run(int argc, char* argv[]);

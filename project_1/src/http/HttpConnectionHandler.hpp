@@ -72,13 +72,13 @@ class HttpConnectionHandler : public Consumer<Socket> {
    * @param queue where all sockets will be stored.
    */
 
+  /// @brief Sets the vector of applications.
+  /// @param applications the applications vector.
   void setAppsQueue(std::vector<HttpApp*> applications);
 
+  /// @brief Sets the vector of models
+  /// @param models the model vector.
   void setModels(std::vector<Model*> models);
-  /**
-   * @brief Destructor.
-   * @details Destroys the HttpHandler object.
-   */
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H
