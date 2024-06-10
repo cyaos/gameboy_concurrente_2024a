@@ -8,12 +8,13 @@
 #include "Model.hpp"
 #include "NetworkAddress.hpp"
 
-HttpConnectionHandler::HttpConnectionHandler(
-  std::vector<HttpApp*>* applications, std::vector<Model*>* models,
-  Queue<Socket>* queue = nullptr):
-  Consumer(queue), applications(applications), models(models) {}
+void HttpConnectionHandler::setAppsQueue(std::vector<HttpApp*> applications){
+  this->applications = applications;
+}
 
-HttpConnectionHandler::~HttpConnectionHandler() {}
+void HttpConnectionHandler::setModels(std::vector<Model*> models){
+  this->models = models;
+} 
 
 int HttpConnectionHandler::run() {
   this -> consumeForever();
@@ -28,6 +29,7 @@ void HttpConnectionHandler::consume(Socket client) {
 
     // If the request is not valid or an error happened:
     if (!httpRequest.parse()) {
+      Log::append(Log::ERROR, "request", "Invalid HTTP request received");
       // Non-valid requests are normal after a previous valid request. Do not
       // close the connection yet, because the valid request may take time to
       // be processed. Just stop waiting for more requests.
@@ -37,14 +39,15 @@ void HttpConnectionHandler::consume(Socket client) {
     // A complete HTTP client request was received. Create an object for the
     // server responds to that client's request.
     HttpResponse httpResponse(client);
-
+    
     // Give subclass a chance to respond the HTTP request:
     // Pasa los parámetros por copia, no por referencia.
     // Retorna un booleano indicando si se pudo o no manejar el request enviado.
     const bool handled = this -> handleHttpRequest(httpRequest, httpResponse);
-
+    std::cout << handled;
     // If subclass did not handle the request or the client used HTTP/1.0:
     if (!handled || httpRequest.getHttpVersion() == "HTTP/1.0") {
+      Log::append(Log::ERROR, "request", "");
       // The socket will not be used anymore, so close the connection:
       client.close();
       break;
@@ -57,9 +60,9 @@ void HttpConnectionHandler::consume(Socket client) {
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   // Traverse the chain of applications:
-  for (size_t index = 0; index < applications -> size(); ++index) {
-    HttpApp* currentApp = (*applications)[index];
-    Model* currentModel = (*models)[index];
+  for (size_t index = 0; index < applications.size(); ++index) {
+    HttpApp* currentApp = (applications)[index];
+    Model* currentModel = (models)[index];
     // Pointer to the vector in wich the numbers inserted by the user are going
     // to be stored
     std::vector<int64_t>* num = &this -> number;
@@ -82,7 +85,6 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
       }
     }
   }
-
   // Unrecognized request:
   return this -> serveNotFound(httpRequest, httpResponse);  // false.
 }

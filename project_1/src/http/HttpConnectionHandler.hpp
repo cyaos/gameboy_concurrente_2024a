@@ -16,18 +16,17 @@
 /// @brief HTTPconnection handles connections from a queue.
 
 //  class HttpConnectionHandler : public Assembler<Socket, requestResponse_t> {
-class HttpConnectionHandler : virtual public Consumer<Socket> {
- protected:
+class HttpConnectionHandler : public Consumer<Socket> {
+ private:
   /// Chain of apps.
-  std::vector<HttpApp*>* applications;
+  std::vector<HttpApp*> applications;
 
   /// Chain of models.
-  std::vector<Model*>* models;
+  std::vector<Model*> models;
 
   /// Vector with the numbers inserted by the user.
   std::vector<int64_t> number;
 
- private:
   /**
    * @brief Calls consume forever to begin processing sockets in queue
    * @return error or success state of operation
@@ -72,14 +71,14 @@ class HttpConnectionHandler : virtual public Consumer<Socket> {
    * @param applications pointer where the applications are stored.
    * @param queue where all sockets will be stored.
    */
-  HttpConnectionHandler(std::vector<HttpApp*>* applications,
-                        std::vector<Model*>* models, Queue<Socket>* queue);
 
+  void setAppsQueue(std::vector<HttpApp*> applications);
+
+  void setModels(std::vector<Model*> models);
   /**
    * @brief Destructor.
    * @details Destroys the HttpHandler object.
    */
-  ~HttpConnectionHandler();
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H

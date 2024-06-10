@@ -29,6 +29,8 @@ void handleSignal(int signal) {
 }
 
 HttpServer::HttpServer() {
+  socketQueue = new (Queue<Socket>);
+  maxConnections = sysconf(_SC_NPROCESSORS_ONLN);
 }
 
 HttpServer::~HttpServer() {
@@ -84,6 +86,8 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       // Start waiting for connections:
       this -> listenForConnections(this -> port);  // tcpserver function.
 
+
+
       const NetworkAddress& address = this -> getNetworkAddress();
 
       Log::append(Log::INFO, "webserver", "Listening on " + address.getIP()
@@ -116,14 +120,15 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 }
 
 void HttpServer::createHttpConnectionHandlers() {
-  this -> httpConnectionHandlers.reserve(maxConnections);
-
+  httpConnectionHandlers.reserve(maxConnections);
   // Create all Http Connection Handlers:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
-    this -> httpConnectionHandlers.push_back
-    (new HttpConnectionHandler(&this -> applications, &this -> models,
-    &this -> socketQueue));
-    this -> httpConnectionHandlers[i] -> startThread();
+    httpConnectionHandlers.push_back
+    (new HttpConnectionHandler);
+    httpConnectionHandlers[i] -> setConsumingQueue(socketQueue);
+    httpConnectionHandlers[i] -> setAppsQueue(applications);
+    httpConnectionHandlers[i] -> setModels(models);
+    httpConnectionHandlers[i] -> startThread();
   }
 }
 
@@ -145,17 +150,17 @@ void HttpServer::finalize() {
   // Send stop conditions to end the consuming loop:
   for (size_t i = 0; i < this -> maxConnections; i++) {
     Socket emptySocket;
-    this -> socketQueue.enqueue(emptySocket);  // Push an empty socket.
+    socketQueue->enqueue(emptySocket);  // Push an empty socket.
   }
 
   // Wait to finish (join execution threads):
   for (size_t i = 0; i < this -> maxConnections; i++) {
-    this -> httpConnectionHandlers[i] -> waitToFinish();  // join.
+    httpConnectionHandlers[i] -> waitToFinish();  // join.
   }
 
   // Free Http Connection Handlers pointers:
   for (size_t i = 0; i < this -> maxConnections; i++) {
-    delete this -> httpConnectionHandlers[i];  // free.
+    delete httpConnectionHandlers[i];  // free.
   }
 }
 
@@ -222,5 +227,5 @@ void HttpServer::logMainThreadId() const {
 
 void HttpServer::handleClientConnection(Socket& client) {
   Log::append(Log::INFO, "New Connection", "");
-  this -> socketQueue.enqueue(client);
+  socketQueue->enqueue(client);
 }

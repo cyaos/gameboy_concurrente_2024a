@@ -6,6 +6,7 @@
 #include <csignal>
 #include <thread>
 #include <vector>
+#include <unistd.h>
 
 #include "Queue.hpp"
 #include "HttpConnectionHandler.hpp"
@@ -80,15 +81,13 @@ class HttpServer : public TcpServer {
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
   std::vector<Model*> models;
+  std::vector<HttpConnectionHandler*> httpConnectionHandlers;
   /// Max ammount of HttpConnectionHandlers the web server can manage
   /// simultaneously.
-  uint64_t maxConnections = 0;
-
-  /// Vector of httpConnectionHandlers pointers.
-  std::vector<HttpConnectionHandler*> httpConnectionHandlers;
+  uint64_t maxConnections;
 
   /// Queue of sockets pointers for the httpConnectionHandlers to consume from.
-  Queue<Socket> socketQueue;
+  Queue<Socket>* socketQueue;
 
  public:
   /// Destructor.
