@@ -28,11 +28,11 @@ class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
   /// @return la clave de la applicación en una cadena
   std::string extractKey(const HttpPackage& data) const override;
 
-  /// @brief Inserta la data a la cola respectiva de la applicación 
+  /// @brief Inserta la data a la cola respectiva de la applicación
   /// que corresponde a la clave
   /// @details Se hace override al metodo para procesar cualquier dato
   /// extraida del queue
-  /// @param data 
+  /// @param data
   void consume(HttpPackage data) override;
 
   /// @brief Envia una condicion de parada a consumeForever

@@ -7,7 +7,7 @@
 #include "HttpRequest.hpp"
 #include "Structs.hpp"
 
-/// @brief struct that contains the data to be processed 
+/// @brief struct that contains the data to be processed
 /// by the factCalculators
 struct FactInputStruct {
   /// Vector with the prime factorization of the number
@@ -30,4 +30,10 @@ struct FactInputStruct {
   bool valid = 0;
 };
 
-#endif  //TASKUNIT_HPP
+/// @brief struct that contains the data to be processed
+/// by the goldCalculators
+struct GoldInputStruct {
+  // TODO(you): Implementar los datos necesarios para Goldbach
+};
+
+#endif  // TASKUNIT_HPP

@@ -8,13 +8,13 @@
 #include "Model.hpp"
 #include "NetworkAddress.hpp"
 
-void HttpConnectionHandler::setAppsQueue(std::vector<HttpApp*> applications){
+void HttpConnectionHandler::setAppsQueue(std::vector<HttpApp*> applications) {
   this->applications = applications;
 }
 
-void HttpConnectionHandler::setModels(std::vector<Model*> models){
+void HttpConnectionHandler::setModels(std::vector<Model*> models) {
   this->models = models;
-} 
+}
 
 int HttpConnectionHandler::run() {
   this -> consumeForever();
@@ -39,7 +39,6 @@ void HttpConnectionHandler::consume(Socket client) {
     // A complete HTTP client request was received. Create an object for the
     // server responds to that client's request.
     HttpResponse httpResponse(client);
-    
     // Give subclass a chance to respond the HTTP request:
     // Pasa los parámetros por copia, no por referencia.
     // Retorna un booleano indicando si se pudo o no manejar el request enviado.

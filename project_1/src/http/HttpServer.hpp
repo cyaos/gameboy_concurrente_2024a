@@ -3,11 +3,10 @@
 #ifndef HTTPSERVER_H
 #define HTTPSERVER_H
 
+#include <unistd.h>
 #include <csignal>
 #include <thread>
 #include <vector>
-#include <unistd.h>
-
 #include "Queue.hpp"
 #include "HttpConnectionHandler.hpp"
 #include "HttpRequest.hpp"
