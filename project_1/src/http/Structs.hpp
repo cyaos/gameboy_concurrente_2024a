@@ -10,33 +10,33 @@
 #include "HttpResponse.hpp"
 #include "Socket.hpp"
 
-/// @brief Struct that stores/encapsulates httpRequests and httpResponses
-/// from a socket.
+/// @brief Struct that stores/encapsulates httpRequests and httpResponses from a
+/// socket.
 struct HttpPackage {
+  // Attributes:
 
-  // Struct attributes
   HttpResponse httpResponsePtr;
   HttpRequest httpRequestPtr;
   Socket socket;
 
-  /// @brief Constructor by ommision
-  HttpPackage() : httpResponsePtr(socket),
-    httpRequestPtr(socket) {}
+  // Methods:
 
-  /// @brief Constructor
-  /// @param socket the socket that contains the response and request
+  /// @brief Constructor by ommision.
+  HttpPackage() : httpResponsePtr(socket), httpRequestPtr(socket) {}
+
+  /// @brief Constructor.
+  /// @param socket the socket that contains the response and request.
   explicit HttpPackage(const Socket& socket) : httpResponsePtr(socket),
     httpRequestPtr(socket) {
-    this->socket = socket;
+    this -> socket = socket;
   }
 
-  /// @brief Overload of the == operator for comparisons
-  /// @param other The other package
-  /// @return true if they're the same, false otherwise
+  /// @brief Overload of the == operator for comparisons.
+  /// @param other The other package.
+  /// @return true if they're the same, false otherwise.
   int operator==(const HttpPackage & other) const {
-    return this->socket  == other.socket;
+    return this -> socket  == other.socket;
   }
-
 };
 
 #endif  // STRUCTS_HPP

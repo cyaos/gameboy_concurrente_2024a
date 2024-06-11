@@ -86,8 +86,6 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       // Start waiting for connections:
       this -> listenForConnections(this -> port);  // tcpserver function.
 
-
-
       const NetworkAddress& address = this -> getNetworkAddress();
 
       Log::append(Log::INFO, "webserver", "Listening on " + address.getIP()
@@ -123,11 +121,12 @@ void HttpServer::createHttpConnectionHandlers() {
   httpConnectionHandlers.reserve(maxConnections);
   // Create all Http Connection Handlers:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
-    httpConnectionHandlers.push_back
-    (new HttpConnectionHandler);
+    httpConnectionHandlers.push_back(new HttpConnectionHandler);
+
     httpConnectionHandlers[i] -> setConsumingQueue(socketQueue);
     httpConnectionHandlers[i] -> setAppsQueue(applications);
     httpConnectionHandlers[i] -> setModels(models);
+
     httpConnectionHandlers[i] -> startThread();
   }
 }

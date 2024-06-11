@@ -9,11 +9,11 @@
 #include "NetworkAddress.hpp"
 
 void HttpConnectionHandler::setAppsQueue(std::vector<HttpApp*> applications) {
-  this->applications = applications;
+  this -> applications = applications;
 }
 
 void HttpConnectionHandler::setModels(std::vector<Model*> models) {
-  this->models = models;
+  this -> models = models;
 }
 
 int HttpConnectionHandler::run() {
@@ -84,6 +84,7 @@ bool HttpConnectionHandler::route(HttpRequest& httpRequest,
       }
     }
   }
+
   // Unrecognized request:
   return this -> serveNotFound(httpRequest, httpResponse);  // false.
 }

@@ -10,9 +10,11 @@
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
 
+#include "Queue.hpp"
+#include "Structs.hpp"
+
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
-
 
 /// @brief Base class for all web applications that can be registered with the
 /// web server.
@@ -25,6 +27,9 @@ class HttpApp {
   bool succesGettingNumber;
 
  public:
+  //  std::string key;
+  //  Queue<reqResp_t>* entrance;
+
   /// Constructor:
   HttpApp() = default;
 
@@ -41,11 +46,11 @@ class HttpApp {
                                  HttpResponse& httpResponse) = 0;
 
   /// @brief read the number(s) inserted by the user and store them in a
-  /// vector
-  /// @param httpRequest server request
-  /// @param httpResponse server response
-  /// @param num vector in wich the numbers are stored
-  /// @return true if succes, false otherwhise
+  /// vector.
+  /// @param httpRequest server request.
+  /// @param httpResponse server response.
+  /// @param num vector in wich the numbers are stored.
+  /// @return true if succes, false otherwhise.
   virtual bool getUserNumber(HttpRequest& httpRequest,
                              HttpResponse& httpResponse,
                              std::vector<int64_t>* num) = 0;

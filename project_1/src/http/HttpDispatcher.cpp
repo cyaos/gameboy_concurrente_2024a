@@ -3,59 +3,60 @@
 #include "HttpDispatcher.hpp"
 
 HttpDispatcher::HttpDispatcher() {
-  // Esta función se encuentra en la clase consumer.
-  this->createOwnQueue();
+  // Method included in the Consumer class.
+  this -> createOwnQueue();
 }
 
 HttpDispatcher::~HttpDispatcher() {
-  // Elimina la cola actual y la vuelve en un nullptr
-  if (this->getConsumingQueue()) {
-    delete this->getConsumingQueue();
-    this->setConsumingQueue(nullptr);
+  // Deletes the consumingQueue and turns it into a nullptr.
+  if (this -> getConsumingQueue()) {
+    delete this -> getConsumingQueue();
+    this -> setConsumingQueue(nullptr);
   }
 }
 
 int HttpDispatcher::run() {
   this -> consumeForever();
-  // La condición de salida se hace en el stop();
+
   return EXIT_SUCCESS;
 }
 
 std::string HttpDispatcher::extractKey(const HttpPackage& data) const {
   std::string applicationKey;
-  // Guarda la URI completa del httpRequest en el paquete
+
+  // Stores the entire URI of the httpRequest in the package:
   std::string uriLine = data.httpRequestPtr.getURI();
-  // Guarda la posición donde se encuentra el / y el ?
-  // Osea, despues del localhost::[port] y antes de los numeros
-  // en request
+
+  // Stores the position where '/' and '?' chars are located in the URI.
+  // Before the numbers of the request and after localhost::[port].
   size_t initialPos = uriLine.find('/');
   size_t finalPos = uriLine.find('?');
-  // Se guarda la subcadena entre las dos posiciónes, que deberia
-  // ser simplemente fact o goldbach
+
+  // Stores the sub string between the two positions, that simply should be fact
+  // or goldbach.
   applicationKey = uriLine.substr(initialPos+1, finalPos-initialPos-1);
 
-  // Se retorna la sub-cadena que se utilizara para identificar la applicación
+  // Returns the sub string that will be used to identify the web app.
   return applicationKey;
 }
 
 void HttpDispatcher::consume(HttpPackage data) {
-  // Consigue la clave de la applicación
-  const std::string& applicationKey = this->extractKey(data);
-  // Utilizando la clase definida en Dispatcher y el mapa se busca si existe
-  // una sub-cola para la clave
-  const auto& itr = this->toQueues.find(applicationKey);
-  if ( itr != this->toQueues.end() ) {
-    // Ingresa el struct a la subcola si se encuentra
-    itr->second->enqueue(data);
+  // Extracts the key of the web app:
+  const std::string& applicationKey = this -> extractKey(data);
+
+  const auto& itr = this -> toQueues.find(applicationKey);
+  if (itr != this -> toQueues.end()) {
+    // Enter the struct to the sub queue if it is found:
+    itr -> second -> enqueue(data);
   }
 }
 
 void HttpDispatcher::stop() {
-  HttpPackage empty;
-  // Se ingresa un paquete vacío para hacer un stop
-  this->consumingQueue->enqueue(empty);
-  // Se espera a que la función termine
-  this->waitToFinish();
+  HttpPackage emptyHttpPackage;
+
+  // An empty HttpPackage is enqueued to send a stop condition.
+  this -> consumingQueue -> enqueue(emptyHttpPackage);
+  this -> waitToFinish();
 }
 
 /*std::string HttpDispatcher::exctractKey(const requestResponse_t &rq) const {

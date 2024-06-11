@@ -5,6 +5,7 @@
 
 #include <string>
 #include <iostream>
+
 #include "Dispatcher.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
@@ -15,27 +16,27 @@
 class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
  private:
   // ...
+
  public:
   HttpDispatcher();
   ~HttpDispatcher();
 
-  /// @brief Empieza el consumer forever
-  /// @return EXIT_SUCCESS cuando consumeForever termina
+  /// @brief Starts consumeForever.
+  /// @return EXIT_SUCCESS when consumeForever ends its execution.
   int run() override;
 
-  /// @brief Consigue la clave de la applicación en la URI
-  /// @param data Contiene al httpRequest y httpResponse
-  /// @return la clave de la applicación en una cadena
+  /// @brief Extract the key of the web app in the received URI.
+  /// @param data Package that contains httpRequest and httpResponse
+  /// @return string with the extracted key of the web app.
   std::string extractKey(const HttpPackage& data) const override;
 
-  /// @brief Inserta la data a la cola respectiva de la applicación
-  /// que corresponde a la clave
-  /// @details Se hace override al metodo para procesar cualquier dato
-  /// extraida del queue
+  /// @brief Inserts data to the respective web app queue depending on the value
+  /// of the extracted key.
+  /// @details Overrides the method to process any data extracted from the Queue
   /// @param data
   void consume(HttpPackage data) override;
 
-  /// @brief Envia una condicion de parada a consumeForever
+  /// @brief Sends a stop condition to the consumeForever method.
   void stop();
 };
 
