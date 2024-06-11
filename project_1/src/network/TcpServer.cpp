@@ -109,32 +109,33 @@ void TcpServer::openConnectionRequestSocket(const char* port) {
 
 void TcpServer::acceptAllConnections() {
   while (true) {
-    this->acceptConnectionRequest();
+    this -> acceptConnectionRequest();
   }
 }
 
 void TcpServer::acceptConnectionRequest() {
-  assert(this->connectionRequestSocket >= 0);
-  // This object represents the communication with the peer
-  Socket client;
+  assert(this -> connectionRequestSocket >= 0);
+
+  // This object represents the communication with the peer.
+  Socket socket;
 
   // Wait for and accept only one connection request
   // TODO(jhc): stop accept() and clean exit when signals (e.g. Ctrl+C) are sent
   // e.g: https://stackoverflow.com/a/35755340
   socklen_t clientAddressSize = sizeof(struct sockaddr_storage);
-  int file = ::accept(this->connectionRequestSocket
-    , client.getSockAddr(), &clientAddressSize);
+  int file = ::accept(this -> connectionRequestSocket
+    , socket.getSockAddr(), &clientAddressSize);
 
   // If connection failed, raise an exception
   if (file == -1) {
     throw std::runtime_error("could not accept client connection");
   }
 
-  client.setSocketFileDescriptor(file);
-  this->handleClientConnection(client);
+  socket.setSocketFileDescriptor(file);
+  this -> handleClientConnection(socket);
 }
 
 NetworkAddress TcpServer::getNetworkAddress() const {
-  assert(this->selectedAddress);
-  return NetworkAddress(this->selectedAddress->ai_addr);
+  assert(this -> selectedAddress);
+  return NetworkAddress(this -> selectedAddress -> ai_addr);
 }

@@ -67,7 +67,7 @@ class TcpServer {
   /// This method is called each time a client connection request is accepted.
   /// Inherited classes must override this method, process the connection
   /// request, and finally close the connection socket
-  virtual void handleClientConnection(Socket& client) = 0;
+  virtual void handleClientConnection(Socket& socket) = 0;
 };
 
 #endif  // TCPSERVER_H

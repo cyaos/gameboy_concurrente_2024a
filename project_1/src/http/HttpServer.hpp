@@ -94,8 +94,7 @@ class HttpServer : public TcpServer {
   Queue<Socket>* socketQueue;
 
  public:
-  /// Destructor.
-  /// Singleton. Implement code in stop method instead.
+  /// Destructor. Singleton. Implement code in stop method instead.
   ~HttpServer();
 
   /// Static method. The instance of the unique HttServer object is created the
@@ -150,7 +149,7 @@ class HttpServer : public TcpServer {
 
   /// This method is called each time a client connection request is accepted.
   /// Overrides the method defined in TCP Server class.
-  void handleClientConnection(Socket& client) override;
+  void handleClientConnection(Socket& socket) override;
 
   /// Called each time an HTTP request is received. Web server should analyze
   /// the request object and assemble a response with the response object.

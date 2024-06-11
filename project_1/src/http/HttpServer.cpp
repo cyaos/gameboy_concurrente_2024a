@@ -3,7 +3,6 @@
 #include <cassert>
 #include <stdexcept>
 #include <string>
-// #include <syslog.h>
 
 #include "HttpApp.hpp"
 #include "HttpServer.hpp"
@@ -30,7 +29,6 @@ void handleSignal(int signal) {
 
 HttpServer::HttpServer() {
   socketQueue = new (Queue<Socket>);
-  maxConnections = sysconf(_SC_NPROCESSORS_ONLN);
 }
 
 HttpServer::~HttpServer() {
@@ -58,13 +56,11 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
   // Associate SIGINT (signal interrupt) with the signal handler function.
   // Allows the program to catch this signal and release resources before
-  // termination.
-  // Ctrl+C
+  // termination (Ctrl+C).
   signal(SIGINT, handleSignal);
 
   // Associate SIGTERM (signal termination) with the signal handler function.
-  // Soft terminates the current process.
-  // kill
+  // Soft terminates the current process (kill).
   signal(SIGTERM, handleSignal);
 
   try {
@@ -96,9 +92,9 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       // called from another execution thread, an exception will be launched
       // that stops the acceptAllConnections() invocation and enters in the
       // catch below. Then, the main thread can continue stopping apps,
-      /// finishing the server and any further cleaning it requires.
+      // finishing the server and any further cleaning it requires.
 
-      // Aquí es donde el programa se queda enciclado:
+      // Here is were the program stays looped:
       this -> acceptAllConnections();
     }
   } catch (const std::runtime_error& error) {
@@ -149,17 +145,17 @@ void HttpServer::finalize() {
   // Send stop conditions to end the consuming loop:
   for (size_t i = 0; i < this -> maxConnections; i++) {
     Socket emptySocket;
-    socketQueue->enqueue(emptySocket);  // Push an empty socket.
+    socketQueue -> enqueue(emptySocket);  // Push an empty socket.
   }
 
   // Wait to finish (join execution threads):
   for (size_t i = 0; i < this -> maxConnections; i++) {
-    httpConnectionHandlers[i] -> waitToFinish();  // join.
+    httpConnectionHandlers[i] -> waitToFinish();  // Join secondary thread.
   }
 
   // Free Http Connection Handlers pointers:
   for (size_t i = 0; i < this -> maxConnections; i++) {
-    delete httpConnectionHandlers[i];  // free.
+    delete httpConnectionHandlers[i];  // Free allocated memory.
   }
 }
 
@@ -224,7 +220,7 @@ void HttpServer::logMainThreadId() const {
     (Log::MessageType::INFO, "mainthread", "Main thread ID: " +mainThreadIdStr);
 }
 
-void HttpServer::handleClientConnection(Socket& client) {
+void HttpServer::handleClientConnection(Socket& socket) {
   Log::append(Log::INFO, "New Connection", "");
-  socketQueue->enqueue(client);
+  socketQueue -> enqueue(socket);
 }
