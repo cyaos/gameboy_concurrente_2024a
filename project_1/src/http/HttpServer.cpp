@@ -43,11 +43,6 @@ void HttpServer::chainWebApp(HttpApp* application) {
   this -> applications.push_back(application);
 }
 
-void HttpServer::chainModel(Model* model) {
-  assert(model);
-  this -> models.push_back(model);
-}
-
 int64_t HttpServer::run(int argc, char* argv[]) {
   // Bool flag that determine if at some point all web apps must be stopped.
   // false → don't stop web apps.

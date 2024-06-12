@@ -12,7 +12,6 @@
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
 #include "TcpServer.hpp"
-#include "../model/Model.hpp"
 
 #define DEFAULT_PORT "8080"
 
@@ -79,10 +78,6 @@ class HttpServer : public TcpServer {
   /// call the httpResponse.send() and the chain stops. If no web app serves
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
-
-  ///
-  std::vector<Model*> models;
-
   ///
   std::vector<HttpConnectionHandler*> httpConnectionHandlers;
 
@@ -106,9 +101,6 @@ class HttpServer : public TcpServer {
 
   /// Registers a web application to the chain.
   void chainWebApp(HttpApp* application);
-
-  /// Registers a model to the chain.
-  void chainModel(Model* model);
 
   /// Start the web server for listening client connections and HTTP requests.
   int64_t run(int argc, char* argv[]);

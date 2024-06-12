@@ -10,7 +10,6 @@
 #include "HttpApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
-#include "Model.hpp"
 #include "Socket.hpp"
 
 /// @brief HTTPconnection handles connections from a queue.

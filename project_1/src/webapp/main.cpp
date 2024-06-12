@@ -6,8 +6,6 @@
 #include "HttpServer.hpp"
 #include "FactWebApp.hpp"
 #include "GoldbachWebApp.hpp"
-#include "../model/FactModel.hpp"
-#include "../model/GoldbachModel.hpp"
 
 int main(int argc, char* argv[]) {
   // Create the web application(s) and model(s) instances:
