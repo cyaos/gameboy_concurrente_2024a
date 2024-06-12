@@ -51,9 +51,7 @@ class HttpApp {
   /// @param httpResponse server response.
   /// @param num vector in wich the numbers are stored.
   /// @return true if succes, false otherwhise.
-  virtual bool getUserNumber(HttpRequest& httpRequest,
-                             HttpResponse& httpResponse,
-                             std::vector<int64_t>* num) = 0;
+  virtual std::vector<int64_t> getUserNumber(const std::string& URI) = 0;
 
   /// @brief shows to the user, in the interface, the result of the operation
   /// based on the received vector that carries the results

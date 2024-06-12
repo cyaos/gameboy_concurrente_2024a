@@ -43,7 +43,6 @@ void HttpConnectionHandler::consume(Socket client) {
     // Pasa los parámetros por copia, no por referencia.
     // Retorna un booleano indicando si se pudo o no manejar el request enviado.
     const bool handled = this -> handleHttpRequest(httpRequest, httpResponse);
-    std::cout << handled;
     // If subclass did not handle the request or the client used HTTP/1.0:
     if (!handled || httpRequest.getHttpVersion() == "HTTP/1.0") {
       Log::append(Log::ERROR, "request", "");
@@ -58,36 +57,18 @@ void HttpConnectionHandler::consume(Socket client) {
 
 bool HttpConnectionHandler::route(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
-  // Traverse the chain of applications:
-  for (size_t index = 0; index < applications.size(); ++index) {
-    HttpApp* currentApp = (applications)[index];
-    Model* currentModel = (models)[index];
-    // Pointer to the vector in wich the numbers inserted by the user are going
-    // to be stored
-    std::vector<int64_t>* num = &this -> number;
-    if (currentApp->handleHttpRequest(httpRequest, httpResponse)) {
-      // If this application handles the request:
-      bool readed = currentApp -> getUserNumber(httpRequest, httpResponse, num);
-      if (readed) {
-        // if the numbers were stored successfully:
-        for (int64_t i = 0; i < (int64_t) this -> number.size(); i++) {
-          // Applying the operation to every number stored
-          std::vector<int64_t> result =
-          currentModel -> handleOperation(this -> number[i]);
-
-          // Prepares the output with the result:
-          currentApp-> showResult(httpRequest, httpResponse, number[i], result);
-        }
-
-        // Shows the result to the user, by the interface:
-        return httpResponse.send();
-      }
+  // Traverse the chain of applications
+  for (size_t index = 0; index < this->applications.size(); ++index) {
+    // If this application handles the request
+    HttpApp* app = this->applications[index];
+    if (app->handleHttpRequest(httpRequest, httpResponse)) {
+      return true;
     }
   }
-
-  // Unrecognized request:
-  return this -> serveNotFound(httpRequest, httpResponse);  // false.
+  // Unrecognized request
+  return this->serveNotFound(httpRequest, httpResponse);
 }
+
 
 bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {

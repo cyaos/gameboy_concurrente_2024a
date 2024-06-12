@@ -15,7 +15,7 @@
 
 /// @brief HTTPconnection handles connections from a queue.
 
-//  class HttpConnectionHandler : public Assembler<Socket, requestResponse_t> {
+//  class HttpConnectionHandler : public Assembler<Socket, HttpPackage> {
 class HttpConnectionHandler : public Consumer<Socket> {
  private:
   /// Chain of apps.

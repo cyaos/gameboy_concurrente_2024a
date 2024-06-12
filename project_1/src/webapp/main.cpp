@@ -12,14 +12,12 @@
 int main(int argc, char* argv[]) {
   // Create the web application(s) and model(s) instances:
   FactWebApp factWebApp;
-  FactModel factModel;
 
   GoldbachWebApp goldbachWebApp;
   GoldbachModel goldbachModel;
 
   // Register the web application(s) to the web server:
   HttpServer::getInstance().chainWebApp(&factWebApp);
-  HttpServer::getInstance().chainModel(&factModel);
 
   HttpServer::getInstance().chainWebApp(&goldbachWebApp);
   HttpServer::getInstance().chainModel(&goldbachModel);

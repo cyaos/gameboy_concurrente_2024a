@@ -47,8 +47,7 @@ class GoldbachWebApp : public HttpApp {
   bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse,
                      int64_t number, std::vector<int64_t> result);
 
-  bool getUserNumber(HttpRequest& httpRequest, HttpResponse& httpResponse,
-                     std::vector<int64_t>* num) override;
+  std::vector<int64_t> getUserNumber(const std::string& URI) override;
 };
 
 #endif  // GOLDBACHWEBAPP_HPP

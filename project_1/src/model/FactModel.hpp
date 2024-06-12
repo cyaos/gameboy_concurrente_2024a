@@ -1,5 +1,8 @@
 // Copyright 2024 GameBoy
 
+#ifndef FACT_MODEL_HPP
+#define FACT_MODEL_HPP
+
 #include <vector>
 #include <cmath>
 #include <iostream>
@@ -81,3 +84,5 @@ class FactModel : public Model{
   /// @return the vector powers containing the new result
   std::vector<int64_t> countFactors();
 };
+
+#endif // FACT_MODEL_HPP

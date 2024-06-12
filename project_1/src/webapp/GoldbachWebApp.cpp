@@ -161,14 +161,10 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
   return true;
 }
 
-bool GoldbachWebApp::getUserNumber(HttpRequest& httpRequest,
-                                   HttpResponse& httpResponse,
-                                   std::vector<int64_t>* num) {
-  (void)httpResponse;
-  succesGettingNumber = false;
+std::vector<int64_t> GoldbachWebApp::getUserNumber(const std::string& URI) {
 
-  std::string uri = httpRequest.getURI();
-  std::vector<int64_t> temp;
+  std::string uri = URI;
+  std::vector<int64_t> numberVec;
   // regex for searching numbers in the URI
   std::regex numberRegex("-?\\d+(?:\\.\\d+)?");
   // searches all the matches
@@ -179,16 +175,9 @@ bool GoldbachWebApp::getUserNumber(HttpRequest& httpRequest,
   for (; it != end; ++it) {
     std::string matchStr = it->str();
     int64_t number = std::stoll(matchStr);
-    temp.push_back(number);
+    numberVec.push_back(number);
   }
 
   // store this vector temp in the direction of the *vector recived
-  *num = temp;
-  if (!temp.empty()) {
-    // if not empty, there was succes
-    succesGettingNumber = true;
-    return true;
-  }
-  // if empty
-  return false;
+  return numberVec;
 }

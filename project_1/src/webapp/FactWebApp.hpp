@@ -5,6 +5,7 @@
 
 #include <vector>
 #include "HttpApp.hpp"
+#include "FactModel.hpp"
 
 
 /// @brief A web application that calculates prime factors of a
@@ -39,8 +40,7 @@ class FactWebApp : public HttpApp {
   /// @param httpResponse server response
   /// @param num vector in wich the numbers are stored
   /// @return true if succes, false otherwhise
-  bool getUserNumber(HttpRequest& httpRequest,
-    HttpResponse& httpResponsen, std::vector<int64_t>* num) override;
+  std::vector<int64_t> getUserNumber(const std::string& URI) override;
 
   /// @brief shows to the user, in the interface, the result of the operation
   /// based on the received vector that carries the results
@@ -62,7 +62,7 @@ class FactWebApp : public HttpApp {
   /// @return true if the factorization was handled, false if it must be
   /// handled by another application
   bool serveFactorization(HttpRequest& httpRequest,
-  HttpResponse& httpResponse, int64_t number, std::vector<int64_t> result);
+  HttpResponse& httpResponse);
 };
 
 #endif  // FACTWEBAPP_HPP
