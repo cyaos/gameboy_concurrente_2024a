@@ -4,6 +4,7 @@
 #define FACTWEBAPP_HPP
 
 #include <vector>
+#include <string>
 #include "HttpApp.hpp"
 #include "FactModel.hpp"
 
@@ -38,19 +39,8 @@ class FactWebApp : public HttpApp {
   /// vector
   /// @param httpRequest server request
   /// @param httpResponse server response
-  /// @param num vector in wich the numbers are stored
-  /// @return true if succes, false otherwhise
+  /// @return the vector with the numbers
   std::vector<int64_t> getUserNumber(const std::string& URI) override;
-
-  /// @brief shows to the user, in the interface, the result of the operation
-  /// based on the received vector that carries the results
-  /// @param httpRequest server request
-  /// @param httpResponse server response
-  /// @param number number in wich the operation was made
-  /// @param result vector that contains the result
-  /// @return true by default
-  bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
-    int64_t number, std::vector<int64_t> result) override;
 
  protected:
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()

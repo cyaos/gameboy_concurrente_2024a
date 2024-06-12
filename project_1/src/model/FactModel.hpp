@@ -85,4 +85,4 @@ class FactModel : public Model{
   std::vector<int64_t> countFactors();
 };
 
-#endif // FACT_MODEL_HPP
+#endif  // FACT_MODEL_HPP

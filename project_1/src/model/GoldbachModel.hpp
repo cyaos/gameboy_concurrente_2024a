@@ -1,4 +1,8 @@
 // Copyright 2024 GameBoy
+
+#ifndef GOLDBACHMODEL_HPP
+#define GOLDBACHMODEL_HPP
+
 #include <cmath>
 #include <iostream>
 #include <utility>
@@ -34,3 +38,5 @@ class GoldbachModel : public Model {
   ///         goldbach function returned
   std::vector<int64_t> handleOperation(int64_t n) override;
 };
+
+#endif  // GOLDBACHMODEL_HPP

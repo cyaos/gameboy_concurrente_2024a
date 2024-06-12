@@ -74,7 +74,6 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest
 }
 
 std::vector<int64_t> FactWebApp::getUserNumber(const std::string& URI) {
-
   std::string uri = URI;
   std::vector<int64_t> numberVec;
   // regex for searching numbers in the URI
@@ -93,28 +92,25 @@ std::vector<int64_t> FactWebApp::getUserNumber(const std::string& URI) {
   return numberVec;
 }
 
-bool FactWebApp::showResult(HttpRequest& httpRequest,
-HttpResponse& httpResponse, int64_t number, std::vector<int64_t> result) {
-  // calls the function that shows the result of a factorization
-  return this->serveFactorization(httpRequest, httpResponse);
-}
-
 bool FactWebApp::serveFactorization(HttpRequest& httpRequest
   , HttpResponse& httpResponse) {
   (void)httpRequest;
   // set the headers
   httpResponse.setHeader("Server", "AttoServer v1.0");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
-  
   try {
+    // Gets the vector of inputs by the user
     std::vector<int64_t> input = getUserNumber(httpRequest.getURI());
+    // Starts the calculator
     FactModel Calc;
-    for (int64_t i = 0; i < (int64_t)input.size(); i++){
-    std::vector<int64_t> result = Calc.handleOperation(input[i]);
-    // if the numbers were previously readed succesfully
-    std::string title = "Prime factorization of " + std::to_string(input[i]);
-    std::string number = std::to_string(input[i]);
-    httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
+    // For each one of the inputs it saves the message to be sent to
+    // the user with the responses.
+    for (int64_t i = 0; i < (int64_t)input.size(); i++) {
+      // Saves the vector of results after the calculator handles the request
+      std::vector<int64_t> result = Calc.handleOperation(input[i]);
+      std::string title = "Prime factorization of " + std::to_string(input[i]);
+      std::string number = std::to_string(input[i]);
+      httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
       << "<html lang=\"en\">\n"
       << "  <meta charset=\"ascii\"/>\n"
       << "  <title>" << title << "</title>\n"

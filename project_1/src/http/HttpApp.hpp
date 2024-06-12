@@ -5,11 +5,10 @@
 
 #include <iostream>
 #include <vector>
-
+#include <string>
 #include "common.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
-
 #include "Queue.hpp"
 #include "Structs.hpp"
 
@@ -49,19 +48,8 @@ class HttpApp {
   /// vector.
   /// @param httpRequest server request.
   /// @param httpResponse server response.
-  /// @param num vector in wich the numbers are stored.
-  /// @return true if succes, false otherwhise.
+  /// @return the vector of numbers
   virtual std::vector<int64_t> getUserNumber(const std::string& URI) = 0;
-
-  /// @brief shows to the user, in the interface, the result of the operation
-  /// based on the received vector that carries the results
-  /// @param httpRequest server request
-  /// @param httpResponse server response
-  /// @param number number in wich the operation was made
-  /// @param result vector that contains the result
-  /// @return true by default
-  virtual bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
-                          int64_t number, std::vector<int64_t> result) = 0;
 
   /// Called when the web server stops, in order to allow the web application
   /// clean up resoruces and finish as well.

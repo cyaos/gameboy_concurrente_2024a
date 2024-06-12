@@ -4,8 +4,9 @@
 #define GOLDBACHWEBAPP_HPP
 
 #include <vector>
-
+#include <string>
 #include "HttpApp.hpp"
+#include "GoldbachModel.hpp"
 
 
 /// @brief A web application that checks goldbach conjecture
@@ -22,15 +23,15 @@ class GoldbachWebApp : public HttpApp {
 
   /// Called by the web server when the web server is started
   void start() override;
+
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()
   /// @return true If this application handled the request, false otherwise
   /// and another chained application should handle it.
-
   bool handleHttpRequest(HttpRequest& httpRequest,
                          HttpResponse& httpResponse) override;
+
   /// Called when the web server stops, in order to allow the web application
   /// clean up and finish as well.
-
   void stop() override;
 
  protected:
@@ -39,14 +40,16 @@ class GoldbachWebApp : public HttpApp {
   /// Sends the homepage as HTTP response
   bool serveHomepage(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
-  bool showResult(HttpRequest& httpRequest, HttpResponse& httpResponse,
-                  int64_t number, std::vector<int64_t> result) override;
   /// Handle a HTTP request that starts with "/goldbach"
   /// @return true if the request was handled, false if it must be
   /// handled by another application
-  bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse,
-                     int64_t number, std::vector<int64_t> result);
+  bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
+  /// @brief read the number(s) inserted by the user and store them in a
+  /// vector
+  /// @param httpRequest server request
+  /// @param httpResponse server response
+  /// @return the vector with the numbers
   std::vector<int64_t> getUserNumber(const std::string& URI) override;
 };
 
