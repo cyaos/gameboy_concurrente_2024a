@@ -5,15 +5,10 @@
 #include "HttpApp.hpp"
 #include "HttpConnectionHandler.hpp"
 #include "Log.hpp"
-#include "Model.hpp"
 #include "NetworkAddress.hpp"
 
 void HttpConnectionHandler::setAppsQueue(std::vector<HttpApp*> applications) {
   this -> applications = applications;
-}
-
-void HttpConnectionHandler::setModels(std::vector<Model*> models) {
-  this -> models = models;
 }
 
 int HttpConnectionHandler::run() {

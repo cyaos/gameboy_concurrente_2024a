@@ -21,9 +21,6 @@ class HttpConnectionHandler : public Consumer<Socket> {
   /// Chain of apps.
   std::vector<HttpApp*> applications;
 
-  /// Chain of models.
-  std::vector<Model*> models;
-
   /// Vector with the numbers inserted by the user.
   std::vector<int64_t> number;
 
@@ -75,10 +72,6 @@ class HttpConnectionHandler : public Consumer<Socket> {
   /// @brief Sets the vector of applications.
   /// @param applications the applications vector.
   void setAppsQueue(std::vector<HttpApp*> applications);
-
-  /// @brief Sets the vector of models
-  /// @param models the model vector.
-  void setModels(std::vector<Model*> models);
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H
