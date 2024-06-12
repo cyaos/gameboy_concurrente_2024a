@@ -121,7 +121,6 @@ void HttpServer::createHttpConnectionHandlers() {
 
     httpConnectionHandlers[i] -> setConsumingQueue(socketQueue);
     httpConnectionHandlers[i] -> setAppsQueue(applications);
-    httpConnectionHandlers[i] -> setModels(models);
 
     httpConnectionHandlers[i] -> startThread();
   }
