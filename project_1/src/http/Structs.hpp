@@ -3,31 +3,28 @@
 #ifndef STRUCTS_HPP
 #define STRUCTS_HPP
 
-//  #include <inttypes.h>
-//  #include <vector>
-
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
 #include "Socket.hpp"
 
-/// @brief Struct that stores/encapsulates httpRequests and httpResponses from a
-/// socket.
-struct HttpPackage {
+/// @brief Encapsulates httpRequests and httpResponses from a socket. Is the
+// product produced by a given HttpConnectionHandler.
+typedef struct HttpPackage {
   // Attributes:
 
-  HttpResponse httpResponsePtr;
-  HttpRequest httpRequestPtr;
   Socket socket;
+  HttpResponse httpResponse;
+  HttpRequest httpRequest;
 
   // Methods:
 
   /// @brief Constructor by ommision.
-  HttpPackage() : httpResponsePtr(socket), httpRequestPtr(socket) {}
+  HttpPackage() : httpResponse(socket), httpRequest(socket) {}
 
   /// @brief Constructor.
-  /// @param socket the socket that contains the response and request.
-  explicit HttpPackage(const Socket& socket) : httpResponsePtr(socket),
-    httpRequestPtr(socket) {
+  /// @param socket the socket that contains the request and response.
+  explicit HttpPackage(const Socket& socket) : httpResponse(socket),
+    httpRequest(socket) {
     this -> socket = socket;
   }
 
@@ -37,6 +34,6 @@ struct HttpPackage {
   int operator==(const HttpPackage & other) const {
     return this -> socket  == other.socket;
   }
-};
+} HttpPackage_t;
 
 #endif  // STRUCTS_HPP

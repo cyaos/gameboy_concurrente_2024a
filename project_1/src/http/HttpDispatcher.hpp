@@ -3,8 +3,8 @@
 #ifndef HTTPDISPATCHER_H
 #define HTTPDISPATCHER_H
 
-#include <string>
 #include <iostream>
+#include <string>
 
 #include "Dispatcher.hpp"
 #include "HttpRequest.hpp"
@@ -21,20 +21,20 @@ class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
   HttpDispatcher();
   ~HttpDispatcher();
 
-  /// @brief Starts consumeForever.
-  /// @return EXIT_SUCCESS when consumeForever ends its execution.
+  /// @brief Starts the consumeForever method.
+  /// @return EXIT_SUCCESS when consumeForever method ends its execution.
   int run() override;
-
-  /// @brief Extract the key of the web app in the received URI.
-  /// @param data Package that contains httpRequest and httpResponse
-  /// @return string with the extracted key of the web app.
-  std::string extractKey(const HttpPackage& data) const override;
 
   /// @brief Inserts data to the respective web app queue depending on the value
   /// of the extracted key.
   /// @details Overrides the method to process any data extracted from the Queue
-  /// @param data
-  void consume(HttpPackage data) override;
+  /// @param httpPackage Received HttpPackage.
+  void consume(HttpPackage httpPackage) override;
+
+  /// @brief Extract the key of the web app in the received URI.
+  /// @param HttpPackage Contains a HttpRequest and a HttpResponse.
+  /// @return string with the extracted key of the web app.
+  std::string extractKey(const HttpPackage& httpPackage) const override;
 
   /// @brief Sends a stop condition to the consumeForever method.
   void stop();

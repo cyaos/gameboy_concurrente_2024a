@@ -7,6 +7,8 @@
 #include <csignal>
 #include <thread>
 #include <vector>
+
+#include "HttpDispatcher.hpp"
 #include "Queue.hpp"
 #include "HttpConnectionHandler.hpp"
 #include "HttpRequest.hpp"
@@ -78,7 +80,8 @@ class HttpServer : public TcpServer {
   /// call the httpResponse.send() and the chain stops. If no web app serves
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
-  ///
+
+  /// ...
   std::vector<HttpConnectionHandler*> httpConnectionHandlers;
 
   /// Max ammount of HttpConnectionHandlers the web server can manage
@@ -87,6 +90,10 @@ class HttpServer : public TcpServer {
 
   /// Queue of sockets pointers for the httpConnectionHandlers to consume from.
   Queue<Socket>* socketQueue;
+
+  /// Dispatcher object that assigns request to specific web apps according to
+  /// their key/identifier.
+  HttpDispatcher httpDispatcher;
 
  public:
   /// Destructor. Singleton. Implement code in stop method instead.

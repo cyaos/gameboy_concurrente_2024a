@@ -5,19 +5,21 @@
 
 #include <vector>
 
+#include "Assembler.hpp"
 #include "common.hpp"
-#include "Consumer.hpp"
+//  #include "Consumer.hpp"
 #include "HttpApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
 #include "Socket.hpp"
+#include "Structs.hpp"
 
 /// @brief HTTPconnection handles connections from a queue.
 
-//  class HttpConnectionHandler : public Assembler<Socket, HttpPackage> {
-class HttpConnectionHandler : public Consumer<Socket> {
+//  class HttpConnectionHandler : public Consumer<Socket> {
+class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
  private:
-  /// Chain of apps.
+  /// Chain of apps:
   std::vector<HttpApp*> applications;
 
   /// Vector with the numbers inserted by the user.
@@ -56,9 +58,9 @@ class HttpConnectionHandler : public Consumer<Socket> {
 
   /**
    * @brief Process the given socket.
-   * @param data socket to be processed.
+   * @param socket socket to be processed.
    */
-  void consume(Socket data) override;
+  void consume(Socket socket) override;
 
  public:
   /**

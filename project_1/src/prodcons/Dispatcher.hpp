@@ -7,7 +7,6 @@
 
 #include <exception>
 #include <map>
-
 #include <stdexcept>
 
 #include "Consumer.hpp"
@@ -15,11 +14,11 @@
 /**
  * @brief A dispatcher is both, a consumer of its own queue, and a producer
  * for many queues. For each data that is pushed to its queue, the dispatcher
- * distributes the data to another queues, using key-values
+ * distributes the data to another queues, using key-values.
  */
 template <typename KeyType, typename DataType>
 class Dispatcher : public Consumer<DataType> {
-  /// Objects of this class cannot be copied
+  /// Objects of this class cannot be copied.
   DISABLE_COPY(Dispatcher);
 
  protected:
@@ -44,20 +43,20 @@ class Dispatcher : public Consumer<DataType> {
   /// Register a map. When the data to be consumed has this key, it will be
   /// redirected to the the given queue
   inline void registerRedirect(const KeyType& key, Queue<DataType>* toQueue) {
-    this->toQueues[key] = toQueue;
+    this -> toQueues[key] = toQueue;
   }
 
-  /// Override this method to process any data extracted from the queue
+  /// Override this method to process any data extracted from the queue.
   void consume(DataType data) override {
-    const KeyType& key = this->extractKey(data);
-    const auto& itr = this->toQueues.find(key);
-    if ( itr == this->toQueues.end() ) {
+    const KeyType& key = this -> extractKey(data);
+    const auto& itr = this -> toQueues.find(key);
+    if ( itr == this -> toQueues.end() ) {
       throw std::runtime_error("dispatcher: queue's key not found");
     }
-    itr->second->enqueue(data);
+    itr -> second -> enqueue(data);
   }
 
-  /// Override this method to extract the key from a data stored in fromQueue
+  /// Override this method to extract the key from a data stored in fromQueue.
   virtual KeyType extractKey(const DataType& data) const = 0;
 };
 

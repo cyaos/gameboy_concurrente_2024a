@@ -69,9 +69,11 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       // Start all web applications:
       this -> startApps();
-      stopApps = true;  // web apps must be stopped at some point.
+      stopApps = true;  // Web apps must be stopped at some point.
 
-      // Initiate the production chain:
+      // ---Initiate the production chain---
+
+      // Create the HttpConnectionHandlers:
       this -> createHttpConnectionHandlers();
 
       // Start waiting for connections:

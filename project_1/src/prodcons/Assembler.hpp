@@ -28,7 +28,7 @@ template <typename ConsumingType, typename ProducingType>
 class Assembler
   : public Consumer<ConsumingType>
   , public Producer<ProducingType> {
-  /// Objects of this class cannot be copied
+  /// Objects of this class cannot be copied.
   DISABLE_COPY(Assembler);
 
  public:
