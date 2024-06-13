@@ -47,6 +47,16 @@ bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
   return false;
 }
 
+void GoldbachWebApp::consume(HttpPackage data) {
+  std::vector<int64_t> inputs = getUserNumber(data.httpRequest.getURI());
+  // Implementar el resto.
+}
+
+int GoldbachWebApp::run() {
+  this->consumeForever();
+  return EXIT_SUCCESS;
+}
+
 bool GoldbachWebApp::serveHomepage(HttpRequest& httpRequest,
       HttpResponse& httpResponse) {
   (void)httpRequest;
@@ -139,9 +149,9 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
         }
         httpResponse.body() << "</p>\n";
       }
-      httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
-                          << "</html>\n";
     }
+    httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
+                          << "</html>\n";
     return httpResponse.send();
   } catch (const std::exception& e) {
     // in case of error

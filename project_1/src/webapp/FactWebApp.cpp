@@ -44,6 +44,16 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
   return false;
 }
 
+void FactWebApp::consume(HttpPackage data) {
+  std::vector<int64_t> inputs = getUserNumber(data.httpRequest.getURI());
+  // Implementar el resto.
+}
+
+int FactWebApp::run() {
+  this->consumeForever();
+  return EXIT_SUCCESS;
+}
+
 bool FactWebApp::serveHomepage(HttpRequest& httpRequest
   , HttpResponse& httpResponse) {
   (void) httpRequest;

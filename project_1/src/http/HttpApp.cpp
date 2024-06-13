@@ -39,3 +39,11 @@ bool HttpApp::overallHomePage(HttpRequest& httpRequest
     // Send the response to the client (user agent):
     return httpResponse.send();
 }
+
+void HttpApp::setApplicationKey(std::string key) {
+  this->applicationKey = key;
+}
+
+std::string HttpApp::getApplicationKey() {
+  return this->applicationKey;
+}
