@@ -44,6 +44,16 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
   return false;
 }
 
+int FactWebApp::run() {
+  this -> consumeForever();
+  return EXIT_SUCCESS;
+}
+
+void FactWebApp::consume(HttpPackage_t httpPackage) {
+  std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
+  // TODO(any): implement the rest.
+}
+
 bool FactWebApp::serveHomepage(HttpRequest& httpRequest
   , HttpResponse& httpResponse) {
   (void) httpRequest;
@@ -160,10 +170,3 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
     return httpResponse.send();
   }
 }
-
-int FactWebApp::run() {
-  this -> consumeForever();
-  return EXIT_SUCCESS;
-}
-
-void FactWebApp::consume(HttpPackage_t httpPackage) {}

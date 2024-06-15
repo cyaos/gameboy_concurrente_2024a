@@ -13,12 +13,14 @@
 #include "HttpRequest.hpp"
 #include "Queue.hpp"
 #include "Structs.hpp"
+#include "Consumer.hpp"
 
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
 
 /// @brief Base class for all web applications that can be registered with the
 /// web server.
+
 //  class HttpApp {
 class HttpApp : public Consumer <HttpPackage> {
   /// Web application objects are usually complex. This base class does not
@@ -57,6 +59,14 @@ class HttpApp : public Consumer <HttpPackage> {
   /// Called when the web server stops, in order to allow the web application
   /// clean up resoruces and finish as well.
   virtual void stop();
+
+  /// @brief Sets the application key
+  /// @param key the key to be added
+  void setApplicationKey(std::string key);
+
+  /// @brief Returns the application key
+  /// @return the application key string
+  std::string  getApplicationKey();
 
   /// @brief Shows the main homepage where the user is able to choose between
   /// the applications to use.

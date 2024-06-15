@@ -34,9 +34,12 @@ class GoldbachWebApp : public HttpApp {
   /// clean up and finish as well.
   void stop() override;
 
-  int run();
+  /// ...
+  int run() override;
 
-  void consume(HttpPackage_t httpPackage);
+  /// @brief Consumes the given HttpPackage.
+  /// @param HttpPackage Data to be consumed.
+  void consume(HttpPackage_t httpPackage) override;
 
  protected:
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()

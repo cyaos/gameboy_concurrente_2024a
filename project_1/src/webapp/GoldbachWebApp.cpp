@@ -47,9 +47,19 @@ bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
   return false;
 }
 
+int GoldbachWebApp::run() {
+  this -> consumeForever();
+  return EXIT_SUCCESS;
+}
+
+void GoldbachWebApp::consume(HttpPackage httpPackage) {
+  std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
+  // TODO(any): implement the rest.
+}
+
 bool GoldbachWebApp::serveHomepage(HttpRequest& httpRequest,
       HttpResponse& httpResponse) {
-  (void)httpRequest;
+  (void) httpRequest;
 
   // Set HTTP response metadata (headers):
   httpResponse.setHeader("Server", "AttoServer v1.1");
@@ -139,9 +149,9 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
         }
         httpResponse.body() << "</p>\n";
       }
-      httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
-                          << "</html>\n";
     }
+    httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
+                          << "</html>\n";
     return httpResponse.send();
   } catch (const std::exception& e) {
     // in case of error
@@ -179,10 +189,3 @@ std::vector<int64_t> GoldbachWebApp::getUserNumber(const std::string& URI) {
   // store this vector temp in the direction of the *vector recived
   return numberVec;
 }
-
-int GoldbachWebApp::run() {
-  this -> consumeForever();
-  return EXIT_SUCCESS;
-}
-
-void GoldbachWebApp::consume(HttpPackage_t httpPackage) {}
