@@ -1,8 +1,8 @@
 // Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
 
-#include "HttpApp.hpp"
 #include <string>
 
+#include "HttpApp.hpp"
 
 void HttpApp::start() {
   // Default base class implementation, does nothing.
@@ -38,4 +38,12 @@ bool HttpApp::overallHomePage(HttpRequest& httpRequest
 
     // Send the response to the client (user agent):
     return httpResponse.send();
+}
+
+void HttpApp::setAppKey(std::string appKey) {
+  this -> appKey = appKey;
+}
+
+std::string HttpApp::getAppKey() const {
+  return this -> appKey;
 }

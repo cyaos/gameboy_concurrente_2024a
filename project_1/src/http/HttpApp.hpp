@@ -6,7 +6,9 @@
 #include <iostream>
 #include <vector>
 #include <string>
+
 #include "common.hpp"
+#include "Consumer.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
 #include "Queue.hpp"
@@ -17,7 +19,8 @@ class HttpResponse;  // Forward declaration.
 
 /// @brief Base class for all web applications that can be registered with the
 /// web server.
-class HttpApp {
+//  class HttpApp {
+class HttpApp : public Consumer <HttpPackage> {
   /// Web application objects are usually complex. This base class does not
   /// require child classes to allow copying.
   DISABLE_COPY(HttpApp);
@@ -26,8 +29,8 @@ class HttpApp {
   bool succesGettingNumber;
 
  public:
-  //  std::string key;
-  //  Queue<reqResp_t>* entrance;
+  /// Unique identifier for each WebApp.
+  std::string appKey;
 
   /// Constructor:
   HttpApp() = default;
@@ -56,12 +59,15 @@ class HttpApp {
   virtual void stop();
 
   /// @brief Shows the main homepage where the user is able to choose between
-  /// the applications to use
-  /// @param httpRequest server request
-  /// @param httpResponse server response
-  /// @return true if the application handled the response
-  /// false if else
+  /// the applications to use.
+  /// @param httpRequest server request.
+  /// @param httpResponse server response.
+  /// @return true if the application handled the response, false if else.
   bool overallHomePage(HttpRequest& httpRequest, HttpResponse& httpResponse);
+
+  void setAppKey(std::string appKey);
+
+  std::string getAppKey() const;
 };
 
 #endif  // HTTPAPP_H

@@ -23,8 +23,6 @@ void HttpConnectionHandler::consume(Socket socket) {
     // Create an object that parses the HttpRequest from the received socket:
     HttpRequest httpRequest(socket);
 
-    HttpPackage_t httpPackage(socket);
-
     // If the request is not valid or an error happened:
     if (httpRequest.parse() == false) {
       Log::append(Log::ERROR, "request", "Invalid HTTP request received");
@@ -60,11 +58,10 @@ void HttpConnectionHandler::consume(Socket socket) {
 /*
 // 1.2 Version:
 void HttpConnectionHandler::consume(Socket socket) {
+  HttpPackage_t httpPackage(socket);
+
   // While a specific client asks for HttpRequests in the same connection:
   while (true) {
-    // Create an object that parses the HttpRequest from the received socket:
-    HttpPackage_t httpPackage(socket);
-
     // If the request is not valid or an error happened:
     if (httpPackage.httpRequest.parse() == false) {
       Log::append(Log::ERROR, "request", "Invalid HTTP request received");
@@ -76,9 +73,6 @@ void HttpConnectionHandler::consume(Socket socket) {
     }
 
     // If a complete and valid HttpRequest was received:
-
-    // Create an HttpResponse object to respond to the client's request:
-    HttpResponse httpResponse(socket);
 
     // Give subclass a chance to respond the HTTP request:
     // Returns a boolean indicating if the sent request was handled or not:
@@ -94,6 +88,8 @@ void HttpConnectionHandler::consume(Socket socket) {
       break;
 
     } else {
+      // Produce a HttpPackage that encapsulates the HttpRequest and Response
+      // obtained from the socket:
       this -> produce(httpPackage);
     }
   }

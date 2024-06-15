@@ -42,6 +42,10 @@ class FactWebApp : public HttpApp {
   /// @return the vector with the numbers
   std::vector<int64_t> getUserNumber(const std::string& URI) override;
 
+  int run();
+
+  void consume(HttpPackage_t httpPackage);
+
  protected:
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()
   /// @return true If this application handled the request, false otherwise

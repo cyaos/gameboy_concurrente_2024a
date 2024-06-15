@@ -10,7 +10,10 @@
 int main(int argc, char* argv[]) {
   // Create the web application(s) and model(s) instances:
   FactWebApp factWebApp;
+  factWebApp.setAppKey("fact");
+
   GoldbachWebApp goldbachWebApp;
+  goldbachWebApp.setAppKey("gold");
 
   // Register the web application(s) to the web server:
   HttpServer::getInstance().chainWebApp(&factWebApp);

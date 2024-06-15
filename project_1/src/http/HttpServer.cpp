@@ -40,6 +40,10 @@ void HttpServer::listenForever(const char* port) {
 
 void HttpServer::chainWebApp(HttpApp* application) {
   assert(application);
+
+  this -> httpDispatcher.registerRedirect(application -> getAppKey(),
+                                          application -> getConsumingQueue());
+
   this -> applications.push_back(application);
 }
 
@@ -71,11 +75,6 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       this -> startApps();
       stopApps = true;  // Web apps must be stopped at some point.
 
-      // ---Initiate the production chain---
-
-      // Create the HttpConnectionHandlers:
-      this -> createHttpConnectionHandlers();
-
       // Start waiting for connections:
       this -> listenForConnections(this -> port);  // tcpserver function.
 
@@ -83,6 +82,9 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       Log::append(Log::INFO, "webserver", "Listening on " + address.getIP()
         + " port " + std::to_string(address.getPort()));
+
+      this -> createHttpConnectionHandlers();
+      this -> httpDispatcher.startThread();
 
       // Accept all client connections. The main process will get blocked
       // running this method and will not return. When HttpServer::stop() is
@@ -112,12 +114,16 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
 void HttpServer::createHttpConnectionHandlers() {
   httpConnectionHandlers.reserve(maxConnections);
-  // Create all Http Connection Handlers:
+  // Create all Http Connection Handlers threads:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
     httpConnectionHandlers.push_back(new HttpConnectionHandler);
 
+    // Set the new handler attributes:
     httpConnectionHandlers[i] -> setConsumingQueue(socketQueue);
-    httpConnectionHandlers[i] -> setAppsQueue(applications);
+    httpConnectionHandlers[i] -> setAppsQueue(applications);  // OLD.
+
+    //  httpConnectionHandlers[i] -> setAppsQueue
+    //  (this -> httpDispatcher.getConsumingQueue());  // NEW.
 
     httpConnectionHandlers[i] -> startThread();
   }

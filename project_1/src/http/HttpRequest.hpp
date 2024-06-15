@@ -7,8 +7,7 @@
 
 #include "HttpMessage.hpp"
 
-class Socket;
-
+class Socket;  // Forward declaration.
 
 /// @brief Manages request messages coming from clients.
 /// @details See https://jeisson.ecci.ucr.ac.cr/appweb/material/#http_messages

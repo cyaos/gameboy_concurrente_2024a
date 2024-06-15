@@ -34,6 +34,10 @@ class GoldbachWebApp : public HttpApp {
   /// clean up and finish as well.
   void stop() override;
 
+  int run();
+
+  void consume(HttpPackage_t httpPackage);
+
  protected:
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()
   /// @return true If this application handled the request, false otherwise

@@ -9,7 +9,6 @@
 
 #include "HttpMessage.hpp"
 
-
 /// @brief Manages response messages from server to clients.
 /// @details See https://jeisson.ecci.ucr.ac.cr/appweb/material/#http_messages
 

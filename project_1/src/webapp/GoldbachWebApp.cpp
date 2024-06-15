@@ -179,3 +179,10 @@ std::vector<int64_t> GoldbachWebApp::getUserNumber(const std::string& URI) {
   // store this vector temp in the direction of the *vector recived
   return numberVec;
 }
+
+int GoldbachWebApp::run() {
+  this -> consumeForever();
+  return EXIT_SUCCESS;
+}
+
+void GoldbachWebApp::consume(HttpPackage_t httpPackage) {}

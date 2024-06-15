@@ -160,3 +160,10 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
     return httpResponse.send();
   }
 }
+
+int FactWebApp::run() {
+  this -> consumeForever();
+  return EXIT_SUCCESS;
+}
+
+void FactWebApp::consume(HttpPackage_t httpPackage) {}
