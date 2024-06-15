@@ -30,17 +30,17 @@ bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
                                        HttpResponse& httpResponse) {
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/goldbach") {
-    return this->serveHomepage(httpRequest, httpResponse);
+    return this -> serveHomepage(httpRequest, httpResponse);
   }
 
   // If the request starts with "goldbach/" is for this web app:
   if (httpRequest.getURI().rfind("/goldbach/goldbach", 0) == 0) {
-    return this ->serveGoldbach(httpRequest, httpResponse);
+    return this -> serveGoldbach(httpRequest, httpResponse);
   }
 
   // If the request starts with "/" it shows the main home page
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
-    return this->overallHomePage(httpRequest, httpResponse);
+    return this -> overallHomePage(httpRequest, httpResponse);
   }
 
   // Unrecognized request:
@@ -89,23 +89,29 @@ bool GoldbachWebApp::serveHomepage(HttpRequest& httpRequest,
 
 bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
       HttpResponse& httpResponse) {
-  int64_t sumCount, a, b, c = 0;
   (void) httpRequest;
+
+  int64_t sumCount, a, b, c = 0;
+
   // Set the headers:
   httpResponse.setHeader("Server", "AttoServer v1.0");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
 
   try {
-    // Saves a vector with the input made by the user.
+    // Saves a vector with the input made by the user:
     std::vector<int64_t> input = getUserNumber(httpRequest.getURI());
-    // Starts the calculator
-    GoldbachModel Calc;
+
+    GoldbachModel calculator;  // Start the calculator.
+
     // Saves the response for every input before sending it back
-    for (int64_t i = 0; i < (int64_t)input.size(); i++) {
-      // Saves a vector with the result of the current input
-      std::vector<int64_t> result = Calc.handleOperation(input[i]);
+    for (int64_t i = 0; i < (int64_t) input.size(); i++) {
+      // Saves a vector with the result of the current input:
+      std::vector<int64_t> result = calculator.handleOperation(input[i]);
+
       std::string title = "Goldbach sums of " + std::to_string(input[i]);
+
       std::string number = std::to_string(input[i]);
+
       httpResponse.body()
       << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
       << "<html lang=\"en\">\n"
@@ -113,15 +119,17 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
       << "  <title>" << title << "</title>\n"
       << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
       << "  <h1>" << title << "</h1>\n";
+
       if ((input[i] <= 5 && input[i] % 2) || (input[i] <= 2)) {
-        // in case of a number smaller than 2
+        // In case of a number smaller than 2:
         httpResponse.body() << "  <h2 class=\"err\">" << number << "</h2>\n"
                             << "  <p>" << number
                             << ": invalid number, must "
                               "be greater than 2 if even "
                               "and 5 if odd</p>\n";
+
       } else if (input[i] % 2 && !result.empty()) {
-        // if our number is odd
+        // If the number is odd:
         sumCount = result.back();
         result.pop_back();
         httpResponse.body() << "  <h2>" << number << "</h2>\n"
@@ -135,26 +143,31 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
         }
 
         httpResponse.body() << "</p>\n";
+
       } else if (!(input[i] % 2) && !result.empty()) {
-        // if our number is even
+        // If the number is even:
         sumCount = result.back();
         result.pop_back();
         httpResponse.body() << "  <h2>" << number << "</h2>\n"
                             << "  <p>" << number << " = <br>\n";
+
         for (int64_t i = 0; i < sumCount * 2; i += 2) {
           a = result[i];
           b = result[i + 1];
 
           httpResponse.body() << a << " + " << b << "<br>\n";
         }
+
         httpResponse.body() << "</p>\n";
       }
     }
+
     httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
                           << "</html>\n";
+
     return httpResponse.send();
   } catch (const std::exception& e) {
-    // in case of error
+    // In case of error:
     std::string title = "Invalid request";
     httpResponse.body() << "<!DOCTYPE html>\n"
                         << "<html lang=\"en\">\n"
@@ -166,26 +179,30 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
                         << "  <p>Invalid request for goldbach</p>\n"
                         << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
                         << "</html>\n";
+
     return httpResponse.send();
   }
 }
 
 std::vector<int64_t> GoldbachWebApp::getUserNumber(const std::string& URI) {
   std::string uri = URI;
+
   std::vector<int64_t> numberVec;
-  // regex for searching numbers in the URI
+
+  // Regex for searching numbers in the URI:
   std::regex numberRegex("-?\\d+(?:\\.\\d+)?");
-  // searches all the matches
+
+  // Searches all the matches:
   std::sregex_iterator it(uri.begin(), uri.end(), numberRegex);
   std::sregex_iterator end;
 
-  // goes over all the matches and store them in a vector
+  // Goes over all the matches and store them in a vector:
   for (; it != end; ++it) {
-    std::string matchStr = it->str();
+    std::string matchStr = it -> str();
     int64_t number = std::stoll(matchStr);
     numberVec.push_back(number);
   }
 
-  // store this vector temp in the direction of the *vector recived
+  // Store this vector temp in the direction of the *vector recived:
   return numberVec;
 }

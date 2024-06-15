@@ -3,6 +3,8 @@
 #ifndef SOLVER_HPP
 #define SOLVER_HPP
 
+#include <string>
+
 #include "Assembler.hpp"
 #include "FactModel.hpp"
 #include "GoldbachModel.hpp"

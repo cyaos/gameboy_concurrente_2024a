@@ -8,7 +8,6 @@
 #include "HttpApp.hpp"
 #include "GoldbachModel.hpp"
 
-
 /// @brief A web application that checks goldbach conjecture
 class GoldbachWebApp : public HttpApp {
   /// Objects of this class cannot be copied.

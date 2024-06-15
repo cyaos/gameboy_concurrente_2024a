@@ -32,14 +32,17 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
     return this -> serveHomepage(httpRequest, httpResponse);
   }
+
   // If the request starts with "/" it shows the main home page
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
     return this -> overallHomePage(httpRequest, httpResponse);
   }
+
   // If the request starts with "fact/" is for this web app:
   if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
     return this -> serveFactorization(httpRequest, httpResponse);
   }
+
   // Unrecognized request:
   return false;
 }
@@ -85,16 +88,19 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest
 
 std::vector<int64_t> FactWebApp::getUserNumber(const std::string& URI) {
   std::string uri = URI;
+
   std::vector<int64_t> numberVec;
-  // regex for searching numbers in the URI
+
+  // Regex for searching numbers in the URI:
   std::regex numberRegex("-?\\d+(?:\\.\\d+)?");
-  // searches all the matches
+
+  // Searches for all the matches:
   std::sregex_iterator it(uri.begin(), uri.end(), numberRegex);
   std::sregex_iterator end;
 
-  // goes over all the matches and store them in a vector
+  // Goes over all the matches and store them in a vector:
   for (; it != end; ++it) {
-    std::string matchStr = it->str();
+    std::string matchStr = it -> str();
     int64_t number = std::stoll(matchStr);
     numberVec.push_back(number);
   }
@@ -105,58 +111,70 @@ std::vector<int64_t> FactWebApp::getUserNumber(const std::string& URI) {
 bool FactWebApp::serveFactorization(HttpRequest& httpRequest
   , HttpResponse& httpResponse) {
   (void)httpRequest;
-  // set the headers
+
+  // Set the headers:
   httpResponse.setHeader("Server", "AttoServer v1.0");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
+
   try {
-    // Gets the vector of inputs by the user
+    // Gets the vector of inputs by the user:
     std::vector<int64_t> input = getUserNumber(httpRequest.getURI());
-    // Starts the calculator
-    FactModel Calc;
-    // For each one of the inputs it saves the message to be sent to
-    // the user with the responses.
-    for (int64_t i = 0; i < (int64_t)input.size(); i++) {
-      // Saves the vector of results after the calculator handles the request
-      std::vector<int64_t> result = Calc.handleOperation(input[i]);
+
+    // Starts the calculator:
+    FactModel calculator;
+
+    // For each one of the inputs it saves the message to be sent to the user
+    // with the responses:
+    for (int64_t i = 0; i < (int64_t) input.size(); i++) {
+      // Saves the vector of results after the calculator handles the request:
+      std::vector<int64_t> result = calculator.handleOperation(input[i]);
       std::string title = "Prime factorization of " + std::to_string(input[i]);
       std::string number = std::to_string(input[i]);
+
       httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
       << "<html lang=\"en\">\n"
       << "  <meta charset=\"ascii\"/>\n"
       << "  <title>" << title << "</title>\n"
       << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
       << "  <h1>" << title << "</h1>\n";
+
       if (input[i] > 1 && result.empty()) {
-        // in case of a prime number
+        // In case of a prime number:
         httpResponse.body() << "  <h2>" << number << "</h2>\n"
       << "  <p>" << number << " is prime</p>\n";
+
       } else if (input[i] > 1 && !result.empty()) {
-        // in case of a composite number with a prime factorization
+        // In case of a composite number with a prime factorization:
         httpResponse.body() << "  <h2>" << number << "</h2>\n"
         << "  <p>" << number << " = ";
         for (int64_t j = 0; j < (int64_t)result.size(); j+=2) {
           httpResponse.body() << result[j]
           << "<sup>" << result[j+1] << " </sup>";
         }
+
         httpResponse.body() << "</p>\n";
+
       } else if (input[i] == 1) {
-        // if the number is 1, wich is not prime neither composite
+        // If the number is 1, wich is not prime neither composite:
         httpResponse.body() << "  <h2>1</h2>\n"
         << "  <p>1 it's not prime neither composite\n"
         << "  its only factor its itselft</p>\n";
+
       } else if (input[i] <= 0) {
-        // if the number is 0 or a negative number
+        // If the number is 0 or a negative number:
         httpResponse.body()
         << "  <h2 class=\"err\">" << number << "</h2>\n"
         << "  <p>" << number << ": invalid number</p>\n";
       }
     }
+
     httpResponse.body()
       << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
       << "</html>\n";
+
     return httpResponse.send();
   } catch(const std::exception& e) {
-    // in case of error
+    // In case of error:
     std::string title = "Invalid request";
     httpResponse.body() << "<!DOCTYPE html>\n"
       << "<html lang=\"en\">\n"
@@ -167,6 +185,7 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
       << "  <p>Invalid request for factorization</p>\n"
       << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
       << "</html>\n";
+
     return httpResponse.send();
   }
 }

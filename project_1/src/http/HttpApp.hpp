@@ -13,7 +13,6 @@
 #include "HttpRequest.hpp"
 #include "Queue.hpp"
 #include "Structs.hpp"
-#include "Consumer.hpp"
 
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
@@ -49,11 +48,10 @@ class HttpApp : public Consumer <HttpPackage> {
   virtual bool handleHttpRequest(HttpRequest& httpRequest,
                                  HttpResponse& httpResponse) = 0;
 
-  /// @brief read the number(s) inserted by the user and store them in a
-  /// vector.
+  /// @brief read the number(s) inserted by the user and store them in a vector
   /// @param httpRequest server request.
   /// @param httpResponse server response.
-  /// @return the vector of numbers
+  /// @return the vector of numbers.
   virtual std::vector<int64_t> getUserNumber(const std::string& URI) = 0;
 
   /// Called when the web server stops, in order to allow the web application

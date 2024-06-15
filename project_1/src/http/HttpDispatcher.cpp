@@ -3,7 +3,7 @@
 #include "HttpDispatcher.hpp"
 
 HttpDispatcher::HttpDispatcher() {
-  this -> createOwnQueue();  // Method included in the Consumer class.
+  this -> createOwnQueue();  // Method included in the 'Consumer' class.
 }
 
 HttpDispatcher::~HttpDispatcher() {
@@ -21,10 +21,11 @@ int HttpDispatcher::run() {
 }
 
 void HttpDispatcher::consume(HttpPackage httpPackage) {
-  // Extracts the key of the web app:
+  // Extract the key of the web app:
   const std::string& applicationKey = this -> extractKey(httpPackage);
 
   const auto& itr = this -> toQueues.find(applicationKey);
+
   if (itr != this -> toQueues.end()) {
     // Enter the struct to the sub queue if it is found:
     itr -> second -> enqueue(httpPackage);

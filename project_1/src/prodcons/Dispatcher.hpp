@@ -41,7 +41,7 @@ class Dispatcher : public Consumer<DataType> {
   }
 
   /// Register a map. When the data to be consumed has this key, it will be
-  /// redirected to the the given queue
+  /// redirected to the the given queue.
   inline void registerRedirect(const KeyType& key, Queue<DataType>* toQueue) {
     this -> toQueues[key] = toQueue;
   }
@@ -49,10 +49,13 @@ class Dispatcher : public Consumer<DataType> {
   /// Override this method to process any data extracted from the queue.
   void consume(DataType data) override {
     const KeyType& key = this -> extractKey(data);
+
     const auto& itr = this -> toQueues.find(key);
-    if ( itr == this -> toQueues.end() ) {
+
+    if (itr == this -> toQueues.end()) {
       throw std::runtime_error("dispatcher: queue's key not found");
     }
+
     itr -> second -> enqueue(data);
   }
 

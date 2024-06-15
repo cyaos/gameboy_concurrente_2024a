@@ -6,7 +6,7 @@
 #include "Assembler.hpp"
 #include "Structs.hpp"
 
-class URIAnalyzer : public Assembler<HttpPackage, std::vector<int64_t>> { 
+class URIAnalyzer : public Assembler<HttpPackage, std::vector<int64_t>> {
  public:
   URIAnalyzer():
   Assembler() {

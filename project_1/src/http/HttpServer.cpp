@@ -119,10 +119,11 @@ void HttpServer::createHttpConnectionHandlers() {
     httpConnectionHandlers.push_back(new HttpConnectionHandler);
 
     // Set the new handler attributes:
-    httpConnectionHandlers[i] -> setConsumingQueue(socketQueue);
-    httpConnectionHandlers[i] -> setAppsQueue(applications);  // OLD.
+    httpConnectionHandlers[i] -> setConsumingQueue(this -> socketQueue);
 
-    //  httpConnectionHandlers[i] -> setAppsQueue
+    httpConnectionHandlers[i] -> setAppsQueue(this -> applications);  // OLD
+
+    //  httpConnectionHandlers[i] -> setProducingQueue
     //  (this -> httpDispatcher.getConsumingQueue());  // NEW.
 
     httpConnectionHandlers[i] -> startThread();
@@ -146,7 +147,7 @@ void HttpServer::stopApps() {
 void HttpServer::finalize() {
   // Send stop conditions to end the consuming loop:
   for (size_t i = 0; i < this -> maxConnections; i++) {
-    Socket emptySocket;
+    Socket emptySocket;  // Stop condition.
     socketQueue -> enqueue(emptySocket);  // Push an empty socket.
   }
 
@@ -159,6 +160,8 @@ void HttpServer::finalize() {
   for (size_t i = 0; i < this -> maxConnections; i++) {
     delete httpConnectionHandlers[i];  // Free allocated memory.
   }
+
+  this -> httpDispatcher.stop();
 }
 
 void HttpServer::stop() {
