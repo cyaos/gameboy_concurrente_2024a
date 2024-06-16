@@ -18,8 +18,20 @@ FactWebApp::FactWebApp() {
 FactWebApp::~FactWebApp() {
 }
 
-void FactWebApp::start() {
-  // TODO(you): Start producers, consumers, assemblers...
+//  void FactWebApp::start() {
+void FactWebApp::start(size_t totalSolvers) {
+  this -> totalSolvers = totalSolvers;
+
+  // Create a team of solvers based on the max ammount of connections that the
+  // server can handle:
+  for (size_t i = 0; i < this -> totalSolvers; i++) {
+    // Create a new fact model pointer:
+    FactModel* newFactModelPtr = new FactModel();
+
+    newFactModelPtr -> id = i;
+
+    this -> factModels -> push_back(newFactModelPtr);
+  }
 }
 
 void FactWebApp::stop() {

@@ -18,7 +18,10 @@ class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
   // ...
 
  public:
+  /// @brief Constructor.
   HttpDispatcher();
+
+  /// @brief Destructor.
   ~HttpDispatcher();
 
   /// @brief Starts the consumeForever method.

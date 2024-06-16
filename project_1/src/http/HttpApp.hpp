@@ -39,7 +39,7 @@ class HttpApp : public Consumer <HttpPackage> {
   /// Destructor:
   ~HttpApp() = default;
 
-  /// Called by the web server when it is started.
+  /// @brief Method called by the web server when it is started.
   virtual void start();
 
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()

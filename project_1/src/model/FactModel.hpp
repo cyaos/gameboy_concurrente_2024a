@@ -3,21 +3,23 @@
 #ifndef FACT_MODEL_HPP
 #define FACT_MODEL_HPP
 
-#include <vector>
 #include <cmath>
 #include <iostream>
 #include <utility>
+#include <vector>
+
 #include "Model.hpp"
 
-
-class FactModel : public Model{
+class FactModel : public Model {
  private:
-  /// the program will get the prime factorization of this number
+  /// The program will get the prime factorization of this number:
   int64_t number;
-  /// this vector constains all the prime factor of the number, ordered from
-  /// the smallest to the largest
+
+  /// This vector constains all the prime factor of the number, ordered from
+  /// the smallest to the largest.
   std::vector<int64_t> factors;
-  /// this vector contains all the prime factors of the number in the odd places
+
+  /// This vector contains all the prime factors of the number in the odd places
   /// and contains the times that each factor appeared in the even places, it
   /// goes like this "factor, power, factor, power,..."
   /// example: "2, 3, 5, 1". This is equal to 2x2x2x5 or 2³ x 5¹

@@ -3,11 +3,12 @@
 #ifndef FACTWEBAPP_HPP
 #define FACTWEBAPP_HPP
 
-#include <vector>
 #include <string>
+#include <vector>
+
 #include "HttpApp.hpp"
 #include "FactModel.hpp"
-
+#include "URIAnalyzer.hpp"
 
 /// @brief A web application that calculates prime factors of a
 /// series of numbers.
@@ -16,6 +17,18 @@ class FactWebApp : public HttpApp {
   DISABLE_COPY(FactWebApp);
 
  public:
+  size_t totalSolvers;
+
+  URIAnalyzer uriAnalyzer;
+
+  std::vector<FactModel*>* factModels;  // Solvers.
+
+  //  Orderer orderer;
+
+  //  Sender sender;
+
+  //  Builder builder;
+
   /// Constructor:
   FactWebApp();
 
@@ -23,7 +36,7 @@ class FactWebApp : public HttpApp {
   ~FactWebApp();
 
   /// Called by the web server when the web server is started.
-  void start() override;
+  void start(size_t totalSolvers);
 
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()
   /// @return true If this application handled the request, false otherwise

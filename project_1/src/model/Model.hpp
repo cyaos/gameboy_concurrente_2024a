@@ -8,6 +8,8 @@
 
 class Model {
  public:
+  size_t id;
+
   /// @brief default constructor.
   Model() {}
   /// pure virtual function, it gets the prime factorization or the goldbach

@@ -36,6 +36,8 @@ std::string HttpDispatcher::extractKey(const HttpPackage& httpPackage) const {
   // Stores the entire URI of the HttpRequest in the HttpPackage:
   std::string uriLine = httpPackage.httpRequest.getURI();
 
+  // uri example = /fact/?numbers=9,99,999
+
   // Stores the position where '/' and '?' chars are located in the URI.
   // Before the numbers of the request and after localhost::[port].
   size_t initialPos = uriLine.find('/');
