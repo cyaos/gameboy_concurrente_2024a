@@ -17,11 +17,9 @@ class FactWebApp : public HttpApp {
   DISABLE_COPY(FactWebApp);
 
  public:
-  size_t totalSolvers;
+  std::vector<FactModel*>* models;  // Solvers.
 
-  URIAnalyzer uriAnalyzer;
-
-  std::vector<FactModel*>* factModels;  // Solvers.
+  //  URIAnalyzer uriAnalyzer;
 
   //  Orderer orderer;
 
@@ -36,7 +34,7 @@ class FactWebApp : public HttpApp {
   ~FactWebApp();
 
   /// Called by the web server when the web server is started.
-  void start(size_t totalSolvers);
+  void start(uint64_t totalSolvers) override;
 
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()
   /// @return true If this application handled the request, false otherwise

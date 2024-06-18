@@ -11,7 +11,9 @@
 #include "Consumer.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
+#include "Model.hpp"
 #include "Queue.hpp"
+#include "URIAnalyzer.hpp"
 #include "Structs.hpp"
 
 class HttpRequest;   // Forward declaration.
@@ -20,7 +22,6 @@ class HttpResponse;  // Forward declaration.
 /// @brief Base class for all web applications that can be registered with the
 /// web server.
 
-//  class HttpApp {
 class HttpApp : public Consumer <HttpPackage> {
   /// Web application objects are usually complex. This base class does not
   /// require child classes to allow copying.
@@ -33,6 +34,19 @@ class HttpApp : public Consumer <HttpPackage> {
   /// Unique identifier for each WebApp.
   std::string appKey;
 
+  /// ...
+  uint64_t totalSolvers;
+
+  /// ...
+  URIAnalyzer uriAnalyzer;
+
+  /// ...
+  //  std::vector<Model*>* models;  // Solvers.
+  //  std::vector<T*>* models;  // Solvers.
+
+  // Entry queue of HttpPackages.
+  Queue<HttpPackage>* entryQueue;
+
   /// Constructor:
   HttpApp() = default;
 
@@ -40,7 +54,7 @@ class HttpApp : public Consumer <HttpPackage> {
   ~HttpApp() = default;
 
   /// @brief Method called by the web server when it is started.
-  virtual void start();
+  virtual void start(uint64_t totalSolvers);
 
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()
   /// @return true if this application handled the request, false otherwise
@@ -58,12 +72,12 @@ class HttpApp : public Consumer <HttpPackage> {
   /// clean up resoruces and finish as well.
   virtual void stop();
 
-  /// @brief Sets the application key
-  /// @param key the key to be added
+  /// @brief Sets the application key.
+  /// @param key the key to be added.
   void setApplicationKey(std::string key);
 
-  /// @brief Returns the application key
-  /// @return the application key string
+  /// @brief Returns the application key.
+  /// @return the application key string.
   std::string  getApplicationKey();
 
   /// @brief Shows the main homepage where the user is able to choose between

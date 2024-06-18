@@ -1,7 +1,7 @@
 // Copyright 2024 GameBoy
 
-#ifndef HTTPDISPATCHER_H
-#define HTTPDISPATCHER_H
+#ifndef HTTPDISPATCHER_HPP
+#define HTTPDISPATCHER_HPP
 
 #include <iostream>
 #include <string>
@@ -14,9 +14,6 @@
 #include "Structs.hpp"
 
 class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
- private:
-  // ...
-
  public:
   /// @brief Constructor.
   HttpDispatcher();
@@ -43,4 +40,4 @@ class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
   void stop();
 };
 
-#endif  // HTTPDISPATCHER_H
+#endif  // HTTPDISPATCHER_HPP

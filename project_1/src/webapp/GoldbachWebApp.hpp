@@ -5,6 +5,7 @@
 
 #include <vector>
 #include <string>
+
 #include "HttpApp.hpp"
 #include "GoldbachModel.hpp"
 
@@ -14,6 +15,8 @@ class GoldbachWebApp : public HttpApp {
   DISABLE_COPY(GoldbachWebApp);
 
  public:
+  std::vector<GoldbachModel*>* models;  // Solvers.
+
   /// Constructor:
   GoldbachWebApp();
 
@@ -21,7 +24,7 @@ class GoldbachWebApp : public HttpApp {
   ~GoldbachWebApp();
 
   /// Called by the web server when the web server is started
-  void start() override;
+  void start(uint64_t totalSolvers) override;
 
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()
   /// @return true If this application handled the request, false otherwise

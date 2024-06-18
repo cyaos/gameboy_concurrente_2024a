@@ -9,28 +9,36 @@
 #include <vector>
 
 #include "FactWebApp.hpp"
-#include "HttpRequest.hpp"
-#include "HttpResponse.hpp"
+//  #include "HttpRequest.hpp"
+//  #include "HttpResponse.hpp"
 
-FactWebApp::FactWebApp() {
-}
+FactWebApp::FactWebApp() {}
 
-FactWebApp::~FactWebApp() {
-}
+FactWebApp::~FactWebApp() {}
 
-//  void FactWebApp::start() {
-void FactWebApp::start(size_t totalSolvers) {
+void FactWebApp::start(uint64_t totalSolvers) {
   this -> totalSolvers = totalSolvers;
+
+  this -> models = new std::vector<FactModel*>();
+  //  this -> factModels.resize(this -> totalSolvers);
+
+  this -> uriAnalyzer.createOwnQueue();
+
+  // Entry queue:
+  this -> entryQueue = new Queue<HttpPackage_t>();
+  //  this -> entryQueue = &uriAnalyzer.getConsumingQueue();
+
+  this -> uriAnalyzer.startThread();
 
   // Create a team of solvers based on the max ammount of connections that the
   // server can handle:
   for (size_t i = 0; i < this -> totalSolvers; i++) {
     // Create a new fact model pointer:
-    FactModel* newFactModelPtr = new FactModel();
+    FactModel* newModelPtr = new FactModel();
 
-    newFactModelPtr -> id = i;
+    newModelPtr -> id = i;
 
-    this -> factModels -> push_back(newFactModelPtr);
+    this -> models -> push_back(newModelPtr);
   }
 }
 

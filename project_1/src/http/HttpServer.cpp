@@ -27,12 +27,9 @@ void handleSignal(int signal) {
   HttpServer::getInstance().stop();  // Stop the webserver execution.
 }
 
-HttpServer::HttpServer() {
-  socketQueue = new (Queue<Socket>);
-}
+HttpServer::HttpServer() {}
 
-HttpServer::~HttpServer() {
-}
+HttpServer::~HttpServer() {}
 
 void HttpServer::listenForever(const char* port) {
   return TcpServer::listenForever(port);
@@ -40,9 +37,6 @@ void HttpServer::listenForever(const char* port) {
 
 void HttpServer::chainWebApp(HttpApp* application) {
   assert(application);
-
-  this -> httpDispatcher.registerRedirect(application -> getAppKey(),
-                                          application -> getConsumingQueue());
 
   this -> applications.push_back(application);
 }
@@ -75,16 +69,34 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       this -> startApps();
       stopApps = true;  // Web apps must be stopped at some point.
 
-      // Start waiting for connections:
-      this -> listenForConnections(this -> port);  // tcpserver function.
+      socketQueue = new (Queue<Socket>);
+
+      this -> initHttpConnectionHandlers();
+
+      // ---DISPATCHER---
+
+      this -> httpDispatcher.createOwnQueue();
+
+      // Stablish communications:
+      for (uint64_t i = 0; i < this -> applications.size(); i++) {
+        /*
+        this -> httpDispatcher.registerRedirect(applications[i] -> getAppKey(),
+                                        applications[i] -> getConsumingQueue());
+        */
+
+        this -> httpDispatcher.registerRedirect(applications[i] -> getAppKey(),
+                                                 applications[i] -> entryQueue);
+      }
+
+      this -> httpDispatcher.startThread();
 
       const NetworkAddress& address = this -> getNetworkAddress();
 
       Log::append(Log::INFO, "webserver", "Listening on " + address.getIP()
         + " port " + std::to_string(address.getPort()));
 
-      this -> createHttpConnectionHandlers();
-      this -> httpDispatcher.startThread();
+      // Start waiting for connections:
+      this -> listenForConnections(this -> port);  // tcpserver function.
 
       // Accept all client connections. The main process will get blocked
       // running this method and will not return. When HttpServer::stop() is
@@ -112,7 +124,7 @@ int64_t HttpServer::run(int argc, char* argv[]) {
   return EXIT_SUCCESS;
 }
 
-void HttpServer::createHttpConnectionHandlers() {
+void HttpServer::initHttpConnectionHandlers() {
   httpConnectionHandlers.reserve(maxConnections);
   // Create all Http Connection Handlers threads:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
@@ -121,10 +133,7 @@ void HttpServer::createHttpConnectionHandlers() {
     // Set the new handler attributes:
     httpConnectionHandlers[i] -> setConsumingQueue(this -> socketQueue);
 
-    httpConnectionHandlers[i] -> setAppsQueue(this -> applications);  // OLD
-
-    //  httpConnectionHandlers[i] -> setProducingQueue
-    //  (this -> httpDispatcher.getConsumingQueue());  // NEW.
+    httpConnectionHandlers[i] -> setAppsQueue(this -> applications);
 
     httpConnectionHandlers[i] -> startThread();
   }
@@ -132,7 +141,7 @@ void HttpServer::createHttpConnectionHandlers() {
 
 void HttpServer::startApps() {
   for (size_t index = 0; index < this -> applications.size(); ++index) {
-    this -> applications[index] -> start();
+    this -> applications[index] -> start(this -> maxConnections);
   }
 }
 

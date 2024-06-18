@@ -4,7 +4,8 @@
 
 #include "HttpApp.hpp"
 
-void HttpApp::start() {
+void HttpApp::start(uint64_t totalSolvers) {
+  (void) totalSolvers;
   // Default base class implementation, does nothing.
 }
 

@@ -13,7 +13,7 @@ int URIAnalyzer::run() {
 
 void URIAnalyzer::consume(HttpPackage httpPackage) {
   if (httpPackage.httpRequest.getMethod() == "GET"
-   && httpPackage.httpRequest.getURI() == "/fact") {
-   //  this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
+    && httpPackage.httpRequest.getURI() == "/fact") {
+    // this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
   }
 }

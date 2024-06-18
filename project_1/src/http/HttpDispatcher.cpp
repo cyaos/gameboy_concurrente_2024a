@@ -32,6 +32,7 @@ void HttpDispatcher::consume(HttpPackage httpPackage) {
   }
 }
 
+/*
 std::string HttpDispatcher::extractKey(const HttpPackage& httpPackage) const {
   // Stores the entire URI of the HttpRequest in the HttpPackage:
   std::string uriLine = httpPackage.httpRequest.getURI();
@@ -50,6 +51,13 @@ std::string HttpDispatcher::extractKey(const HttpPackage& httpPackage) const {
 
   // Returns the sub string that will be used as key to identify the web app:
   return applicationKey;
+}*/
+
+std::string HttpDispatcher::extractKey(const HttpPackage& httpPackage) const {
+  // uri example = /fact/?numbers=9,99,999
+  std::string uri = httpPackage.httpRequest.getURI();
+
+  return uri.substr(1, 4);  // fact or gold
 }
 
 void HttpDispatcher::stop() {

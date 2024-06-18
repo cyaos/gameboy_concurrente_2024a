@@ -136,7 +136,7 @@ class HttpServer : public TcpServer {
 
   /// Create a certain ammount of Http Connection Handlers that will asume the
   /// role of execution threads to make the webserver concurrent.
-  void createHttpConnectionHandlers();
+  void initHttpConnectionHandlers();
 
   /// Start all registered applications, given them a chance to build their
   /// data structures just before starting to run.

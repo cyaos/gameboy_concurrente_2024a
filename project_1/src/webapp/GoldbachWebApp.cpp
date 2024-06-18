@@ -18,8 +18,29 @@ GoldbachWebApp::GoldbachWebApp() {}
 
 GoldbachWebApp::~GoldbachWebApp() {}
 
-void GoldbachWebApp::start() {
-  // TODO(you): Start producers, consumers, assemblers...
+void GoldbachWebApp::start(uint64_t totalSolvers) {
+  this -> totalSolvers = totalSolvers;
+
+  this -> models = new std::vector<GoldbachModel*>();
+
+  this -> uriAnalyzer.createOwnQueue();
+
+  // Entry queue:
+
+  this -> entryQueue = uriAnalyzer.getConsumingQueue();
+
+  this -> uriAnalyzer.startThread();
+
+  // Create a team of solvers based on the max ammount of connections that the
+  // server can handle:
+  for (size_t i = 0; i < this -> totalSolvers; i++) {
+    // Create a new gold model pointer:
+    GoldbachModel* newModelPtr = new GoldbachModel();
+
+    newModelPtr -> id = i;
+
+    this -> models -> push_back(newModelPtr);
+  }
 }
 
 void GoldbachWebApp::stop() {
