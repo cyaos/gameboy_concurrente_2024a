@@ -61,7 +61,7 @@ std::string HttpDispatcher::extractKey(const HttpPackage& httpPackage) const {
 }
 
 void HttpDispatcher::stop() {
-  HttpPackage emptyHttpPackage;
+  HttpPackage emptyHttpPackage;  // Stop condition.
 
   // An empty HttpPackage is enqueued to send a stop condition:
   this -> consumingQueue -> enqueue(emptyHttpPackage);

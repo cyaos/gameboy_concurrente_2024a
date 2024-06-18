@@ -16,4 +16,9 @@ void URIAnalyzer::consume(HttpPackage httpPackage) {
     && httpPackage.httpRequest.getURI() == "/fact") {
     // this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
   }
+
+  if (httpPackage.httpRequest.getMethod() == "GET"
+    && httpPackage.httpRequest.getURI() == "/gold") {
+    // this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
+  }
 }

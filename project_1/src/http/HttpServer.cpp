@@ -67,15 +67,14 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       // Start all web applications:
       this -> startApps();
+
       stopApps = true;  // Web apps must be stopped at some point.
 
-      socketQueue = new (Queue<Socket>);
+      // Initiate the server socket queue:
+      this -> socketQueue = new (Queue<Socket>);
 
+      // Initiate the Http Connection Handlers:
       this -> initHttpConnectionHandlers();
-
-      // ---DISPATCHER---
-
-      this -> httpDispatcher.createOwnQueue();
 
       // Stablish communications:
       for (uint64_t i = 0; i < this -> applications.size(); i++) {
@@ -90,13 +89,13 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       this -> httpDispatcher.startThread();
 
+      // Start waiting for connections:
+      this -> listenForConnections(this -> port);  // tcpserver function.
+
       const NetworkAddress& address = this -> getNetworkAddress();
 
       Log::append(Log::INFO, "webserver", "Listening on " + address.getIP()
         + " port " + std::to_string(address.getPort()));
-
-      // Start waiting for connections:
-      this -> listenForConnections(this -> port);  // tcpserver function.
 
       // Accept all client connections. The main process will get blocked
       // running this method and will not return. When HttpServer::stop() is
@@ -171,6 +170,8 @@ void HttpServer::finalize() {
   }
 
   this -> httpDispatcher.stop();
+
+  delete socketQueue;
 }
 
 void HttpServer::stop() {

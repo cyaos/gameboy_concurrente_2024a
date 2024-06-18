@@ -55,8 +55,7 @@ void HttpConnectionHandler::consume(Socket socket) {
   }
 }
 
-/*
-// 1.2 Version:
+/*// 1.2 Version:
 void HttpConnectionHandler::consume(Socket socket) {
   HttpPackage_t httpPackage(socket);
 
@@ -90,7 +89,9 @@ void HttpConnectionHandler::consume(Socket socket) {
     } else {
       // Produce a HttpPackage that encapsulates the HttpRequest and Response
       // obtained from the socket:
-      this -> produce(httpPackage);
+      std::cout << "Hola 1\n";
+      this -> produce(httpPackage);  // BUG
+      std::cout << "Hola 2\n";
     }
   }
 }*/
