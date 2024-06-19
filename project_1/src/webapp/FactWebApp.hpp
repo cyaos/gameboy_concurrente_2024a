@@ -19,7 +19,7 @@ class FactWebApp : public HttpApp {
  public:
   std::vector<FactModel*>* models;  // Solvers.
 
-  //  URIAnalyzer uriAnalyzer;
+  //URIAnalyzer factUriAnalyzer;
 
   //  Orderer orderer;
 
@@ -58,7 +58,7 @@ class FactWebApp : public HttpApp {
 
   /// @brief Consumes the given HttpPackage.
   /// @param HttpPackage Data to be consumed.
-  void consume(HttpPackage_t httpPackage) override;
+  void consume(element_t element) override;
 
  protected:
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()

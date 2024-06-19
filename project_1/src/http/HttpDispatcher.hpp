@@ -13,7 +13,7 @@
 #include "Socket.hpp"
 #include "Structs.hpp"
 
-class HttpDispatcher : public Dispatcher<std::string, HttpPackage> {
+class HttpDispatcher : public Dispatcher<std::string, HttpPackage_t> {
  public:
   /// @brief Constructor.
   HttpDispatcher();

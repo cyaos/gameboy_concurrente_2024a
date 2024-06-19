@@ -19,17 +19,21 @@ FactWebApp::~FactWebApp() {}
 void FactWebApp::start(uint64_t totalSolvers) {
   this -> totalSolvers = totalSolvers;
 
-  this -> models = new std::vector<FactModel*>();
-  //  this -> factModels.resize(this -> totalSolvers);
-
-  this -> uriAnalyzer.createOwnQueue();
-
+  Queue<HttpPackage_t>* URIqueue;
+  uriAnalyzer.setConsumingQueue(URIqueue);
+  //this -> uriAnalyzer.createOwnQueue();
+  Queue<element_t>* procecedURI; 
+  uriAnalyzer.setProducingQueue(procecedURI);
+  this->setConsumingQueue(procecedURI);
   // Entry queue:
-  this -> entryQueue = new Queue<HttpPackage_t>();
+  //this -> entryQueue = new Queue<HttpPackage_t>();
   //  this -> entryQueue = &uriAnalyzer.getConsumingQueue();
-
   this -> uriAnalyzer.startThread();
 
+  //CONSTRUIR EL ORDERER AQUI
+
+
+  this -> models = new std::vector<FactModel*>();
   // Create a team of solvers based on the max ammount of connections that the
   // server can handle:
   for (size_t i = 0; i < this -> totalSolvers; i++) {
@@ -72,8 +76,8 @@ int FactWebApp::run() {
   return EXIT_SUCCESS;
 }
 
-void FactWebApp::consume(HttpPackage_t httpPackage) {
-  std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
+void FactWebApp::consume(element_t element) {
+  //std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
   // TODO(any): implement the rest.
 }
 

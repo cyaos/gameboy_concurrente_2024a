@@ -82,9 +82,9 @@ int64_t HttpServer::run(int argc, char* argv[]) {
         this -> httpDispatcher.registerRedirect(applications[i] -> getAppKey(),
                                         applications[i] -> getConsumingQueue());
         */
-
+        Queue<HttpPackage_t>* toQueue = applications[i]->uriAnalyzer.getConsumingQueue();
         this -> httpDispatcher.registerRedirect(applications[i] -> getAppKey(),
-                                                 applications[i] -> entryQueue);
+                                                toQueue);
       }
 
       this -> httpDispatcher.startThread();
@@ -135,6 +135,7 @@ void HttpServer::initHttpConnectionHandlers() {
     httpConnectionHandlers[i] -> setAppsQueue(this -> applications);
 
     httpConnectionHandlers[i] -> startThread();
+    httpConnectionHandlers[i]->setHandlerNum(i);
   }
 }
 

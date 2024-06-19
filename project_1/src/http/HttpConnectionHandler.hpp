@@ -21,9 +21,10 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
  private:
   /// Chain of apps:
   std::vector<HttpApp*> applications;
-
   /// Vector with the numbers inserted by the user.
   std::vector<int64_t> number;
+  /// Identifies the handler
+  int64_t handlerNum;
 
   /**
    * @brief Calls consume forever to begin processing sockets in queue
@@ -73,6 +74,14 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   /// @brief Sets the vector of applications.
   /// @param applications the applications vector.
   void setAppsQueue(std::vector<HttpApp*> applications);
+
+  void setHandlerNum(int64_t num){
+    this->handlerNum = num;
+  }
+  
+  int64_t getHandlerNum(){
+    return this->handlerNum;
+  }
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H

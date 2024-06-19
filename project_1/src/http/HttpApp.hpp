@@ -22,7 +22,7 @@ class HttpResponse;  // Forward declaration.
 /// @brief Base class for all web applications that can be registered with the
 /// web server.
 
-class HttpApp : public Consumer <HttpPackage> {
+class HttpApp : public Consumer <element_t> {
   /// Web application objects are usually complex. This base class does not
   /// require child classes to allow copying.
   DISABLE_COPY(HttpApp);
@@ -45,7 +45,7 @@ class HttpApp : public Consumer <HttpPackage> {
   //  std::vector<T*>* models;  // Solvers.
 
   // Entry queue of HttpPackages.
-  Queue<HttpPackage>* entryQueue;
+  //Queue<HttpPackage>* entryQueue;
 
   /// Constructor:
   HttpApp() = default;
