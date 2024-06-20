@@ -6,9 +6,19 @@
 
 #include "FactModel.hpp"
 
-std::vector<int64_t> FactModel::handleOperation(int64_t n) {
+int FactModel::run() {
+    this -> consumeForever();
+  return EXIT_SUCCESS;
+}
+
+void FactModel::consume(Element_t element){
+  number = element.inputNumber;
+  element.result = handleOperation();
+  produce(element);
+}
+
+std::vector<int64_t> FactModel::handleOperation() {
   // stores the number to make a prime factorization, resets the vectors
-  this -> number = n;
   factors.clear();
   powers.clear();
   // Only composite numbers have a prime factorization
