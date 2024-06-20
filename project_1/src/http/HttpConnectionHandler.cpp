@@ -36,11 +36,11 @@ void HttpConnectionHandler::consume(Socket socket) {
     // If a complete and valid HttpRequest was received:
 
     // Create an HttpResponse object to respond to the client's request:
-    HttpResponse httpResponse(socket);
+    HttpPackage_t package(socket);
 
     // Give subclass a chance to respond the HTTP request:
     // Returns a boolean indicating if the sent request was handled or not:
-    const bool handled = this -> handleHttpRequest(httpRequest, httpResponse);
+    const bool handled = this -> handleHttpRequest(package);
 
     // If subclass did not handle the request or the client used HTTP/1.0:
     if (!handled || httpRequest.getHttpVersion() == "HTTP/1.0") {
@@ -96,19 +96,22 @@ void HttpConnectionHandler::consume(Socket socket) {
   }
 }*/
 
-bool HttpConnectionHandler::route(HttpRequest& httpRequest,
-  HttpResponse& httpResponse) {
+bool HttpConnectionHandler::route(HttpPackage_t package) {
+  bool* dispatch;
   // Traverse the chain of applications:
   for (size_t index = 0; index < this -> applications.size(); ++index) {
     // If this application handles the request:
     HttpApp* app = this -> applications[index];
-    if (app -> handleHttpRequest(httpRequest, httpResponse)) {
+    if (app -> handleHttpRequest(package.httpRequest, package.httpResponse,
+     dispatch)) {
+      if(dispatch){
+        this->httpDispatcher->getConsumingQueue()->enqueue(package);
+      }
       return true;
     }
   }
-
   // Unrecognized request:
-  return this -> serveNotFound(httpRequest, httpResponse);
+  return this -> serveNotFound(package.httpRequest, package.httpResponse);
 }
 
 bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
@@ -137,19 +140,26 @@ bool HttpConnectionHandler::serveNotFound(HttpRequest& httpRequest,
   return httpResponse.send();
 }
 
-bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) {
+bool HttpConnectionHandler::handleHttpRequest(HttpPackage_t package) {
   // Print the IP and port from client:
-  const NetworkAddress& address = httpRequest.getNetworkAddress();
+  const NetworkAddress& address = package.httpRequest.getNetworkAddress();
 
   Log::append(Log::INFO, "connection",
     std::string("connection established with client ") + address.getIP()
     + " port " + std::to_string(address.getPort()));
 
   // Print HTTP request:
-  Log::append(Log::INFO, "request", httpRequest.getMethod()
-    + ' ' + httpRequest.getURI()
-    + ' ' + httpRequest.getHttpVersion());
+  Log::append(Log::INFO, "request", package.httpRequest.getMethod()
+    + ' ' + package.httpRequest.getURI()
+    + ' ' + package.httpRequest.getHttpVersion());
 
-  return this -> route(httpRequest, httpResponse);
+  return this -> route(package);
+}
+
+void HttpConnectionHandler::setDispatcher(HttpDispatcher* dispatcher){
+  this->httpDispatcher = dispatcher;
+}
+
+HttpDispatcher* HttpConnectionHandler::getDispatcher(){
+  return this->httpDispatcher;
 }

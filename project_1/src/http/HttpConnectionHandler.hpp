@@ -13,6 +13,7 @@
 #include "HttpResponse.hpp"
 #include "Socket.hpp"
 #include "Structs.hpp"
+#include "HttpDispatcher.hpp"
 
 /// @brief HTTPconnection handles connections from a queue.
 
@@ -25,6 +26,7 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   std::vector<int64_t> number;
   /// Identifies the handler
   int64_t handlerNum;
+  HttpDispatcher * httpDispatcher;
 
   /**
    * @brief Calls consume forever to begin processing sockets in queue
@@ -38,7 +40,7 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
    * @param httpResponse the response to make.
    * @return bool true if handled, false otherwise.
    */
-  bool handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  bool handleHttpRequest(HttpPackage_t package);
 
   /**
    * @brief Route that provide an answer according to the URI value.
@@ -46,7 +48,7 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
    * @param httpRequest the request that will be routed.
    * @param httpResponse the response made by the application.
    */
-  bool route(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  bool route(HttpPackage_t package);
 
   /**
    * @brief Shows a 'non found' resource in the server.
@@ -82,6 +84,9 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   int64_t getHandlerNum(){
     return this->handlerNum;
   }
+
+  void setDispatcher(HttpDispatcher* dispatcher);
+  HttpDispatcher* getDispatcher();
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H

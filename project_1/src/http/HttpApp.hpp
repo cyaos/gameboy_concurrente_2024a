@@ -60,7 +60,7 @@ class HttpApp : public Consumer <Element_t> {
   /// @return true if this application handled the request, false otherwise
   /// and another chained application should handle it.
   virtual bool handleHttpRequest(HttpRequest& httpRequest,
-                                 HttpResponse& httpResponse) = 0;
+                                HttpResponse& httpResponse, bool dispatch) = 0;
 
   /// @brief read the number(s) inserted by the user and store them in a vector
   /// @param httpRequest server request.
