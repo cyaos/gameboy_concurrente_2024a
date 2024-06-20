@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
+#include "Structs.hpp"
 #include "FactWebApp.hpp"
 //  #include "HttpRequest.hpp"
 //  #include "HttpResponse.hpp"
@@ -18,31 +18,35 @@ FactWebApp::~FactWebApp() {}
 
 void FactWebApp::start(uint64_t totalSolvers) {
   this -> totalSolvers = totalSolvers;
-
+  URIAnalyzer uri(0, totalSolvers);
+  this->uriAnalyzer = uri;
   Queue<HttpPackage_t>* URIqueue;
   uriAnalyzer.setConsumingQueue(URIqueue);
   //this -> uriAnalyzer.createOwnQueue();
   Queue<Element_t>* procecedURI; 
   uriAnalyzer.setProducingQueue(procecedURI);
-  this->setConsumingQueue(procecedURI);
+  //this->setConsumingQueue(procecedURI);
   // Entry queue:
   //this -> entryQueue = new Queue<HttpPackage_t>();
   //  this -> entryQueue = &uriAnalyzer.getConsumingQueue();
   this -> uriAnalyzer.startThread();
 
   //CONSTRUIR EL ORDERER AQUI
-
-
-  this -> models = new std::vector<FactModel*>();
+  //Queue<Element_t>* solversQueue; 
+  Queue<Element_t>* solved;
+  models = std::vector<FactModel*>();
   // Create a team of solvers based on the max ammount of connections that the
   // server can handle:
   for (size_t i = 0; i < this -> totalSolvers; i++) {
     // Create a new fact model pointer:
     FactModel* newModelPtr = new FactModel();
+    newModelPtr->setConsumingQueue(procecedURI);
+    newModelPtr->setProducingQueue(solved);
+    models.push_back(newModelPtr);
+  }
 
-    newModelPtr -> id = i;
-
-    this -> models -> push_back(newModelPtr);
+  for (size_t i = 0; i < this -> totalSolvers; i++){
+    models[i]->startThread();
   }
 }
 
@@ -79,6 +83,7 @@ int FactWebApp::run() {
 void FactWebApp::consume(Element_t element) {
   //std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
   // TODO(any): implement the rest.
+  
 }
 
 bool FactWebApp::serveHomepage(HttpRequest& httpRequest

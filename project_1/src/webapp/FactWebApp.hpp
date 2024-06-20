@@ -17,7 +17,7 @@ class FactWebApp : public HttpApp {
   DISABLE_COPY(FactWebApp);
 
  public:
-  std::vector<FactModel*>* models;  // Solvers.
+  std::vector<FactModel*> models;  // Solvers.
 
   //URIAnalyzer factUriAnalyzer;
 
