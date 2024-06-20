@@ -58,7 +58,7 @@ class FactWebApp : public HttpApp {
 
   /// @brief Consumes the given HttpPackage.
   /// @param HttpPackage Data to be consumed.
-  void consume(element_t element) override;
+  void consume(Element_t element) override;
 
  protected:
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()

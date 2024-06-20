@@ -22,7 +22,7 @@ void FactWebApp::start(uint64_t totalSolvers) {
   Queue<HttpPackage_t>* URIqueue;
   uriAnalyzer.setConsumingQueue(URIqueue);
   //this -> uriAnalyzer.createOwnQueue();
-  Queue<element_t>* procecedURI; 
+  Queue<Element_t>* procecedURI; 
   uriAnalyzer.setProducingQueue(procecedURI);
   this->setConsumingQueue(procecedURI);
   // Entry queue:
@@ -76,7 +76,7 @@ int FactWebApp::run() {
   return EXIT_SUCCESS;
 }
 
-void FactWebApp::consume(element_t element) {
+void FactWebApp::consume(Element_t element) {
   //std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
   // TODO(any): implement the rest.
 }
