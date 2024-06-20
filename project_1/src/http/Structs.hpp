@@ -17,7 +17,7 @@ typedef struct HttpPackage {
   Socket socket;
   HttpResponse httpResponse;
   HttpRequest httpRequest;
-
+  //int64_t id;
   // Methods:
 
   /// @brief Constructor by ommision.
@@ -26,9 +26,10 @@ typedef struct HttpPackage {
   /// @brief Constructor.
   /// @param socket the socket that contains the request and response.
   explicit HttpPackage(const Socket& socket) : httpResponse(socket),
-    httpRequest(socket), socket(socket) 
-    {
-    
+    httpRequest(socket), 
+    socket(socket)
+  {
+      
   }
 
   /// @brief Overload of the == operator for comparisons.
@@ -41,21 +42,24 @@ typedef struct HttpPackage {
 
 /// @brief struct that contains the data to be processed by factCalculators.
 //  struct FactInputStruct {
-typedef struct Element : public HttpPackage_t {
-
+typedef struct Element {
+  int64_t id;
   /// A number to be :
   int64_t inputNumber;
   /// Vector with the  of the number.
   std::vector<std::int64_t> result;
   /// position of the numper in the input
   int64_t order;
+
+  size_t size;
   /// where does the response need to be sent
   //HttpPackage_t package;
 
-  Element(HttpPackage_t HttpPackage, int64_t inputNumber, int64_t order):
-  HttpPackage_t(HttpPackage.socket),
+  Element(int64_t id, int64_t inputNumber, int64_t order, int64_t size):
+  id(id),
   inputNumber(inputNumber),
-  order(order)
+  order(order),
+  size(size)
   {
 
   }
