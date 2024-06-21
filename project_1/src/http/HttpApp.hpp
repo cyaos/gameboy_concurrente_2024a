@@ -22,7 +22,7 @@ class HttpResponse;  // Forward declaration.
 /// @brief Base class for all web applications that can be registered with the
 /// web server.
 
-class HttpApp : public Consumer <Element_t> {
+class HttpApp : public Consumer <HttpPackage_t> {
   /// Web application objects are usually complex. This base class does not
   /// require child classes to allow copying.
   DISABLE_COPY(HttpApp);
