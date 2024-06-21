@@ -43,7 +43,7 @@ typedef struct Element {
   /// A number to be :
   int64_t inputNumber;
   /// Vector with the  of the number.
-  std::vector<std::int64_t> result;
+  std::vector<int64_t> result;
   /// position of the numper in the input
   int64_t order;
 
