@@ -47,17 +47,19 @@ typedef struct HttpPackage {
   // Methods:
 
   /// @brief Constructor by ommision.
-  HttpPackage() : id(0), socket(), httpResponse(socket), httpRequest(socket) {}
+  HttpPackage() : id(0), httpResponse(socket), httpRequest(socket) {}
 
   /// @brief Constructor.
   /// @param socket the socket that contains the request and response.
-  explicit HttpPackage(const Socket& socket, int64_t id)
-      : id(id), socket(socket), httpResponse(socket), httpRequest(socket) {}
+  HttpPackage(const Socket& socket, int64_t id)
+      : id(id), httpResponse(socket), httpRequest(socket) {
+        this->socket = socket;
+      }
 
   /// @brief Overload of the == operator for comparisons.
   /// @param other The other package.
   /// @return true if they're the same, false otherwise.
-  bool operator==(const HttpPackage& other) const {
+  int operator==(const HttpPackage& other) const {
     return this -> socket == other.socket;
   }
 

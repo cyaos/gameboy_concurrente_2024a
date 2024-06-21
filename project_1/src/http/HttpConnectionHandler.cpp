@@ -19,9 +19,10 @@ int HttpConnectionHandler::run() {
 //  1.1 Version:
 void HttpConnectionHandler::consume(Socket socket) {
   // While a specific client asks for HttpRequests in the same connection:
+  HttpRequest httpRequest(socket);
+  HttpResponse httpResponse(socket);
   while (true) {
     // Create an object that parses the HttpRequest from the received socket:
-    HttpRequest httpRequest(socket);
 
     // If the request is not valid or an error happened:
     if (httpRequest.parse() == false) {
@@ -32,11 +33,11 @@ void HttpConnectionHandler::consume(Socket socket) {
       // be processed. Just stop waiting for more requests.
       break;  // Exit consume loop.
     }
-
-    // If a complete and valid HttpRequest was received:
-
-    // Create an HttpResponse object to respond to the client's request:
-    HttpPackage_t package(socket, handlerNum);
+    HttpPackage_t package;
+    package.httpRequest = httpRequest;
+    package.httpResponse = httpResponse;
+    package.socket = socket;
+    package.id = handlerNum;
 
     // Give subclass a chance to respond the HTTP request:
     // Returns a boolean indicating if the sent request was handled or not:
@@ -111,7 +112,6 @@ bool HttpConnectionHandler::route(HttpPackage_t package) {
         this->httpDispatcher->getConsumingQueue()->enqueue(package);
         //llamar al sender y recibir un true
       }*/
-
       this->httpDispatcher->getConsumingQueue()->enqueue(package);
 
       return true;
