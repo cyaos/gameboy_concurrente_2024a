@@ -25,7 +25,7 @@ class Organizer : public Dispatcher<std::int64_t, Element_t> { //ID and result
   /// @return EXIT_SUCCESS when consumeForever method ends its execution.
   int run() override;
 
-  /// @brief Inserts data to the respective web app queue depending on the value
+  /// @brief Inserts data to the respective results queue depending on the value
   /// of the extracted key.
   /// @details Overrides the method to process any data extracted from the Queue
   /// @param element Element received from calculators.
