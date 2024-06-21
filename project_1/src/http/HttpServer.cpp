@@ -82,12 +82,12 @@ int64_t HttpServer::run(int argc, char* argv[]) {
         this -> httpDispatcher.registerRedirect(applications[i] -> getAppKey(),
                                         applications[i] -> getConsumingQueue());
         */
-        Queue<HttpPackage_t>* toQueue = applications[i]->uriAnalyzer.getConsumingQueue();
-        this -> httpDispatcher.registerRedirect(applications[i] -> getAppKey(),
+        Queue<HttpPackage_t>* toQueue = applications[i]->getConsumingQueue();
+        this->httpDispatcher->registerRedirect(applications[i] -> getAppKey(),
                                                 toQueue);
       }
 
-      this -> httpDispatcher.startThread();
+      this -> httpDispatcher->startThread();
 
       // Start waiting for connections:
       this -> listenForConnections(this -> port);  // tcpserver function.
@@ -133,9 +133,9 @@ void HttpServer::initHttpConnectionHandlers() {
     httpConnectionHandlers[i] -> setConsumingQueue(this -> socketQueue);
 
     httpConnectionHandlers[i] -> setAppsQueue(this -> applications);
-
-    httpConnectionHandlers[i] -> startThread();
     httpConnectionHandlers[i]->setHandlerNum(i);
+    httpConnectionHandlers[i]->setDispatcher(this->httpDispatcher);
+    httpConnectionHandlers[i] -> startThread();
   }
 }
 
@@ -170,7 +170,7 @@ void HttpServer::finalize() {
     delete httpConnectionHandlers[i];  // Free allocated memory.
   }
 
-  this -> httpDispatcher.stop();
+  this -> httpDispatcher->stop();
 
   delete socketQueue;
 }
