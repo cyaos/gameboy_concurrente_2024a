@@ -15,11 +15,11 @@ class Sender : public Consumer<Element_t> {  // queue of results for
                                              // the xth calculator
  private:
   int64_t amountConsumed;
-  HttpPackage httpPackage;
+  HttpPackage_t httpPackage;
 
  public:
   /// @brief Constructor. Receives the consuming queue and the httppackage
-  Sender(Queue<Element_t>* consumingQueue, HttpPackage& httpPackage);
+  Sender(Queue<Element_t>* consumingQueue, HttpPackage_t& httpPackage);
 
   /// @brief Destructor.
   ~Sender();
@@ -37,12 +37,12 @@ class Sender : public Consumer<Element_t> {  // queue of results for
   /// @brief Builds a string of html code with the information from Element
   /// @details turns the results vector into a string and formats it
   /// @param element contains the results of this number and other information
-  std::string buildHtml(Element_t element);
+  void buildHtml(Element_t element);
 
   /// @brief Get access to the package where the sender will build and send the
   /// httppackage
   /// @param httpPackage the package to handle
-  inline void setHttpPackage(const HttpPackage& httpPackage) {
+  inline void setHttpPackage(const HttpPackage_t& httpPackage) {
     this->httpPackage = httpPackage;
   }
   /// @brief Sends a stop condition to the consumeForever method.
