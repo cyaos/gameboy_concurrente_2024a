@@ -19,7 +19,7 @@ class FactWebApp : public HttpApp {
  public:
   std::vector<FactModel*> models;  // Solvers.
 
-  //URIAnalyzer factUriAnalyzer;
+  // URIAnalyzer factUriAnalyzer;
 
   //  Orderer orderer;
 

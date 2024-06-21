@@ -30,7 +30,7 @@ void FactWebApp::start(uint64_t totalSolvers) {
   uriAnalyzer.setProducingQueue(procecedURI);
 
   this -> uriAnalyzer.startThread();
-
+  // std::cout << "Started uri thread" << std::endl;
   Queue<Element_t>* solved = new Queue<Element_t>();  // FREE
 
   models = std::vector<FactModel*>();
@@ -61,8 +61,8 @@ void FactWebApp::start(uint64_t totalSolvers) {
 
   for (size_t i = 0; i < this->totalSolvers; i++) {
     models[i]->startThread();
+    // std::cout << "Started model thread" << std::endl;
   }
-  this->startThread();
 }
 
 void FactWebApp::stop() {
@@ -265,6 +265,7 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest,
         << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
         << "</html>\n";
 
-    return httpResponse.send();
+    // return httpResponse.send();
   }
+  return httpResponse.send();
 }

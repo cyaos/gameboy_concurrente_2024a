@@ -67,14 +67,20 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       // Start all web applications:
       this -> startApps();
+      // std::cout << "Started apps" << std::endl;
 
       stopApps = true;  // Web apps must be stopped at some point.
 
       // Initiate the server socket queue:
       this -> socketQueue = new (Queue<Socket>);
+      // std::cout << "Started socketQueue" << std::endl;
 
       // Initiate the Http Connection Handlers:
       this -> initHttpConnectionHandlers();
+      // std::cout << "Started connection handlers" << std::endl;
+
+      this->httpDispatcher = new HttpDispatcher();
+      // std::cout << "Started dispatcher" << std::endl;
 
       // Stablish communications:
       for (uint64_t i = 0; i < this -> applications.size(); i++) {
@@ -131,7 +137,6 @@ void HttpServer::initHttpConnectionHandlers() {
 
     // Set the new handler attributes:
     httpConnectionHandlers[i] -> setConsumingQueue(this -> socketQueue);
-
     httpConnectionHandlers[i] -> setAppsQueue(this -> applications);
     httpConnectionHandlers[i]->setHandlerNum(i);
     httpConnectionHandlers[i]->setDispatcher(this->httpDispatcher);
@@ -141,7 +146,8 @@ void HttpServer::initHttpConnectionHandlers() {
 
 void HttpServer::startApps() {
   for (size_t index = 0; index < this -> applications.size(); ++index) {
-    this -> applications[index] -> start(this -> maxConnections);
+    this -> applications[index] -> start(maxConnections);
+    std::cout << "Started app" << index << std::endl;
   }
 }
 

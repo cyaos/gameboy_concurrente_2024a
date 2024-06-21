@@ -42,7 +42,6 @@ void GoldbachWebApp::start(uint64_t totalSolvers) {
   for (size_t i = 0; i < this -> totalSolvers; i++){
     models[i]->startThread();
   }
-  this->startThread();
 }
 
 void GoldbachWebApp::stop() {
@@ -205,8 +204,9 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
                         << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
                         << "</html>\n";
 
-    return httpResponse.send();
+    //  return httpResponse.send();
   }
+  return httpResponse.send();
 }
 
 std::vector<int64_t> GoldbachWebApp::getUserNumber(const std::string& URI) {

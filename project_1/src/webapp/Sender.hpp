@@ -34,7 +34,7 @@ class Sender : public Consumer<Element_t> {  // queue of results for
   /// @details When it reaches Element->size it sends html response
   /// @param element element containing a result corresponding to the current
   /// httppackage.
-  void consume(Element_t element);
+  void consume(Element_t element) override;
 
   /// @brief Builds a string of html code with the information from Element
   /// @details turns the results vector into a string and formats it

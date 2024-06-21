@@ -72,14 +72,6 @@ class HttpApp : public Consumer <HttpPackage_t> {
   /// clean up resoruces and finish as well.
   virtual void stop();
 
-  /// @brief Sets the application key.
-  /// @param key the key to be added.
-  void setApplicationKey(std::string key);
-
-  /// @brief Returns the application key.
-  /// @return the application key string.
-  std::string  getApplicationKey();
-
   /// @brief Shows the main homepage where the user is able to choose between
   /// the applications to use.
   /// @param httpRequest server request.
