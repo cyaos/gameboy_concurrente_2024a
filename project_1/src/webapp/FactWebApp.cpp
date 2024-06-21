@@ -1,5 +1,7 @@
 // Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
 
+#include "FactWebApp.hpp"
+
 #include <algorithm>
 #include <cassert>
 #include <iostream>
@@ -7,38 +9,41 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+//#include "Sender.hpp"
 #include "Structs.hpp"
-#include "FactWebApp.hpp"
-//#include "Organizer.hpp"
-//  #include "HttpRequest.hpp"
-//  #include "HttpResponse.hpp"
+// #include "Organizer.hpp"
+//   #include "HttpRequest.hpp"
+//   #include "HttpResponse.hpp"
 
 FactWebApp::FactWebApp() {}
 
 FactWebApp::~FactWebApp() {}
 
 void FactWebApp::start(uint64_t totalSolvers) {
-  this -> totalSolvers = totalSolvers;
+  this->totalSolvers = totalSolvers;
   Queue<HttpPackage_t>* URIqueue;
   uriAnalyzer.setConsumingQueue(URIqueue);
-  Queue<Element_t>* procecedURI; 
+  Queue<Element_t>* procecedURI;
   uriAnalyzer.setProducingQueue(procecedURI);
-  
-  this -> uriAnalyzer.startThread();
+
+  this->uriAnalyzer.startThread();
 
   Queue<Element_t>* solved;
-  models = std::vector<FactModel*>(); 
+  models = std::vector<FactModel*>();
 
-  //Organizer* organizer = new Organizer(solved, this -> totalSolvers); //remember to delete
+  // Organizer* organizer = new Organizer(solved, this -> totalSolvers);
+  // //remember to delete
 
-  //Queue<Element_t>** queueRegisterArray = new Queue<Element_t>*[totalSolvers];//remember to delete
+  // Queue<Element_t>** queueRegisterArray = new
+  // Queue<Element_t>*[totalSolvers];//remember to delete
 
-  for(size_t i = 0; i < this-> totalSolvers; ++i){
-    //queueRegisterArray[i] = new Queue<Element_t>(); //remember to delete
-    //organizer->registerRedirect(i, queueRegisterArray[i]);
+  for (size_t i = 0; i < this->totalSolvers; ++i) {
+    // queueRegisterArray[i] = new Queue<Element_t>(); //remember to delete
+    // organizer->registerRedirect(i, queueRegisterArray[i]);
   }
 
-  for (size_t i = 0; i < this -> totalSolvers; i++) {
+  for (size_t i = 0; i < this->totalSolvers; i++) {
     // Create a new fact model pointer:
     FactModel* newModelPtr = new FactModel();
     newModelPtr->setConsumingQueue(procecedURI);
@@ -46,8 +51,12 @@ void FactWebApp::start(uint64_t totalSolvers) {
     models.push_back(newModelPtr);
   }
 
-  //organizer->startThread();
-  for (size_t i = 0; i < this -> totalSolvers; i++){
+  // organizer->startThread();
+
+  //Sender* sender = new Sender();  // consuming queue is set until some request
+                                  // is finished procesing
+
+  for (size_t i = 0; i < this->totalSolvers; i++) {
     models[i]->startThread();
   }
   this->startThread();
@@ -58,19 +67,19 @@ void FactWebApp::stop() {
 }
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
-  HttpResponse& httpResponse, bool dispatch) {
+                                   HttpResponse& httpResponse, bool dispatch) {
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
     bool temp = false;
     dispatch = &temp;
-    return this -> serveHomepage(httpRequest, httpResponse);
+    return this->serveHomepage(httpRequest, httpResponse);
   }
 
   // If the request starts with "/" it shows the main home page
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
     bool temp = false;
     dispatch = &temp;
-    return this -> overallHomePage(httpRequest, httpResponse);
+    return this->overallHomePage(httpRequest, httpResponse);
   }
 
   // If the request starts with "fact/" is for this web app:
@@ -85,21 +94,22 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
 }
 
 int FactWebApp::run() {
-  this -> consumeForever();
+  this->consumeForever();
   return EXIT_SUCCESS;
 }
 
 void FactWebApp::consume(HttpPackage_t package) {
-  //std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
-  // TODO(any): implement the rest.
-  
-  //mandarle el package al sender
+  // std::vector<int64_t> inputs =
+  // getUserNumber(httpPackage.httpRequest.getURI());
+  //  TODO(any): implement the rest.
+
+  // mandarle el package al sender
   uriAnalyzer.getConsumingQueue()->enqueue(package);
 }
 
-bool FactWebApp::serveHomepage(HttpRequest& httpRequest
-  , HttpResponse& httpResponse) {
-  (void) httpRequest;
+bool FactWebApp::serveHomepage(HttpRequest& httpRequest,
+                               HttpResponse& httpResponse) {
+  (void)httpRequest;
 
   // Set HTTP response metadata (headers):
   httpResponse.setHeader("Server", "AttoServer v1.1");
@@ -109,18 +119,18 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest
   std::string title = "Prime factorization";
 
   httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "  <meta charset=\"ascii\"/>\n"
-    << "  <title>" << title << "</title>\n"
-    << "  <style>body {font-family: monospace}</style>\n"
-    << "  <h1>" << title << "</h1>\n"
-    << "  <form method=\"get\" action=\"/fact/fact\">\n"
-    << "    <label for=\"number\">Number</label>\n"
-    << "    <input type=\"text\" name=\"number\" required/>\n"
-    << "    <button type=\"submit\">Factorize</button>\n"
-    << "  </form>\n\n"
-    << "  <p><a href=\"/\">Homepage</a></p>\n"
-    << "</html>\n";
+                      << "<html lang=\"en\">\n"
+                      << "  <meta charset=\"ascii\"/>\n"
+                      << "  <title>" << title << "</title>\n"
+                      << "  <style>body {font-family: monospace}</style>\n"
+                      << "  <h1>" << title << "</h1>\n"
+                      << "  <form method=\"get\" action=\"/fact/fact\">\n"
+                      << "    <label for=\"number\">Number</label>\n"
+                      << "    <input type=\"text\" name=\"number\" required/>\n"
+                      << "    <button type=\"submit\">Factorize</button>\n"
+                      << "  </form>\n\n"
+                      << "  <p><a href=\"/\">Homepage</a></p>\n"
+                      << "</html>\n";
 
   // Send the response to the client (user agent):
   return httpResponse.send();
@@ -140,7 +150,7 @@ std::vector<int64_t> FactWebApp::getUserNumber(const std::string& URI) {
 
   // Goes over all the matches and store them in a vector:
   for (; it != end; ++it) {
-    std::string matchStr = it -> str();
+    std::string matchStr = it->str();
     int64_t number = std::stoll(matchStr);
     numberVec.push_back(number);
   }
@@ -148,8 +158,8 @@ std::vector<int64_t> FactWebApp::getUserNumber(const std::string& URI) {
   return numberVec;
 }
 
-bool FactWebApp::serveFactorization(HttpRequest& httpRequest
-  , HttpResponse& httpResponse) {
+bool FactWebApp::serveFactorization(HttpRequest& httpRequest,
+                                    HttpResponse& httpResponse) {
   (void)httpRequest;
 
   // Set the headers:
@@ -161,17 +171,19 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
     std::vector<int64_t> input = getUserNumber(httpRequest.getURI());
 
     // Starts the calculator:
-    //FactModel calculator;
+    // FactModel calculator;
 
     // For each one of the inputs it saves the message to be sent to the user
     // with the responses:
     // for (int64_t i = 0; i < (int64_t) input.size(); i++) {
-    //   // Saves the vector of results after the calculator handles the request:
-    //   std::vector<int64_t> result = calculator.handleOperation(input[i]);
-    //   std::string title = "Prime factorization of " + std::to_string(input[i]);
-    //   std::string number = std::to_string(input[i]);
+    //   // Saves the vector of results after the calculator handles the
+    //   request: std::vector<int64_t> result =
+    //   calculator.handleOperation(input[i]); std::string title = "Prime
+    //   factorization of " + std::to_string(input[i]); std::string number =
+    //   std::to_string(input[i]);
 
-    //   httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
+    //   httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<"
+    //   overloaded.
     //   << "<html lang=\"en\">\n"
     //   << "  <meta charset=\"ascii\"/>\n"
     //   << "  <title>" << title << "</title>\n"
@@ -213,18 +225,19 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
     //   << "</html>\n";
 
     // return httpResponse.send();
-  } catch(const std::exception& e) {
+  } catch (const std::exception& e) {
     // In case of error:
     std::string title = "Invalid request";
-    httpResponse.body() << "<!DOCTYPE html>\n"
-      << "<html lang=\"en\">\n"
-      << "  <meta charset=\"ascii\"/>\n"
-      << "  <title>" << title << "</title>\n"
-      << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-      << "  <h1 class=\"err\">" << title << "</h1>\n"
-      << "  <p>Invalid request for factorization</p>\n"
-      << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
-      << "</html>\n";
+    httpResponse.body()
+        << "<!DOCTYPE html>\n"
+        << "<html lang=\"en\">\n"
+        << "  <meta charset=\"ascii\"/>\n"
+        << "  <title>" << title << "</title>\n"
+        << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
+        << "  <h1 class=\"err\">" << title << "</h1>\n"
+        << "  <p>Invalid request for factorization</p>\n"
+        << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
+        << "</html>\n";
 
     return httpResponse.send();
   }

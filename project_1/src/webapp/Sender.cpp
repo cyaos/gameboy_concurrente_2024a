@@ -1,8 +1,6 @@
 #include "Sender.hpp"
 
-Sender::Sender(Queue<Element_t>* consumingQueue, HttpPackage_t& httpPackage)
-    : Consumer<Element_t>(consumingQueue) {
-  setHttpPackage(httpPackage);
+Sender::Sender() {
   int64_t amountConsumed = 0;
 }
 

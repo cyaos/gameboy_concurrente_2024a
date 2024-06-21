@@ -18,8 +18,8 @@ class Sender : public Consumer<Element_t> {  // queue of results for
   HttpPackage_t httpPackage;
 
  public:
-  /// @brief Constructor. Receives the consuming queue and the httppackage
-  Sender(Queue<Element_t>* consumingQueue, HttpPackage_t& httpPackage);
+  /// @brief Constructor. queue and httpPackage are set manually later on.
+  Sender();
 
   /// @brief Destructor.
   ~Sender();

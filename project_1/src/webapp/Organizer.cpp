@@ -8,7 +8,6 @@ Organizer::Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey)
 void Organizer::consume(Element_t element) {
   // get the id of the element:
   const std::int64_t& key = extractKey(element);
-
   const auto& itr = this->toQueues.find(key);
 
   if (itr != this->toQueues.end()) {
