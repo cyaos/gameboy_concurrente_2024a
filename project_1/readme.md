@@ -1,18 +1,25 @@
 # Project 01: Concurrent Web Server
 
-The following project is about a program that simulates a concurrent and distributed web server. This server allows the use of 2 web applications, where given a series of numbers, it either calculate their Goldbach sums or their prime factorizations. The server must be able to accept and handle multiple connections concurrently.
+The following project is about a program that simulates a concurrent and distributed
+web server. This server allows the use of 2 web applications, where given a series
+of numbers, it either calculate their Goldbach sums or their prime factorizations.
+The server must be able to accept and handle multiple connections concurrently.
+
 
 # User Manual:
 
-This program was designed to run in 64-bit Unix-like operating systems like GNU/Linux and Mac OS.
+This program was designed to run in 64-bit Unix-like operating systems like
+GNU/Linux and Mac OS.
+
 
 ## Compilation of the Program:
 
-To compile the program, is necesary to have a modern version of G++ compiler installed. For example
-`g++ (Debian 12.2.0-14) 12.2.0`.
+To compile the program, is necesary to have a modern version of G++ compiler
+installed. For example `g++ (Debian 12.2.0-14) 12.2.0`.
 
-To easy the compilation process, a make file is included. This file has some defined rules to compile the
-program in different ways and also including tools. There is more information about this topic at the end of this section.
+To easy the compilation process, a make file is included. This file has some
+defined rules to compile the program in different ways and also including tools.
+There is more information about this topic at the end of this section.
 
 To compile the program in a normal way, follow these steps:
 
@@ -31,17 +38,25 @@ make clean
 make -j [number of cores your CPU contains]
 ```
 
-The `-j` option allows to specify the maximum number of jobs (processes or threads) that make can run simultaneously during the build process.
-By default, make will execute a single job at a time, waiting for each command to finish before starting the next one. However, when building large projects, this can lead to idle CPU cores and slower build times. So allowing make to utilize multiple CPU cores can speed up this process.
+The `-j` option allows to specify the maximum number of jobs (processes or threads)
+that make can run simultaneously during the build process. By default, make will
+execute a single job at a time, waiting for each command to finish before starting
+the next one. However, when building large projects, this can lead to idle CPU
+cores and slower build times. So allowing make to utilize multiple CPU cores can
+speed up this process.
 
 4. Compilation including extra tools:
 
-The make file included has several rules defined to compile the program in different ways. For example is possible to include the Google
-Sanitizers, such as AddressSanitizer (asan), ThreadSanitizer (tsan), and MemorySanitizer (msan). To get the most out of these tools, it 
-is also recommended to have a modern version of the Clang compiler installed like 14.0.6.
+The make file included has several rules defined to compile the program in
+different ways. For example is possible to include the Google Sanitizers, such
+as AddressSanitizer (asan), ThreadSanitizer (tsan), and MemorySanitizer (msan).
+To get the most out of these tools, it
+is also recommended to have a modern version of the Clang compiler installed
+like `14.0.6`.
 
 ```
 make clean
+
 make -j [number of cores your CPU contains] asan
 make -j [number of cores your CPU contains] tsan
 make -j [number of cores your CPU contains] msan
@@ -49,7 +64,8 @@ make -j [number of cores your CPU contains] msan
 
 
 ## Program Execution:
-In order to initialize the execution of the web server, the program must recieve certain arguments.
+In order to initialize the execution of the web server, the program must recieve
+certain arguments.
 
 - argv[0] = program name
 
@@ -77,7 +93,8 @@ Once the server is running, type the following line in a web browser:
 localhost:[port]/[web app]
 ```
 
-Is recommended to use a modern version of Mozilla Firefox Extended Support Release, like `115.11.0esr (64-bit)`.
+Is recommended to use a modern version of `Mozilla Firefox Extended Support Release`
+web browser, like `115.11.0 esr (64-bit)`.
 
 ### Homepage:
 
@@ -122,14 +139,34 @@ Invalid Request:
 
 ## Program Termination:
 
-This program uses signals in order to stop its execution. Once all web apps windows are closed, type
-`Ctrl + C` to send signal `SIGINT` to stop the producer-consumer chain and join threads and free resources
-like allocated memory.
+This program uses signals in order to stop its execution. Once all web apps windows
+are closed, type `Ctrl + C` to send signal `SIGINT` to stop the producer-consumer
+chain and join threads and free resources like allocated memory.
 
 
 # Program Design:
 
 [Design Document](design/design.md)
+
+
+# Concurrency Tests:
+
+Given that the web server has a better concurrent design, a higher response rate
+can be expected in a stress test using a tool like `httperf`.
+
+To test the improved server response rate, the `httperf` parameters can be
+incremented, like the total of requests per connection (`--num-call`) or the rate
+of requests per minute (`--rate`).
+
+
+## Phase 1.1 Results:
+
+...
+
+
+## Phase 1.2 Results:
+
+...
 
 
 # Credits:
@@ -140,3 +177,6 @@ like allocated memory.
 - Camila Farinas Ortega
 - Marcelo Picado Leiva
 - Elizabeth Huang Wu
+
+
+-IC - 2024 / 24a
