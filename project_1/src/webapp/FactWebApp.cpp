@@ -48,7 +48,6 @@ void FactWebApp::start(uint64_t totalSolvers) {
 
   //organizer->startThread();
   for (size_t i = 0; i < this -> totalSolvers; i++){
-    std::cout<< "aaaaaaaaaaaaa";
     models[i]->startThread();
   }
   this->startThread();
