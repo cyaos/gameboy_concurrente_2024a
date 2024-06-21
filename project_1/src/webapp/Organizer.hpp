@@ -14,7 +14,7 @@
 class Organizer : public Dispatcher<std::int64_t, Element_t> { //ID and result
  public:
   /// @brief Constructor.
-  Organizer();
+  Organizer(Queue<Element_t>* consumingQueue);
 
   /// @brief Destructor.
   ~Organizer();
