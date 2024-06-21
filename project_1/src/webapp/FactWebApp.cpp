@@ -9,7 +9,7 @@
 #include <vector>
 #include "Structs.hpp"
 #include "FactWebApp.hpp"
-#include "Organizer.hpp"
+//#include "Organizer.hpp"
 //  #include "HttpRequest.hpp"
 //  #include "HttpResponse.hpp"
 
@@ -23,18 +23,19 @@ void FactWebApp::start(uint64_t totalSolvers) {
   uriAnalyzer.setConsumingQueue(URIqueue);
   Queue<Element_t>* procecedURI; 
   uriAnalyzer.setProducingQueue(procecedURI);
+  
   this -> uriAnalyzer.startThread();
 
   Queue<Element_t>* solved;
   models = std::vector<FactModel*>(); 
 
-  Organizer* organizer = new Organizer(solved, this -> totalSolvers); //remember to delete
+  //Organizer* organizer = new Organizer(solved, this -> totalSolvers); //remember to delete
 
-  Queue<Element_t>** queueRegisterArray = new Queue<Element_t>*[totalSolvers];//remember to delete
+  //Queue<Element_t>** queueRegisterArray = new Queue<Element_t>*[totalSolvers];//remember to delete
 
   for(size_t i = 0; i < this-> totalSolvers; ++i){
-    queueRegisterArray[i] = new Queue<Element_t>(); //remember to delete
-    organizer->registerRedirect(i, queueRegisterArray[i]);
+    //queueRegisterArray[i] = new Queue<Element_t>(); //remember to delete
+    //organizer->registerRedirect(i, queueRegisterArray[i]);
   }
 
   for (size_t i = 0; i < this -> totalSolvers; i++) {
@@ -45,8 +46,9 @@ void FactWebApp::start(uint64_t totalSolvers) {
     models.push_back(newModelPtr);
   }
 
-  organizer->startThread();
+  //organizer->startThread();
   for (size_t i = 0; i < this -> totalSolvers; i++){
+    std::cout<< "aaaaaaaaaaaaa";
     models[i]->startThread();
   }
   this->startThread();
