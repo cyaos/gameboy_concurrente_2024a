@@ -1,0 +1,28 @@
+
+procedure run()
+  this.consumeForever()
+  return EXIT_SUCCESS
+end procedure
+
+procedure consume(httpPackage)
+  numberVec.clear()
+  uri = httpPackage.httpRequest.getURI()
+  numberRegex = "-?\\d+(?:\\.\\d+)?"
+
+  // Searches for all the matches
+  it = regexIterator(uri.begin(), uri.end(), numberRegex)
+  end = regexIterator()
+
+  // Goes over all the matches and store them in a vector
+  while it != end do
+    matchStr = it.str()
+    number = toInt64(matchStr)
+    numberVec.push_back(number)
+    it++
+  end while
+
+  for i from 0 to numberVec.size() do
+    element = Element(httpPackage.id, numberVec[i], i, numberVec.size())
+    produce(element)
+  end for
+end procedure

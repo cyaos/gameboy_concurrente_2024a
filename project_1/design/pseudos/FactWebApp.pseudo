@@ -1,146 +1,65 @@
+procedure Start(totalSolvers)
+  this.totalSolvers = totalSolvers
+  URIqueue = new Queue()
+  uriAnalyzer.setConsumingQueue(URIqueue)
+  procecedURI = new Queue()
+  uriAnalyzer.setProducingQueue(procecedURI)
+  this.uriAnalyzer.startThread()
 
-// Constructor
-procedure FactWebApp()
-End procedure
+  solved = new Queue()
+  models = new List()
 
-// Destructor
-procedure ~FactWebApp()
-End procedure
+  for i from 0 to this.totalSolvers - 1 do
+    newModelPtr = new FactModel()
+    newModelPtr.setConsumingQueue(procecedURI)
+    newModelPtr.setProducingQueue(solved)
+    models.push_back(newModelPtr)
+  end for
 
-// Start the web application
-procedure start()
+  for i from 0 to this.totalSolvers - 1 do
+    models[i].startThread()
+  end for
+  
+  this.startThread()
 end procedure
 
-// Stop the web application
-procedure stop()
+procedure Stop()
   // TODO: Stop producers, consumers, assemblers...
-End procedure
+end procedure
 
-// Handle an HTTP request
-procedure handleHttpRequest(httpRequest, httpResponse) 
-  // If the home page is requested:
-  if httpRequest.getMethod() == "GET" And httpRequest.getURI() == "/fact" then
-    return serveHomepage(httpRequest, httpResponse)
+procedure handleHttpRequest(httpRequest, httpResponse, dispatch)
+  // If the home page was asked:
+  if httpRequest.getMethod() == "GET" and httpRequest.getURI() == "/fact" then
+    temp = false
+    dispatch = temp
+    return this.serveHomepage(httpRequest, httpResponse)
   end if
 
-  // If the request starts with "fact/", it's for this web app:
-  if httpRequest.getURI().rfind("/fact/fact", 0) == 0 then
+  // If the request starts with "/" it shows the main home page
+  if httpRequest.getMethod() == "GET" and httpRequest.getURI() == "/" then
+    temp = false
+    dispatch = temp
+    return this.overallHomePage(httpRequest, httpResponse)
+  end if
+
+  // If the request starts with "fact/" is for this web app:
+  if httpRequest.getURI().startsWith("/fact/fact") then
+    temp = true
+    dispatch = temp
     return true
   end if
 
   // Unrecognized request:
-  return False
-end procedure
-
-// Serve the home page
-procedure serveHomepage(httpRequest, httpResponse)
-  (void) httpRequest
-
-  // Set HTTP response metadata (headers):
-  httpResponse.setHeader("Server", "AttoServer v1.1")
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-
-  // Build the body of the response:
-  title = "Prime factorization"
-  httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "  <meta charset=\"ascii\"/>\n"
-    << "  <title>" << title << "</title>\n"
-    << "  <style>body {font-family: monospace}</style>\n"
-    << "  <h1>" << title << "</h1>\n"
-    << "  <form method=\"get\" action=\"/fact/fact\">\n"
-    << "    <label for=\"number\">Number</label>\n"
-    << "    <input type=\"text\" name=\"number\" required/>\n"
-    << "    <button type=\"submit\">Factorize</button>\n"
-    << "  </form>\n"
-    << "</html>\n"
-
-  // Send the response to the client (user agent):
-  return httpResponse.send()
-end procedure
-
-// Extract user number from the request
-procedure getUserNumber(httpRequest, httpResponse, num)
-  (void)httpResponse
-  succesGettingNumber = False
-
-  uri = httpRequest.getURI()
-  temp = []
-  numberRegex = regex("-?\\d+(?:\\.\\d+)?")
-  it = sregex_iterator(uri.begin(), uri.end(), numberRegex)
-  end = sregex_iterator()
-
-  // Iterate over the matches and store the numbers in the vector
-  for it != end do
-    matchStr = it->str()
-    number = stoll(matchStr)
-    temp.push_back(number)
-    it++
-  end for
-
-  // If numbers were found, set the success indicator and return true
-  *num = temp
-  if not temp.empty() then
-    succesGettingNumber = True
-    return true
-  end if
-
-  // If no numbers were found, return false
   return false
 end procedure
 
-// Show the factorization result
-procedure showResult(httpRequest, httpResponse, number, result) Returns Boolean
-  return serveFactorization(httpRequest, httpResponse, number, result)
+procedure run()
+  this.consumeForever()
+  return EXIT_SUCCESS
 end procedure
 
-// Serve the factorization result
-procedure serveFactorization(httpRequest, httpResponse, number, result)
-  (void)httpRequest
-  httpResponse.setHeader("Server", "AttoServer v1.0")
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-
-  if succesGettingNumber then 
-    title = "Prime factorization of " + to_string(number)
-    httpResponse.body() << "<!DOCTYPE html>\n"
-      << "<html lang=\"en\">\n"
-      << "  <meta charset=\"ascii\"/>\n"
-      << "  <title>" << title << "</title>\n"
-      << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-      << "  <h1>" << title << "</h1>\n"
-    if number > 1 And result.empty() then
-      httpResponse.body() << "  <h2>" << number << "</h2>\n"
-        << "  <p>" << number << " is prime</p>\n"
-    else if number > 1 And Not result.empty() then
-      httpResponse.body() << "  <h2>" << number << "</h2>\n"
-        << "  <p>" << number << " = "
-      for i = 0 to result.size() - 1 Step 2 do
-        httpResponse.body() << result[i] << "<sup>" << result[i+1] << " </sup>"
-      end for
-      httpResponse.body() << "</p>\n"
-    else if number == 1 then
-      httpResponse.body() << "  <h2>1</h2>\n"
-        << "  <p>1 it's not prime neither composite\n"
-        << "  its only factor its itselft</p>\n"
-    else if number <= 0 then
-      httpResponse.body() << "  <h2 class=\"err\">" << number << "</h2>\n"
-        << "  <p>" << number << ": invalid number</p>\n"
-    end if
-    httpResponse.body() << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
-      << "</html>\n"
-  else
-    title = "Invalid request"
-    httpResponse.body() << "<!DOCTYPE html>\n"
-      << "<html lang=\"en\">\n"
-      << "  <meta charset=\"ascii\"/>\n"
-      << "  <title>" << title << "</title>\n"
-      << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-      << "  <h1 class=\"err\">" << title << "</h1>\n"
-      << "  <p>Invalid request for factorization</p>\n"
-      << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
-      << "</html>\n"
-  end if
-
-  return true
+procedure consume(httpPackage)
+  // TODO: implement the rest.
+  // mandarle el package al sender
+  uriAnalyzer.getConsumingQueue().enqueue(httpPackage)
 end procedure
-

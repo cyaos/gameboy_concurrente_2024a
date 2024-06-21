@@ -1,163 +1,65 @@
+procedure Start(totalSolvers)
+  this.totalSolvers = totalSolvers
+  URIqueue = new Queue()
+  uriAnalyzer.setConsumingQueue(URIqueue)
+  procecedURI = new Queue()
+  uriAnalyzer.setProducingQueue(procecedURI)
+  this.uriAnalyzer.startThread()
 
-// Constructor
-procedure GoldbachWebApp()
-End procedure
+  solved = new Queue()
+  models = new List()
 
-// Destructor
-procedure ~GoldbachWebApp()
-End procedure
+  for i from 0 to this.totalSolvers - 1 do
+    newModelPtr = new GoldbachModel()
+    newModelPtr.setConsumingQueue(procecedURI)
+    newModelPtr.setProducingQueue(solved)
+    models.push_back(newModelPtr)
+  end for
 
-// Start the web application
-procedure start()
+  for i from 0 to this.totalSolvers - 1 do
+    models[i].startThread()
+  end for
+  
+  this.startThread()
 end procedure
 
-// Stop the web application
-procedure stop()
+procedure Stop()
   // TODO: Stop producers, consumers, assemblers...
-End procedure
+end procedure
 
-// Handle an HTTP request
-procedure handleHttpRequest(httpRequest, httpResponse) 
-  // If the home page is requested:
-  if httpRequest.getMethod() == "GET" And httpRequest.getURI() == "/goldbach" then
-    return serveHomepage(httpRequest, httpResponse)
+procedure handleHttpRequest(httpRequest, httpResponse, dispatch)
+  // If the home page was asked:
+  if httpRequest.getMethod() == "GET" and httpRequest.getURI() == "/goldbach" then
+    temp = false
+    dispatch = temp
+    return this.serveHomepage(httpRequest, httpResponse)
   end if
 
-  // If the request starts with "goldbach/", it's for this web app:
-  if httpRequest.getURI().rfind("/goldbach/goldbach", 0) == 0 then
+  // If the request starts with "/" it shows the main home page
+  if httpRequest.getMethod() == "GET" and httpRequest.getURI() == "/" then
+    temp = false
+    dispatch = temp
+    return this.overallHomePage(httpRequest, httpResponse)
+  end if
+
+  // If the request starts with "fact/" is for this web app:
+  if httpRequest.getURI().startsWith("/goldbach/goldbach") then
+    temp = true
+    dispatch = temp
     return true
   end if
 
   // Unrecognized request:
-  return False
-end procedure
-
-// Serve the home page
-procedure serveHomepage(httpRequest, httpResponse)
-  (void) httpRequest
-
-  // Set HTTP response metadata (headers):
-  httpResponse.setHeader("Server", "AttoServer v1.1")
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-
-  // Build the body of the response:
-  title = "Goldbach Conjecture"
-  httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "  <meta charset=\"ascii\"/>\n"
-    << "  <title>" << title << "</title>\n"
-    << "  <style>body {font-family: monospace}</style>\n"
-    << "  <h1>" << title << "</h1>\n"
-    << "  <form method=\"get\" action=\"/goldbach/goldbach\">\n"
-    << "    <label for=\"number\">Number</label>\n"
-    << "    <input type=\"text\" name=\"number\" required/>\n"
-    << "    <button type=\"submit\">Goldbach</button>\n"
-    << "  </form>\n"
-    << "</html>\n"
-
-  // Send the response to the client (user agent):
-  return httpResponse.send()
-end procedure
-
-// Extract user number from the request
-procedure getUserNumber(httpRequest, httpResponse, num)
-  (void)httpResponse
-  succesGettingNumber = False
-
-  uri = httpRequest.getURI()
-  temp = []
-  numberRegex = regex("-?\\d+(?:\\.\\d+)?")
-  it = sregex_iterator(uri.begin(), uri.end(), numberRegex)
-  end = sregex_iterator()
-
-  // Iterate over the matches and store the numbers in the vector
-  for it != end do
-    matchStr = it->str()
-    number = stoll(matchStr)
-    temp.push_back(number)
-  end for
-
-  // If numbers were found, set the success indicator and return true
-  *num = temp
-  if not temp.empty() then
-    succesGettingNumber = True
-    return true
-  end if
-
-  // If no numbers were found, return false
   return false
 end procedure
 
-// Show the goldbach result
-procedure showResult(httpRequest, httpResponse, number, result) Returns Boolean
-  return serveGoldbach(httpRequest, httpResponse, number, result)
+procedure run()
+  this.consumeForever()
+  return EXIT_SUCCESS
 end procedure
 
-// Serve the goldbach result
-procedure serveGoldbach(httpRequest, httpResponse, number, result)
-  sumCount, a, b, c = 0;
-  (void)httpRequest
-  httpResponse.setHeader("Server", "AttoServer v1.0")
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-
-  if (successGettingNumber) {
-    // if the numbers were previously read successfully
-    title = "Goldbach sums of " + toString(number)
-    httpResponse.body()
-        << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
-        << "<html lang=\"en\">\n"
-        << "  <meta charset=\"ascii\"/>\n"
-        << "  <title>" << title << "</title>\n"
-        << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-        << "  <h1>" << title << "</h1>\n";
-    if ((number <= 5 && number % 2) || (number <= 2)) {
-      // in case of a number smaller than 2
-      httpResponse.body() << "  <h2 class=\"err\">" << number << "</h2>\n"
-          << "  <p>" << number
-          << ": invalid number, must be greater than 2 if even "
-              "and 5 if odd</p>\n";
-    } else if (number % 2 && !result.empty()) {
-      // if our number is odd
-      sumCount = result.back();
-      result.pop_back();
-      httpResponse.body() << "  <h2>" << number << "</h2>\n"
-          << "  <p>" << number << " = <br>\n";
-      for (i = 0; i < sumCount * 3; i += 3) {
-          a = result[i];
-          b = result[i + 1];
-          c = result[i + 2];
-          httpResponse.body() << a << " + " << b << " + " << c << "<br>\n";
-      }
-        httpResponse.body() << "</p>\n";
-    } else if (!(number % 2) && !result.empty()) {
-      // if our number is even
-      sumCount = result.back();
-      result.pop_back();
-      httpResponse.body() << "  <h2>" << number << "</h2>\n"
-          << "  <p>" << number << " = <br>\n";
-      for (i = 0; i < sumCount * 2; i += 2) {
-          a = result[i];
-          b = result[i + 1];
-          httpResponse.body() << a << " + " << b << "<br>\n";
-      }
-      httpResponse.body() << "</p>\n";
-    }
-    httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
-                        << "</html>\n";
-  } else {
-    // in case of error
-    title = "Invalid request";
-    httpResponse.body() << "<!DOCTYPE html>\n"
-                        << "<html lang=\"en\">\n"
-                        << "  <meta charset=\"ascii\"/>\n"
-                        << "  <title>" << title << "</title>\n"
-                        << "  <style>body {font-family: monospace} .err "
-                            "{color: red}</style>\n"
-                        << "  <h1 class=\"err\">" << title << "</h1>\n"
-                        << "  <p>Invalid request for goldbach</p>\n"
-                        << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
-                        << "</html>\n";
-  }
-  return true
+procedure consume(httpPackage)
+  // TODO: implement the rest.
+  // mandarle el package al sender
+  uriAnalyzer.getConsumingQueue().enqueue(httpPackage)
 end procedure
-
