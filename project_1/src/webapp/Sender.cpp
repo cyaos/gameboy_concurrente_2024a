@@ -17,6 +17,13 @@ void Sender::consume(Element_t element) {
   }
 }
 
+int Sender::run() {
+  this -> consumeForever();
+
+  return EXIT_SUCCESS;
+}
+
+
 void Sender::buildHtml(Element_t element) {
   // Set the headers:
   HttpResponse& httpResponse = httpPackage.httpResponse;
