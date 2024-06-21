@@ -6,20 +6,6 @@ URIAnalyzer::URIAnalyzer(){
 
 }
 
-
-URIAnalyzer::URIAnalyzer(int64_t id, int64_t maxConections):
-id(id),
-idGen(maxConections)
-{
-  adder = id != 0;
-  if(adder){
-    idGen = maxConections * 4;
-    id = 0;
-  } else {
-    idGen = maxConections * 2;
-  }
-}
-
 URIAnalyzer::~URIAnalyzer() {}
 
 int URIAnalyzer::run() {
@@ -52,25 +38,9 @@ void URIAnalyzer::consume(HttpPackage httpPackage) {
     numberVec.push_back(number);
   }
 
-  ++id;
-  id %= idGen;
-  if(adder){
-    id += idGen/2;
-  }
-
   for(size_t i = 0; i < numberVec.size(); i++){
-    Element_t element(id, numberVec[i], i, numberVec.size());
+    Element_t element(httpPackage.id, numberVec[i], i, numberVec.size());
     produce(element);
   }
 
 }
-
-void URIAnalyzer::setID(int64_t newID){
-  id = newID;
-}
-
-int64_t URIAnalyzer::getID(){
-  return id;
-}
-
-
