@@ -36,7 +36,7 @@ void HttpConnectionHandler::consume(Socket socket) {
     // If a complete and valid HttpRequest was received:
 
     // Create an HttpResponse object to respond to the client's request:
-    HttpPackage_t package(socket);
+    HttpPackage_t package(socket, handlerNum);
 
     // Give subclass a chance to respond the HTTP request:
     // Returns a boolean indicating if the sent request was handled or not:
@@ -106,6 +106,7 @@ bool HttpConnectionHandler::route(HttpPackage_t package) {
      dispatch)) {
       if(dispatch){
         this->httpDispatcher->getConsumingQueue()->enqueue(package);
+        //llamar al sender y recibir un true
       }
       return true;
     }
