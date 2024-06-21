@@ -1,0 +1,41 @@
+#ifndef ORGANIZER_HPP
+#define ORGANIZER_HPP
+
+#include <iostream>
+
+#include "HttpRequest.hpp"
+#include "HttpResponse.hpp"
+#include "Structs.hpp"
+#include "Dispatcher.hpp"
+#include "Queue.hpp"
+#include "Socket.hpp"
+#include "Structs.hpp"
+
+class Organizer : public Dispatcher<std::int64_t, Element_t> { //ID and result
+ public:
+  /// @brief Constructor.
+  Organizer();
+
+  /// @brief Destructor.
+  ~Organizer();
+
+  /// @brief Starts the consumeForever method.
+  /// @return EXIT_SUCCESS when consumeForever method ends its execution.
+  int run() override;
+
+  /// @brief Inserts data to the respective web app queue depending on the value
+  /// of the extracted key.
+  /// @details Overrides the method to process any data extracted from the Queue
+  /// @param element Element received from calculators.
+  void consume(Element_t element) override;
+
+  /// @brief Extract the ID (key) of the response in the received response from calculators.
+  /// @param element Contains the element with information on the response.
+  /// @return int with the ID of the package.
+  std::int64_t extractKey(const Element_t& element) const override;
+
+  /// @brief Sends a stop condition to the consumeForever method.
+  void stop();
+
+}; 
+#endif
