@@ -17,7 +17,7 @@ typedef struct HttpPackage {
   Socket socket;
   HttpResponse httpResponse;
   HttpRequest httpRequest;
-  //int64_t id;
+  int64_t id;
   // Methods:
 
   /// @brief Constructor by ommision.
@@ -25,9 +25,10 @@ typedef struct HttpPackage {
 
   /// @brief Constructor.
   /// @param socket the socket that contains the request and response.
-  explicit HttpPackage(const Socket& socket) : httpResponse(socket),
+  explicit HttpPackage(const Socket& socket, int64_t id) : httpResponse(socket),
     httpRequest(socket), 
-    socket(socket)
+    socket(socket),
+    id(id)
   {
       
   }
