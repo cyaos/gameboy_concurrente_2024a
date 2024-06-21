@@ -9,14 +9,14 @@ procedure Start(totalSolvers)
   solved = new Queue()
   models = new List()
 
-  for i from 0 to this.totalSolvers - 1 do
+  for i from 0 to this.totalSolvers do
     newModelPtr = new GoldbachModel()
     newModelPtr.setConsumingQueue(procecedURI)
     newModelPtr.setProducingQueue(solved)
     models.push_back(newModelPtr)
   end for
 
-  for i from 0 to this.totalSolvers - 1 do
+  for i from 0 to this.totalSolvers do
     models[i].startThread()
   end for
   
