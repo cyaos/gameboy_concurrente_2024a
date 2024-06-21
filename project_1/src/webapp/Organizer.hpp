@@ -1,3 +1,5 @@
+// Copyright 2024 GameBoy
+
 #ifndef ORGANIZER_HPP
 #define ORGANIZER_HPP
 
@@ -11,11 +13,12 @@
 #include "Socket.hpp"
 #include "Structs.hpp"
 
-class Organizer : public Dispatcher<std::int64_t, Element_t> { //ID and result
+class Organizer : public Dispatcher<std::int64_t, Element_t> {  //ID and result
  private:
   int64_t maxKey;
  public:
-  /// @brief Constructor. Receives the consuming queue and the maximum amount of keys 
+  /// @brief Constructor. Receives the consuming queue and the maximum amount
+  /// of keys.
   Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey);
 
   /// @brief Destructor.
@@ -38,6 +41,5 @@ class Organizer : public Dispatcher<std::int64_t, Element_t> { //ID and result
 
   /// @brief Sends a stop condition to the consumeForever method.
   void stop();
-
-}; 
+};
 #endif

@@ -1,7 +1,9 @@
+// Copyright 2024 GameBoy
+
 #include "Sender.hpp"
 
 Sender::Sender() {
-  int64_t amountConsumed = 0;
+  this -> amountConsumed = 0;
 }
 
 Sender::~Sender() {}
@@ -11,7 +13,7 @@ void Sender::consume(Element_t element) {
   amountConsumed++;
   if (amountConsumed == element.size) {
     httpPackage.httpResponse.send();
-    amountConsumed == 0;
+    this -> amountConsumed = 0;
   }
 }
 
@@ -52,7 +54,7 @@ void Sender::buildHtml(Element_t element) {
                           << "  <p>" << number << " = ";
       for (int64_t j = 0; j < (int64_t)element.result.size(); j += 2) {
         httpResponse.body()
-            << element.result[j] << "<sup>" << element.result[j + 1] << " </sup>";
+          << element.result[j] << "<sup>" << element.result[j + 1] << " </sup>";
       }
 
       httpResponse.body() << "</p>\n";
@@ -71,7 +73,6 @@ void Sender::buildHtml(Element_t element) {
 
     httpResponse.body() << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
                         << "</html>\n";
-
   } catch (const std::exception& e) {
     // In case of error:
     std::string title = "Invalid request";
@@ -85,7 +86,6 @@ void Sender::buildHtml(Element_t element) {
                         << "  <p>Invalid request for factorization</p>\n"
                         << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
                         << "</html>\n";
-
   }
 }
 

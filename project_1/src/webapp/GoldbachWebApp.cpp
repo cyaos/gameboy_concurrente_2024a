@@ -20,13 +20,15 @@ GoldbachWebApp::~GoldbachWebApp() {}
 
 void GoldbachWebApp::start(uint64_t totalSolvers) {
   this -> totalSolvers = totalSolvers;
-  Queue<HttpPackage_t>* URIqueue;
+  Queue<HttpPackage_t>* URIqueue = new Queue<HttpPackage_t>();  // FREE
+
   uriAnalyzer.setConsumingQueue(URIqueue);
-  Queue<Element_t>* procecedURI; 
+  Queue<Element_t>* procecedURI = new Queue<Element_t>();  // FREE
+
   uriAnalyzer.setProducingQueue(procecedURI);
   this -> uriAnalyzer.startThread();
 
-  Queue<Element_t>* solved;
+  Queue<Element_t>* solved = new Queue<Element_t>();  // FREE
   models = std::vector<GoldbachModel*>();
 
   for (size_t i = 0; i < this -> totalSolvers; i++) {
@@ -49,6 +51,8 @@ void GoldbachWebApp::stop() {
 
 bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
                                   HttpResponse& httpResponse, bool dispatch) {
+  (void) dispatch;
+
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/goldbach") {
     return this -> serveHomepage(httpRequest, httpResponse);

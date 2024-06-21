@@ -1,3 +1,5 @@
+// Copyright 2024 GameBoy
+
 #include "Organizer.hpp"
 
 Organizer::Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey)

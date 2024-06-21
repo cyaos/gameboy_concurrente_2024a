@@ -97,17 +97,23 @@ void HttpConnectionHandler::consume(Socket socket) {
 }*/
 
 bool HttpConnectionHandler::route(HttpPackage_t package) {
-  bool* dispatch;
+  bool dispatch = true;  // TEST
+
   // Traverse the chain of applications:
   for (size_t index = 0; index < this -> applications.size(); ++index) {
     // If this application handles the request:
     HttpApp* app = this -> applications[index];
+
     if (app -> handleHttpRequest(package.httpRequest, package.httpResponse,
      dispatch)) {
+      /*
       if(dispatch){
         this->httpDispatcher->getConsumingQueue()->enqueue(package);
         //llamar al sender y recibir un true
-      }
+      }*/
+
+      this->httpDispatcher->getConsumingQueue()->enqueue(package);
+
       return true;
     }
   }

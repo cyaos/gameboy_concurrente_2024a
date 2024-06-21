@@ -10,7 +10,6 @@
 
 class URIAnalyzer : public Assembler<HttpPackage_t, Element_t> {
  public:
-
   URIAnalyzer();
 
   ~URIAnalyzer();

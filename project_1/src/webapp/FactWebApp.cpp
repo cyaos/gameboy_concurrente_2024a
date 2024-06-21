@@ -21,15 +21,18 @@ FactWebApp::FactWebApp() {}
 FactWebApp::~FactWebApp() {}
 
 void FactWebApp::start(uint64_t totalSolvers) {
-  this->totalSolvers = totalSolvers;
-  Queue<HttpPackage_t>* URIqueue;
+  this -> totalSolvers = totalSolvers;
+
+  Queue<HttpPackage_t>* URIqueue = new Queue<HttpPackage_t>();  // FREE
   uriAnalyzer.setConsumingQueue(URIqueue);
-  Queue<Element_t>* procecedURI;
+
+  Queue<Element_t>* procecedURI = new Queue<Element_t>();  // FREE
   uriAnalyzer.setProducingQueue(procecedURI);
 
-  this->uriAnalyzer.startThread();
+  this -> uriAnalyzer.startThread();
 
-  Queue<Element_t>* solved;
+  Queue<Element_t>* solved = new Queue<Element_t>();  // FREE
+
   models = std::vector<FactModel*>();
 
   // Organizer* organizer = new Organizer(solved, this -> totalSolvers);
@@ -38,12 +41,12 @@ void FactWebApp::start(uint64_t totalSolvers) {
   // Queue<Element_t>** queueRegisterArray = new
   // Queue<Element_t>*[totalSolvers];//remember to delete
 
-  for (size_t i = 0; i < this->totalSolvers; ++i) {
+  for (size_t i = 0; i < this -> totalSolvers; ++i) {
     // queueRegisterArray[i] = new Queue<Element_t>(); //remember to delete
     // organizer->registerRedirect(i, queueRegisterArray[i]);
   }
 
-  for (size_t i = 0; i < this->totalSolvers; i++) {
+  for (size_t i = 0; i < this -> totalSolvers; i++) {
     // Create a new fact model pointer:
     FactModel* newModelPtr = new FactModel();
     newModelPtr->setConsumingQueue(procecedURI);
@@ -66,7 +69,7 @@ void FactWebApp::stop() {
   // TODO(you): Stop producers, consumers, assemblers...
 }
 
-bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
+/*bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
                                    HttpResponse& httpResponse, bool dispatch) {
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
@@ -86,6 +89,29 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
   if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
     bool temp = true;
     dispatch = &temp;
+    return true;
+  }
+
+  // Unrecognized request:
+  return false;
+}*/
+
+bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
+                                   HttpResponse& httpResponse, bool dispatch) {
+  (void) dispatch;
+
+  // If the home page was asked:
+  if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
+    return this->serveHomepage(httpRequest, httpResponse);
+  }
+
+  // If the request starts with "/" it shows the main home page
+  if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
+    return this->overallHomePage(httpRequest, httpResponse);
+  }
+
+  // If the request starts with "fact/" is for this web app:
+  if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
     return true;
   }
 

@@ -1,10 +1,11 @@
 // Copyright 2024 GameBoy
+
 #include <regex>
+#include <string>
+
 #include "URIAnalyzer.hpp"
 
-URIAnalyzer::URIAnalyzer(){
-
-}
+URIAnalyzer::URIAnalyzer() {}
 
 URIAnalyzer::~URIAnalyzer() {}
 
@@ -16,12 +17,12 @@ int URIAnalyzer::run() {
 void URIAnalyzer::consume(HttpPackage httpPackage) {
   // if (httpPackage.httpRequest.getMethod() == "GET"
   //   && httpPackage.httpRequest.getURI() == "/fact") {
-  //   // this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
+  //   this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
   // }
 
   // if (httpPackage.httpRequest.getMethod() == "GET"
   //   && httpPackage.httpRequest.getURI() == "/gold") {
-  //   // this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
+  //   this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
   // }
   std::vector<int64_t> numberVec;
   std::string uri = httpPackage.httpRequest.getURI();
@@ -38,9 +39,8 @@ void URIAnalyzer::consume(HttpPackage httpPackage) {
     numberVec.push_back(number);
   }
 
-  for(size_t i = 0; i < numberVec.size(); i++){
+  for (size_t i = 0; i < numberVec.size(); i++) {
     Element_t element(httpPackage.id, numberVec[i], i, numberVec.size());
     produce(element);
   }
-
 }

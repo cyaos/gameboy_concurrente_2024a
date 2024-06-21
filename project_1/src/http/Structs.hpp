@@ -11,13 +11,14 @@
 
 /// @brief Encapsulates httpRequests and httpResponses from a socket. Is the
 // product produced by a given HttpConnectionHandler.
-typedef struct HttpPackage {
+/*typedef struct HttpPackage {
   // Attributes:
 
   Socket socket;
   HttpResponse httpResponse;
   HttpRequest httpRequest;
   int64_t id;
+
   // Methods:
 
   /// @brief Constructor by ommision.
@@ -34,6 +35,32 @@ typedef struct HttpPackage {
   int operator==(const HttpPackage& other) const {
     return this->socket == other.socket;
   }
+} HttpPackage_t;*/
+
+typedef struct HttpPackage {
+  // Attributes:
+  int64_t id;
+  Socket socket;
+  HttpResponse httpResponse;
+  HttpRequest httpRequest;
+
+  // Methods:
+
+  /// @brief Constructor by ommision.
+  HttpPackage() : id(0), socket(), httpResponse(socket), httpRequest(socket) {}
+
+  /// @brief Constructor.
+  /// @param socket the socket that contains the request and response.
+  explicit HttpPackage(const Socket& socket, int64_t id)
+      : id(id), socket(socket), httpResponse(socket), httpRequest(socket) {}
+
+  /// @brief Overload of the == operator for comparisons.
+  /// @param other The other package.
+  /// @return true if they're the same, false otherwise.
+  bool operator==(const HttpPackage& other) const {
+    return this -> socket == other.socket;
+  }
+
 } HttpPackage_t;
 
 /// @brief struct that contains the data to be processed by factCalculators.
@@ -57,9 +84,9 @@ typedef struct Element {
   Element() : id(0), inputNumber(0), order(0), size(0) {}
 
   bool operator==(const Element& other) const {
-    return ((this->id == other.id) &&
-            (this->inputNumber == other.inputNumber) &&
-            (this->order == other.order) && (this->size == other.size));
+    return ((this -> id == other.id) &&
+            (this -> inputNumber == other.inputNumber) &&
+            (this -> order == other.order) && (this -> size == other.size));
   }
 
   /// Used for tracing, has an ID of the HttpRequest where it came from.

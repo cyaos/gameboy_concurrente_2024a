@@ -1,3 +1,5 @@
+// Copyright 2024 GameBoy
+
 #ifndef SENDER_HPP
 #define SENDER_HPP
 
@@ -14,7 +16,7 @@
 class Sender : public Consumer<Element_t> {  // queue of results for
                                              // the xth calculator
  private:
-  int64_t amountConsumed;
+  size_t amountConsumed;
   HttpPackage_t httpPackage;
 
  public:
