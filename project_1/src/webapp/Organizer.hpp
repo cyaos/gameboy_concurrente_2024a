@@ -12,9 +12,11 @@
 #include "Structs.hpp"
 
 class Organizer : public Dispatcher<std::int64_t, Element_t> { //ID and result
+ private:
+  int64_t maxKey;
  public:
-  /// @brief Constructor.
-  Organizer(Queue<Element_t>* consumingQueue);
+  /// @brief Constructor. Receives the consuming queue and the maximum amount of keys 
+  Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey);
 
   /// @brief Destructor.
   ~Organizer();
