@@ -20,27 +20,27 @@ GoldbachWebApp::~GoldbachWebApp() {}
 
 void GoldbachWebApp::start(uint64_t totalSolvers) {
   this -> totalSolvers = totalSolvers;
-
-  this -> models = new std::vector<GoldbachModel*>();
-
-  this -> uriAnalyzer.createOwnQueue();
-
-  // Entry queue:
-
-  this -> entryQueue = uriAnalyzer.getConsumingQueue();
-
+  Queue<HttpPackage_t>* URIqueue;
+  uriAnalyzer.setConsumingQueue(URIqueue);
+  Queue<Element_t>* procecedURI; 
+  uriAnalyzer.setProducingQueue(procecedURI);
   this -> uriAnalyzer.startThread();
 
-  // Create a team of solvers based on the max ammount of connections that the
-  // server can handle:
+  Queue<Element_t>* solved;
+  models = std::vector<GoldbachModel*>();
+
   for (size_t i = 0; i < this -> totalSolvers; i++) {
-    // Create a new gold model pointer:
+    // Create a new fact model pointer:
     GoldbachModel* newModelPtr = new GoldbachModel();
-
-    newModelPtr -> id = i;
-
-    this -> models -> push_back(newModelPtr);
+    newModelPtr->setConsumingQueue(procecedURI);
+    newModelPtr->setProducingQueue(solved);
+    models.push_back(newModelPtr);
   }
+
+  for (size_t i = 0; i < this -> totalSolvers; i++){
+    models[i]->startThread();
+  }
+  this->startThread();
 }
 
 void GoldbachWebApp::stop() {
@@ -48,7 +48,7 @@ void GoldbachWebApp::stop() {
 }
 
 bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
-                                       HttpResponse& httpResponse) {
+                                  HttpResponse& httpResponse, bool dispatch) {
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/goldbach") {
     return this -> serveHomepage(httpRequest, httpResponse);
@@ -120,73 +120,73 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
 
   try {
     // Saves a vector with the input made by the user:
-    std::vector<int64_t> input = getUserNumber(httpRequest.getURI());
+    // std::vector<int64_t> input = getUserNumber(httpRequest.getURI());
 
-    GoldbachModel calculator;  // Start the calculator.
+    // GoldbachModel calculator;  // Start the calculator.
 
-    // Saves the response for every input before sending it back
-    for (int64_t i = 0; i < (int64_t) input.size(); i++) {
-      // Saves a vector with the result of the current input:
-      std::vector<int64_t> result = calculator.handleOperation(input[i]);
+    // // Saves the response for every input before sending it back
+    // for (int64_t i = 0; i < (int64_t) input.size(); i++) {
+    //   // Saves a vector with the result of the current input:
+    //   std::vector<int64_t> result = calculator.handleOperation(input[i]);
 
-      std::string title = "Goldbach sums of " + std::to_string(input[i]);
+    //   std::string title = "Goldbach sums of " + std::to_string(input[i]);
 
-      std::string number = std::to_string(input[i]);
+    //   std::string number = std::to_string(input[i]);
 
-      httpResponse.body()
-      << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
-      << "<html lang=\"en\">\n"
-      << "  <meta charset=\"ascii\"/>\n"
-      << "  <title>" << title << "</title>\n"
-      << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-      << "  <h1>" << title << "</h1>\n";
+    //   httpResponse.body()
+    //   << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
+    //   << "<html lang=\"en\">\n"
+    //   << "  <meta charset=\"ascii\"/>\n"
+    //   << "  <title>" << title << "</title>\n"
+    //   << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
+    //   << "  <h1>" << title << "</h1>\n";
 
-      if ((input[i] <= 5 && input[i] % 2) || (input[i] <= 2)) {
-        // In case of a number smaller than 2:
-        httpResponse.body() << "  <h2 class=\"err\">" << number << "</h2>\n"
-                            << "  <p>" << number
-                            << ": invalid number, must "
-                              "be greater than 2 if even "
-                              "and 5 if odd</p>\n";
+    //   if ((input[i] <= 5 && input[i] % 2) || (input[i] <= 2)) {
+    //     // In case of a number smaller than 2:
+    //     httpResponse.body() << "  <h2 class=\"err\">" << number << "</h2>\n"
+    //                         << "  <p>" << number
+    //                         << ": invalid number, must "
+    //                           "be greater than 2 if even "
+    //                           "and 5 if odd</p>\n";
 
-      } else if (input[i] % 2 && !result.empty()) {
-        // If the number is odd:
-        sumCount = result.back();
-        result.pop_back();
-        httpResponse.body() << "  <h2>" << number << "</h2>\n"
-                            << "  <p>" << number << " = <br>\n";
-        for (int64_t i = 0; i < sumCount * 3; i += 3) {
-          a = result[i];
-          b = result[i + 1];
-          c = result[i + 2];
+    //   } else if (input[i] % 2 && !result.empty()) {
+    //     // If the number is odd:
+    //     sumCount = result.back();
+    //     result.pop_back();
+    //     httpResponse.body() << "  <h2>" << number << "</h2>\n"
+    //                         << "  <p>" << number << " = <br>\n";
+    //     for (int64_t i = 0; i < sumCount * 3; i += 3) {
+    //       a = result[i];
+    //       b = result[i + 1];
+    //       c = result[i + 2];
 
-          httpResponse.body() << a << " + " << b << " + " << c << "<br>\n";
-        }
+    //       httpResponse.body() << a << " + " << b << " + " << c << "<br>\n";
+    //     }
 
-        httpResponse.body() << "</p>\n";
+    //     httpResponse.body() << "</p>\n";
 
-      } else if (!(input[i] % 2) && !result.empty()) {
-        // If the number is even:
-        sumCount = result.back();
-        result.pop_back();
-        httpResponse.body() << "  <h2>" << number << "</h2>\n"
-                            << "  <p>" << number << " = <br>\n";
+    //   } else if (!(input[i] % 2) && !result.empty()) {
+    //     // If the number is even:
+    //     sumCount = result.back();
+    //     result.pop_back();
+    //     httpResponse.body() << "  <h2>" << number << "</h2>\n"
+    //                         << "  <p>" << number << " = <br>\n";
 
-        for (int64_t i = 0; i < sumCount * 2; i += 2) {
-          a = result[i];
-          b = result[i + 1];
+    //     for (int64_t i = 0; i < sumCount * 2; i += 2) {
+    //       a = result[i];
+    //       b = result[i + 1];
 
-          httpResponse.body() << a << " + " << b << "<br>\n";
-        }
+    //       httpResponse.body() << a << " + " << b << "<br>\n";
+    //     }
 
-        httpResponse.body() << "</p>\n";
-      }
-    }
+    //     httpResponse.body() << "</p>\n";
+    //   }
+    // }
 
-    httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
-                          << "</html>\n";
+    // httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
+    //                       << "</html>\n";
 
-    return httpResponse.send();
+    // return httpResponse.send();
   } catch (const std::exception& e) {
     // In case of error:
     std::string title = "Invalid request";

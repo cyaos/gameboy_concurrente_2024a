@@ -10,7 +10,7 @@
 
 class Model : public Assembler<Element_t, Element_t> {
  public:
-  //size_t id;
+  int64_t number;
 
   /// @brief default constructor.
   Model() {}

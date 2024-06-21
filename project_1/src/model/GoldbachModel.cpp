@@ -6,7 +6,17 @@
 #include <utility>
 #include <vector>
 
-int64_t number;
+int GoldbachModel::run() {
+    this -> consumeForever();
+  return EXIT_SUCCESS;
+}
+
+void GoldbachModel::consume(Element_t element){
+  number = element.inputNumber;
+  element.result = handleOperation();
+  produce(element);
+}
+
 
 int GoldbachModel::isPrime(int64_t n) {
   // if it's even but not 2
@@ -77,18 +87,18 @@ std::vector<int64_t> GoldbachModel::goldbach_even(int64_t number) {
   return numbers;
 }
 
-std::vector<int64_t> GoldbachModel::handleOperation(int64_t n) {
+std::vector<int64_t> GoldbachModel::handleOperation() {
   std::vector<int64_t> results;
   // conjecture is true for all natural numbers greater than 2
-  if (n < 2) {
+  if (number < 2) {
     return results;
   }
   // we check if the number is odd or even and move to the corresponding
   // function
-  if (n % 2) {
-    results = goldbach_odd(n);
+  if (number % 2) {
+    results = goldbach_odd(number);
   } else {
-    results = goldbach_even(n);
+    results = goldbach_even(number);
   }
   return results;
 }

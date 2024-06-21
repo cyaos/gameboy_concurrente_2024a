@@ -15,7 +15,7 @@ class GoldbachWebApp : public HttpApp {
   DISABLE_COPY(GoldbachWebApp);
 
  public:
-  std::vector<GoldbachModel*>* models;  // Solvers.
+  std::vector<GoldbachModel*> models;  // Solvers.
 
   /// Constructor:
   GoldbachWebApp();
@@ -30,7 +30,7 @@ class GoldbachWebApp : public HttpApp {
   /// @return true If this application handled the request, false otherwise
   /// and another chained application should handle it.
   bool handleHttpRequest(HttpRequest& httpRequest,
-                         HttpResponse& httpResponse) override;
+                        HttpResponse& httpResponse, bool dispatch) override;
 
   /// Called when the web server stops, in order to allow the web application
   /// clean up and finish as well.

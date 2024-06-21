@@ -12,10 +12,7 @@
 
 class FactModel : public Model {
  private:
-  /// The program will get the prime factorization of this number:
-  int64_t number;
-
-  /// This vector constains all the prime factor of the number, ordered from
+    /// This vector constains all the prime factor of the number, ordered from
   /// the smallest to the largest.
   std::vector<int64_t> factors;
 
@@ -29,33 +26,6 @@ class FactModel : public Model {
   /// @brief constructor
   FactModel():
   Model() {}
-  /// @brief copy constructor
-  FactModel(const FactModel& other) :
-  Model(),
-  number(other.number) {}
-  /// @brief move constructor
-  FactModel(FactModel&& other) noexcept :
-  Model(),
-  number(other.number) {
-    other.number = 0;
-  }
-  /// @brief Copy Assignment Operator
-  FactModel& operator=(const FactModel& other) {
-    if (this == &other) {
-      return *this;
-    }
-    number = other.number;
-    return *this;
-  }
-  /// @brief Move Assignment Operator
-  FactModel& operator=(FactModel&& other) noexcept {
-    if (this == &other) {
-      return *this;
-    }
-    number = other.number;
-    other.number = 0;
-    return *this;
-  }
   /// @brief destructor
   ~FactModel() {
   }

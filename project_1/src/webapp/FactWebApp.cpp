@@ -20,21 +20,13 @@ void FactWebApp::start(uint64_t totalSolvers) {
   this -> totalSolvers = totalSolvers;
   Queue<HttpPackage_t>* URIqueue;
   uriAnalyzer.setConsumingQueue(URIqueue);
-  //this -> uriAnalyzer.createOwnQueue();
   Queue<Element_t>* procecedURI; 
   uriAnalyzer.setProducingQueue(procecedURI);
-  //this->setConsumingQueue(procecedURI);
-  // Entry queue:
-  //this -> entryQueue = new Queue<HttpPackage_t>();
-  //  this -> entryQueue = &uriAnalyzer.getConsumingQueue();
   this -> uriAnalyzer.startThread();
 
-  //CONSTRUIR EL ORDERER AQUI
-  //Queue<Element_t>* solversQueue; 
   Queue<Element_t>* solved;
   models = std::vector<FactModel*>();
-  // Create a team of solvers based on the max ammount of connections that the
-  // server can handle:
+
   for (size_t i = 0; i < this -> totalSolvers; i++) {
     // Create a new fact model pointer:
     FactModel* newModelPtr = new FactModel();
@@ -46,6 +38,7 @@ void FactWebApp::start(uint64_t totalSolvers) {
   for (size_t i = 0; i < this -> totalSolvers; i++){
     models[i]->startThread();
   }
+  this->startThread();
 }
 
 void FactWebApp::stop() {

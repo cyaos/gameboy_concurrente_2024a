@@ -36,7 +36,9 @@ class GoldbachModel : public Model {
   /// @param number the user input
   /// @return vector containing all the solutions the
   ///         goldbach function returned
-  std::vector<int64_t> handleOperation(int64_t n) override;
+  std::vector<int64_t> handleOperation() override;
+  int run() override;
+  void consume(Element_t element) override;
 };
 
 #endif  // GOLDBACHMODEL_HPP
