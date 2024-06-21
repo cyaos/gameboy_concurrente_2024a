@@ -18,6 +18,7 @@ class Sender : public Consumer<Element_t> {  // queue of results for
  private:
   size_t amountConsumed;
   HttpPackage_t httpPackage;
+  int64_t targetApp;
 
  public:
   /// @brief Constructor. queue and httpPackage are set manually later on.
@@ -36,10 +37,11 @@ class Sender : public Consumer<Element_t> {  // queue of results for
   /// httppackage.
   void consume(Element_t element) override;
 
-  /// @brief Builds a string of html code with the information from Element
+  /// @brief Builds a string of html code with the information from Element for
+  /// factorial webapp
   /// @details turns the results vector into a string and formats it
   /// @param element contains the results of this number and other information
-  void buildHtml(Element_t element);
+  void buildHtmlFact(Element_t element);
 
   /// @brief Get access to the package where the sender will build and send the
   /// httppackage
@@ -47,6 +49,17 @@ class Sender : public Consumer<Element_t> {  // queue of results for
   inline void setHttpPackage(const HttpPackage_t& httpPackage) {
     this->httpPackage = httpPackage;
   }
+  /// @brief Get access to the package where the sender will build and send the
+  /// httppackage
+  /// @param httpPackage the package to handle
+  inline void setApp(int64_t appCode) { this->targetApp = appCode; }
+
+  /// @brief Builds a string of html code with the information from Element for
+  /// goldbach
+  /// @details turns the results vector into a string and formats it
+  /// @param element contains the results of this number and other information
+  void buildHtmlGold(Element_t element);
+
   /// @brief Sends a stop condition to the consumeForever method.
   void stop();
 };

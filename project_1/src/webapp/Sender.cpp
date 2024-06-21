@@ -2,14 +2,17 @@
 
 #include "Sender.hpp"
 
-Sender::Sender() {
-  this -> amountConsumed = 0;
-}
+Sender::Sender() { this -> amountConsumed = 0; }
 
 Sender::~Sender() {}
 
 void Sender::consume(Element_t element) {
-  buildHtml(element);
+  if (targetApp == 1) {
+    buildHtmlFact(element);
+
+  } else {
+    buildHtmlGold(element);
+  }
   amountConsumed++;
   if (amountConsumed == element.size) {
     httpPackage.httpResponse.send();
@@ -18,16 +21,15 @@ void Sender::consume(Element_t element) {
 }
 
 int Sender::run() {
-  this -> consumeForever();
+  this->consumeForever();
 
   return EXIT_SUCCESS;
 }
 
-
-void Sender::buildHtml(Element_t element) {
+void Sender::buildHtmlFact(Element_t element) {
   // Set the headers:
   HttpResponse& httpResponse = httpPackage.httpResponse;
-  httpResponse.setHeader("Server", "AttoServer v1.0");
+  httpResponse.setHeader("Server", "AttoServer v1.1");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
 
   try {
@@ -53,8 +55,8 @@ void Sender::buildHtml(Element_t element) {
       httpResponse.body() << "  <h2>" << number << "</h2>\n"
                           << "  <p>" << number << " = ";
       for (int64_t j = 0; j < (int64_t)element.result.size(); j += 2) {
-        httpResponse.body()
-          << element.result[j] << "<sup>" << element.result[j + 1] << " </sup>";
+        httpResponse.body() << element.result[j] << "<sup>"
+                            << element.result[j + 1] << " </sup>";
       }
 
       httpResponse.body() << "</p>\n";
@@ -73,6 +75,8 @@ void Sender::buildHtml(Element_t element) {
 
     httpResponse.body() << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
                         << "</html>\n";
+    return;
+
   } catch (const std::exception& e) {
     // In case of error:
     std::string title = "Invalid request";
@@ -86,6 +90,94 @@ void Sender::buildHtml(Element_t element) {
                         << "  <p>Invalid request for factorization</p>\n"
                         << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
                         << "</html>\n";
+    return;
+  }
+}
+
+void Sender::buildHtmlGold(Element_t element) {
+  int64_t sumCount, a, b, c = 0;
+
+  HttpResponse& httpResponse = httpPackage.httpResponse;
+
+  // Set the headers:
+  httpResponse.setHeader("Server", "AttoServer v1.1");
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii");
+
+  try {
+    std::vector<int64_t> result = element.result;
+
+    std::string title =
+        "Goldbach sums of " + std::to_string(element.inputNumber);
+
+    std::string number = std::to_string(element.inputNumber);
+
+    httpResponse.body()
+        << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
+        << "<html lang=\"en\">\n"
+        << "  <meta charset=\"ascii\"/>\n"
+        << "  <title>" << title << "</title>\n"
+        << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
+        << "  <h1>" << title << "</h1>\n";
+
+    if ((element.inputNumber <= 5 && element.inputNumber % 2) ||
+        (element.inputNumber <= 2)) {
+      // In case of a number smaller than 2:
+      httpResponse.body() << "  <h2 class=\"err\">" << number << "</h2>\n"
+                          << "  <p>" << number
+                          << ": invalid number, must "
+                             "be greater than 2 if even "
+                             "and 5 if odd</p>\n";
+
+    } else if (element.inputNumber % 2 && !result.empty()) {
+      // If the number is odd:
+      sumCount = result.back();
+      result.pop_back();
+      httpResponse.body() << "  <h2>" << number << "</h2>\n"
+                          << "  <p>" << number << " = <br>\n";
+      for (int64_t i = 0; i < sumCount * 3; i += 3) {
+        a = result[i];
+        b = result[i + 1];
+        c = result[i + 2];
+
+        httpResponse.body() << a << " + " << b << " + " << c << "<br>\n";
+      }
+
+      httpResponse.body() << "</p>\n";
+
+    } else if (!(element.inputNumber % 2) && !result.empty()) {
+      // If the number is even:
+      sumCount = result.back();
+      result.pop_back();
+      httpResponse.body() << "  <h2>" << number << "</h2>\n"
+                          << "  <p>" << number << " = <br>\n";
+
+      for (int64_t i = 0; i < sumCount * 2; i += 2) {
+        a = result[i];
+        b = result[i + 1];
+
+        httpResponse.body() << a << " + " << b << "<br>\n";
+      }
+
+      httpResponse.body() << "</p>\n";
+    }
+
+    httpResponse.body() << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
+                        << "</html>\n";
+    return;
+  } catch (const std::exception& e) {
+    // In case of error:
+    std::string title = "Invalid request";
+    httpResponse.body() << "<!DOCTYPE html>\n"
+                        << "<html lang=\"en\">\n"
+                        << "  <meta charset=\"ascii\"/>\n"
+                        << "  <title>" << title << "</title>\n"
+                        << "  <style>body {font-family: monospace} .err "
+                           "{color: red}</style>\n"
+                        << "  <h1 class=\"err\">" << title << "</h1>\n"
+                        << "  <p>Invalid request for goldbach</p>\n"
+                        << "  <hr><p><a href=\"/goldbach\">Back</a></p>\n"
+                        << "</html>\n";
+    return;
   }
 }
 
