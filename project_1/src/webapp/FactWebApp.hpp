@@ -40,7 +40,7 @@ class FactWebApp : public HttpApp {
   /// @return true If this application handled the request, false otherwise
   /// and another chained application should handle it.
   bool handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) override;
+    HttpResponse& httpResponse, bool dispatch) override;
 
   /// Called when the web server stops, in order to allow the web application
   /// clean up and finish as well.
@@ -58,7 +58,7 @@ class FactWebApp : public HttpApp {
 
   /// @brief Consumes the given HttpPackage.
   /// @param HttpPackage Data to be consumed.
-  void consume(Element_t element) override;
+  void consume(HttpPackage_t package) override;
 
  protected:
   /// Handle HTTP requests. @see HttpServer::handleHttpRequest()

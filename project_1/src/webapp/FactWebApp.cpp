@@ -18,8 +18,6 @@ FactWebApp::~FactWebApp() {}
 
 void FactWebApp::start(uint64_t totalSolvers) {
   this -> totalSolvers = totalSolvers;
-  URIAnalyzer uri(0, totalSolvers);
-  this->uriAnalyzer = uri;
   Queue<HttpPackage_t>* URIqueue;
   uriAnalyzer.setConsumingQueue(URIqueue);
   //this -> uriAnalyzer.createOwnQueue();
@@ -55,20 +53,26 @@ void FactWebApp::stop() {
 }
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
-  HttpResponse& httpResponse) {
+  HttpResponse& httpResponse, bool dispatch) {
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
+    bool temp = false;
+    dispatch = &temp;
     return this -> serveHomepage(httpRequest, httpResponse);
   }
 
   // If the request starts with "/" it shows the main home page
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
+    bool temp = false;
+    dispatch = &temp;
     return this -> overallHomePage(httpRequest, httpResponse);
   }
 
   // If the request starts with "fact/" is for this web app:
   if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
-    return this -> serveFactorization(httpRequest, httpResponse);
+    bool temp = true;
+    dispatch = &temp;
+    return true;
   }
 
   // Unrecognized request:
@@ -80,10 +84,12 @@ int FactWebApp::run() {
   return EXIT_SUCCESS;
 }
 
-void FactWebApp::consume(Element_t element) {
+void FactWebApp::consume(HttpPackage_t package) {
   //std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
   // TODO(any): implement the rest.
   
+  //mandarle el package al sender
+  uriAnalyzer.getConsumingQueue()->enqueue(package);
 }
 
 bool FactWebApp::serveHomepage(HttpRequest& httpRequest
@@ -150,58 +156,58 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
     std::vector<int64_t> input = getUserNumber(httpRequest.getURI());
 
     // Starts the calculator:
-    FactModel calculator;
+    //FactModel calculator;
 
     // For each one of the inputs it saves the message to be sent to the user
     // with the responses:
-    for (int64_t i = 0; i < (int64_t) input.size(); i++) {
-      // Saves the vector of results after the calculator handles the request:
-      std::vector<int64_t> result = calculator.handleOperation(input[i]);
-      std::string title = "Prime factorization of " + std::to_string(input[i]);
-      std::string number = std::to_string(input[i]);
+    // for (int64_t i = 0; i < (int64_t) input.size(); i++) {
+    //   // Saves the vector of results after the calculator handles the request:
+    //   std::vector<int64_t> result = calculator.handleOperation(input[i]);
+    //   std::string title = "Prime factorization of " + std::to_string(input[i]);
+    //   std::string number = std::to_string(input[i]);
 
-      httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
-      << "<html lang=\"en\">\n"
-      << "  <meta charset=\"ascii\"/>\n"
-      << "  <title>" << title << "</title>\n"
-      << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-      << "  <h1>" << title << "</h1>\n";
+    //   httpResponse.body() << "<!DOCTYPE html>\n"  // Operator "<<" overloaded.
+    //   << "<html lang=\"en\">\n"
+    //   << "  <meta charset=\"ascii\"/>\n"
+    //   << "  <title>" << title << "</title>\n"
+    //   << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
+    //   << "  <h1>" << title << "</h1>\n";
 
-      if (input[i] > 1 && result.empty()) {
-        // In case of a prime number:
-        httpResponse.body() << "  <h2>" << number << "</h2>\n"
-      << "  <p>" << number << " is prime</p>\n";
+    //   if (input[i] > 1 && result.empty()) {
+    //     // In case of a prime number:
+    //     httpResponse.body() << "  <h2>" << number << "</h2>\n"
+    //   << "  <p>" << number << " is prime</p>\n";
 
-      } else if (input[i] > 1 && !result.empty()) {
-        // In case of a composite number with a prime factorization:
-        httpResponse.body() << "  <h2>" << number << "</h2>\n"
-        << "  <p>" << number << " = ";
-        for (int64_t j = 0; j < (int64_t)result.size(); j+=2) {
-          httpResponse.body() << result[j]
-          << "<sup>" << result[j+1] << " </sup>";
-        }
+    //   } else if (input[i] > 1 && !result.empty()) {
+    //     // In case of a composite number with a prime factorization:
+    //     httpResponse.body() << "  <h2>" << number << "</h2>\n"
+    //     << "  <p>" << number << " = ";
+    //     for (int64_t j = 0; j < (int64_t)result.size(); j+=2) {
+    //       httpResponse.body() << result[j]
+    //       << "<sup>" << result[j+1] << " </sup>";
+    //     }
 
-        httpResponse.body() << "</p>\n";
+    //     httpResponse.body() << "</p>\n";
 
-      } else if (input[i] == 1) {
-        // If the number is 1, wich is not prime neither composite:
-        httpResponse.body() << "  <h2>1</h2>\n"
-        << "  <p>1 it's not prime neither composite\n"
-        << "  its only factor its itselft</p>\n";
+    //   } else if (input[i] == 1) {
+    //     // If the number is 1, wich is not prime neither composite:
+    //     httpResponse.body() << "  <h2>1</h2>\n"
+    //     << "  <p>1 it's not prime neither composite\n"
+    //     << "  its only factor its itselft</p>\n";
 
-      } else if (input[i] <= 0) {
-        // If the number is 0 or a negative number:
-        httpResponse.body()
-        << "  <h2 class=\"err\">" << number << "</h2>\n"
-        << "  <p>" << number << ": invalid number</p>\n";
-      }
-    }
+    //   } else if (input[i] <= 0) {
+    //     // If the number is 0 or a negative number:
+    //     httpResponse.body()
+    //     << "  <h2 class=\"err\">" << number << "</h2>\n"
+    //     << "  <p>" << number << ": invalid number</p>\n";
+    //   }
+    // }
 
-    httpResponse.body()
-      << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
-      << "</html>\n";
+    // httpResponse.body()
+    //   << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
+    //   << "</html>\n";
 
-    return httpResponse.send();
+    // return httpResponse.send();
   } catch(const std::exception& e) {
     // In case of error:
     std::string title = "Invalid request";
