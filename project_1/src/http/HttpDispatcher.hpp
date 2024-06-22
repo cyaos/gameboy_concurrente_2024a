@@ -29,12 +29,12 @@ class HttpDispatcher : public Dispatcher<std::string, HttpPackage_t> {
   /// of the extracted key.
   /// @details Overrides the method to process any data extracted from the Queue
   /// @param httpPackage Received HttpPackage.
-  void consume(HttpPackage httpPackage) override;
+  void consume(HttpPackage_t httpPackage) override;
 
   /// @brief Extract the key of the web app in the received URI.
   /// @param HttpPackage Contains a HttpRequest and a HttpResponse.
   /// @return string with the extracted key of the web app.
-  std::string extractKey(const HttpPackage& httpPackage) const override;
+  std::string extractKey(const HttpPackage_t& httpPackage) const override;
 
   /// @brief Sends a stop condition to the consumeForever method.
   void stop();

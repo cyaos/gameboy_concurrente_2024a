@@ -46,8 +46,9 @@ typedef struct HttpPackage {
 
   // Methods:
 
+  /**/
   /// @brief Constructor by ommision.
-  HttpPackage() : id(0), httpResponse(socket), httpRequest(socket) {}
+  HttpPackage() : id(0), socket(), httpResponse(socket), httpRequest(socket) {}
 
   /// @brief Constructor.
   /// @param socket the socket that contains the request and response.

@@ -20,15 +20,12 @@ int HttpDispatcher::run() {
   return EXIT_SUCCESS;
 }
 
-void HttpDispatcher::consume(HttpPackage httpPackage) {
+void HttpDispatcher::consume(HttpPackage_t httpPackage) {
   // Extract the key of the web app:
-  const std::string& applicationKey = this -> extractKey(httpPackage);
-
-  const auto& itr = this -> toQueues.find(applicationKey);
-
-  if (itr != this -> toQueues.end()) {
-    // Enter the struct to the sub queue if it is found:
-    itr -> second -> enqueue(httpPackage);
+  const std::string& key = this->extractKey(httpPackage);
+  const auto& itr = this->toQueues.find(key);
+  if ( itr != this->toQueues.end() ) {
+    itr->second->enqueue(httpPackage);
   }
 }
 
@@ -53,7 +50,7 @@ std::string HttpDispatcher::extractKey(const HttpPackage& httpPackage) const {
   return applicationKey;
 }*/
 
-std::string HttpDispatcher::extractKey(const HttpPackage& httpPackage) const {
+std::string HttpDispatcher::extractKey(const HttpPackage_t& httpPackage) const {
   // uri example = /fact/?numbers=9,99,999
   std::string uri = httpPackage.httpRequest.getURI();
 

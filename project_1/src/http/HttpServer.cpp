@@ -73,6 +73,7 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       // Initiate the server socket queue:
       this -> socketQueue = new (Queue<Socket>);
+      this -> packageQueue = new (Queue<HttpPackage_t>);
       // std::cout << "Started socketQueue" << std::endl;
 
       // Initiate the Http Connection Handlers:
@@ -80,6 +81,7 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       // std::cout << "Started connection handlers" << std::endl;
 
       this->httpDispatcher = new HttpDispatcher();
+      httpDispatcher->setConsumingQueue(packageQueue);
       // std::cout << "Started dispatcher" << std::endl;
 
       // Stablish communications:
@@ -137,9 +139,10 @@ void HttpServer::initHttpConnectionHandlers() {
 
     // Set the new handler attributes:
     httpConnectionHandlers[i] -> setConsumingQueue(this -> socketQueue);
+    httpConnectionHandlers[i] -> setProducingQueue(this -> packageQueue);
     httpConnectionHandlers[i] -> setAppsQueue(this -> applications);
-    httpConnectionHandlers[i]->setHandlerNum(i);
-    httpConnectionHandlers[i]->setDispatcher(this->httpDispatcher);
+    httpConnectionHandlers[i] -> setHandlerNum(i);
+    httpConnectionHandlers[i] -> setDispatcher(this->httpDispatcher);
     httpConnectionHandlers[i] -> startThread();
   }
 }

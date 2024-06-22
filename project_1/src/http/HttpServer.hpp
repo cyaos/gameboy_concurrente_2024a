@@ -90,6 +90,7 @@ class HttpServer : public TcpServer {
 
   /// Queue of sockets pointers for the httpConnectionHandlers to consume from.
   Queue<Socket>* socketQueue;
+  Queue<HttpPackage_t>* packageQueue;
 
   /// Dispatcher object that assigns request to specific web apps according to
   /// their key/identifier.

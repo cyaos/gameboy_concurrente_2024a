@@ -19,11 +19,12 @@ int HttpConnectionHandler::run() {
 //  1.1 Version:
 void HttpConnectionHandler::consume(Socket socket) {
   // While a specific client asks for HttpRequests in the same connection:
-  HttpRequest httpRequest(socket);
-  HttpResponse httpResponse(socket);
   while (true) {
-    // Create an object that parses the HttpRequest from the received socket:
+    HttpPackage_t package;
 
+    // Create an object that parses the HttpRequest from the received socket:
+    HttpRequest httpRequest(socket);
+    HttpResponse httpResponse(socket);
     // If the request is not valid or an error happened:
     if (httpRequest.parse() == false) {
       Log::append(Log::ERROR, "request", "Invalid HTTP request received");
@@ -32,26 +33,27 @@ void HttpConnectionHandler::consume(Socket socket) {
       // close the connection yet, because the valid request may take time to
       // be processed. Just stop waiting for more requests.
       break;  // Exit consume loop.
+    } else {
+      package.httpRequest = httpRequest;
+      package.httpResponse = httpResponse;
+      package.socket = socket;
+      package.id = handlerNum;
+
+      // Give subclass a chance to respond the HTTP request:
+      // Returns a boolean indicating if the sent request was handled or not:
+      const bool handled = this -> handleHttpRequest(package);
+
+      // If subclass did not handle the request or the client used HTTP/1.0:
+      if (!handled || httpRequest.getHttpVersion() == "HTTP/1.0") {
+        Log::append(Log::ERROR, "request", "");
+
+        // The socket will not be used anymore, so close the connection:
+        socket.close();
+        break;
+      } else if (package.httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
+        this->produce(package);
+      }
     }
-    HttpPackage_t package;
-    package.httpRequest = httpRequest;
-    package.httpResponse = httpResponse;
-    package.socket = socket;
-    package.id = handlerNum;
-
-    // Give subclass a chance to respond the HTTP request:
-    // Returns a boolean indicating if the sent request was handled or not:
-    const bool handled = this -> handleHttpRequest(package);
-
-    // If subclass did not handle the request or the client used HTTP/1.0:
-    if (!handled || httpRequest.getHttpVersion() == "HTTP/1.0") {
-      Log::append(Log::ERROR, "request", "");
-
-      // The socket will not be used anymore, so close the connection:
-      socket.close();
-      break;
-    }
-
     // This version handles just one client request per connection.
   }
 }
@@ -112,8 +114,6 @@ bool HttpConnectionHandler::route(HttpPackage_t package) {
         this->httpDispatcher->getConsumingQueue()->enqueue(package);
         //llamar al sender y recibir un true
       }*/
-      this->httpDispatcher->getConsumingQueue()->enqueue(package);
-
       return true;
     }
   }
@@ -165,6 +165,7 @@ bool HttpConnectionHandler::handleHttpRequest(HttpPackage_t package) {
 
 void HttpConnectionHandler::setDispatcher(HttpDispatcher* dispatcher){
   this->httpDispatcher = dispatcher;
+
 }
 
 HttpDispatcher* HttpConnectionHandler::getDispatcher(){

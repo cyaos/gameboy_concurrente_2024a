@@ -26,7 +26,7 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   std::vector<int64_t> number;
   /// Identifies the handler
   int64_t handlerNum;
-  HttpDispatcher * httpDispatcher;
+  HttpDispatcher * httpDispatcher = nullptr;
 
   /**
    * @brief Calls consume forever to begin processing sockets in queue
@@ -66,12 +66,6 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   void consume(Socket socket) override;
 
  public:
-  /**
-   * @brief Constructor.
-   * @details Creates a new HttpHandler object.
-   * @param applications pointer where the applications are stored.
-   * @param queue where all sockets will be stored.
-   */
 
   /// @brief Sets the vector of applications.
   /// @param applications the applications vector.
@@ -86,6 +80,7 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   }
 
   void setDispatcher(HttpDispatcher* dispatcher);
+
   HttpDispatcher* getDispatcher();
 };
 
