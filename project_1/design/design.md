@@ -32,7 +32,7 @@ The new design creates a team of as many calculators as there are CPU cores
 available in the system.
 
 
-![ConcurrentWebServerDiagram](ConcurrentWebServerDiagram.svg)
+![ConcurrentWebServerDiagram](WebServerDiagram2.svg)
 
 
 ## Analysis Document:
