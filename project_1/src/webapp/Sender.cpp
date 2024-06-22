@@ -2,22 +2,37 @@
 
 #include "Sender.hpp"
 
-Sender::Sender() { this -> amountConsumed = 0; }
+Sender::Sender() {
+  // this -> amountConsumed = 0;
+  }
 
 Sender::~Sender() {}
 
-void Sender::consume(Element_t element) {
-  if (targetApp == 1) {
-    buildHtmlFact(element);
+void Sender::consume(std::vector<Element_t> result) {
+  int64_t actualID = result[0].id;
+  std::map<int64_t, HttpPackage_t>::iterator itr =
+  this->packageMap.find(actualID);
+  HttpPackage_t matchingPackage = itr->second;
+  for (size_t i = 0; i < result.size(); i++) {
+    if (matchingPackage.isFact) {
+      buildHtmlFact(result[i], matchingPackage);
+    } else {
+      buildHtmlGold(result[i], matchingPackage);
+    }
+  }
+  matchingPackage.httpResponse.send();
+  this->packageMap.erase(matchingPackage.id);
+  // if (targetApp == 1) {
+  //   buildHtmlFact(element);
 
-  } else {
-    buildHtmlGold(element);
-  }
-  amountConsumed++;
-  if (amountConsumed == element.size) {
-    httpPackage.httpResponse.send();
-    this -> amountConsumed = 0;
-  }
+  // } else {
+  //   buildHtmlGold(element);
+  // }
+  // amountConsumed++;
+  // if (amountConsumed == element.size) {
+  //   httpPackage.httpResponse.send();
+  //   this -> amountConsumed = 0;
+  // }
 }
 
 int Sender::run() {
@@ -26,9 +41,9 @@ int Sender::run() {
   return EXIT_SUCCESS;
 }
 
-void Sender::buildHtmlFact(Element_t element) {
+void Sender::buildHtmlFact(Element_t element, HttpPackage_t package) {
   // Set the headers:
-  HttpResponse& httpResponse = httpPackage.httpResponse;
+  HttpResponse& httpResponse = package.httpResponse;
   httpResponse.setHeader("Server", "AttoServer v1.1");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
 
@@ -76,7 +91,6 @@ void Sender::buildHtmlFact(Element_t element) {
     httpResponse.body() << "  <hr><p><a href=\"/fact\">Back</a></p>\n"
                         << "</html>\n";
     return;
-
   } catch (const std::exception& e) {
     // In case of error:
     std::string title = "Invalid request";
@@ -94,10 +108,10 @@ void Sender::buildHtmlFact(Element_t element) {
   }
 }
 
-void Sender::buildHtmlGold(Element_t element) {
+void Sender::buildHtmlGold(Element_t element, HttpPackage_t package) {
   int64_t sumCount, a, b, c = 0;
 
-  HttpResponse& httpResponse = httpPackage.httpResponse;
+  HttpResponse& httpResponse = package.httpResponse;
 
   // Set the headers:
   httpResponse.setHeader("Server", "AttoServer v1.1");

@@ -45,7 +45,7 @@ class HttpApp : public Consumer <HttpPackage_t> {
   //  std::vector<T*>* models;  // Solvers.
 
   // Entry queue of HttpPackages.
-  //Queue<HttpPackage>* entryQueue;
+  // Queue<HttpPackage>* entryQueue;
 
   /// Constructor:
   HttpApp() = default;

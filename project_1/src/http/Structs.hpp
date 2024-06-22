@@ -39,6 +39,7 @@
 
 typedef struct HttpPackage {
   // Attributes:
+  bool isFact;
   int64_t id;
   Socket socket;
   HttpResponse httpResponse;
@@ -63,7 +64,6 @@ typedef struct HttpPackage {
   int operator==(const HttpPackage& other) const {
     return this -> socket == other.socket;
   }
-
 } HttpPackage_t;
 
 /// @brief struct that contains the data to be processed by factCalculators.

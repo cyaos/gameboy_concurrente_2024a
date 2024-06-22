@@ -37,7 +37,12 @@ void HttpConnectionHandler::consume(Socket socket) {
       package.httpRequest = httpRequest;
       package.httpResponse = httpResponse;
       package.socket = socket;
-      package.id = handlerNum;
+      mutex.lock();
+      package.id = *ID;
+      int temp = *ID;
+      ++temp;
+      *ID = temp;
+      mutex.unlock();
 
       // Give subclass a chance to respond the HTTP request:
       // Returns a boolean indicating if the sent request was handled or not:
@@ -51,6 +56,10 @@ void HttpConnectionHandler::consume(Socket socket) {
         socket.close();
         break;
       } else if (package.httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
+        this->produce(package);
+      } else if (package.httpRequest.getURI().rfind("/goldbach/goldbach", 0)
+        == 0) {
+        package.isFact = true;
         this->produce(package);
       }
     }
@@ -163,11 +172,18 @@ bool HttpConnectionHandler::handleHttpRequest(HttpPackage_t package) {
   return this -> route(package);
 }
 
-void HttpConnectionHandler::setDispatcher(HttpDispatcher* dispatcher){
+void HttpConnectionHandler::setDispatcher(HttpDispatcher* dispatcher) {
   this->httpDispatcher = dispatcher;
-
 }
 
-HttpDispatcher* HttpConnectionHandler::getDispatcher(){
+HttpDispatcher* HttpConnectionHandler::getDispatcher() {
   return this->httpDispatcher;
+}
+
+void HttpConnectionHandler::setID(int64_t * num) {
+  this->ID = num;
+}
+
+int64_t * HttpConnectionHandler::getID() {
+  return this->ID;
 }

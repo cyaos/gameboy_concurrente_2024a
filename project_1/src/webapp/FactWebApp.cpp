@@ -54,12 +54,13 @@ void FactWebApp::start(uint64_t totalSolvers) {
     models.push_back(newModelPtr);
   }
 
-   organizer->startThread();
+  organizer->startThread();
 
-  //TODO arreglo de senders de tamano maxIDs
-  //Sender* sender = new Sender();  // consuming queue is set until some request
+  // TODO(any) arreglo de senders de tamano maxIDs
+  // Sender* sender = new Sender();  // consuming queue is set until some
+  // request
   //  is finished procesing
-  //sender->
+  // sender->
 
   for (size_t i = 0; i < this->totalSolvers; i++) {
     models[i]->startThread();
@@ -129,7 +130,7 @@ int FactWebApp::run() {
 void FactWebApp::consume(HttpPackage_t package) {
   // std::vector<int64_t> inputs =
   // getUserNumber(httpPackage.httpRequest.getURI());
-  //  TODO(any): implement the rest.
+  // TODO(any): implement the rest.
 
   // mandarle el package al sender
   uriAnalyzer.getConsumingQueue()->enqueue(package);

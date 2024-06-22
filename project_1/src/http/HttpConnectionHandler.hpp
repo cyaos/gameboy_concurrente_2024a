@@ -25,9 +25,9 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   /// Vector with the numbers inserted by the user.
   std::vector<int64_t> number;
   /// Identifies the handler
-  int64_t handlerNum;
+  int64_t * ID;
   HttpDispatcher * httpDispatcher = nullptr;
-
+  std::mutex mutex;
   /**
    * @brief Calls consume forever to begin processing sockets in queue
    * @return error or success state of operation
@@ -66,21 +66,13 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   void consume(Socket socket) override;
 
  public:
-
   /// @brief Sets the vector of applications.
   /// @param applications the applications vector.
   void setAppsQueue(std::vector<HttpApp*> applications);
 
-  void setHandlerNum(int64_t num){
-    this->handlerNum = num;
-  }
-  
-  int64_t getHandlerNum(){
-    return this->handlerNum;
-  }
-
+  void setID(int64_t * num);
+  int64_t * getID();
   void setDispatcher(HttpDispatcher* dispatcher);
-
   HttpDispatcher* getDispatcher();
 };
 

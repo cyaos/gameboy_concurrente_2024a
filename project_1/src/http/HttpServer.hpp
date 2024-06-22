@@ -95,6 +95,7 @@ class HttpServer : public TcpServer {
   /// Dispatcher object that assigns request to specific web apps according to
   /// their key/identifier.
   HttpDispatcher* httpDispatcher;
+  int64_t * idGen;
 
  public:
   /// Destructor. Singleton. Implement code in stop method instead.

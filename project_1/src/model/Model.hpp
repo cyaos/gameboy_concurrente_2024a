@@ -17,7 +17,6 @@ class Model : public Assembler<Element_t, Element_t> {
   /// pure virtual function, it gets the prime factorization or the goldbach
   /// series depending on the request.
   virtual std::vector<int64_t> handleOperation() = 0;
-  
 };
 
 #endif

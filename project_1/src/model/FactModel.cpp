@@ -11,7 +11,7 @@ int FactModel::run() {
   return EXIT_SUCCESS;
 }
 
-void FactModel::consume(Element_t element){
+void FactModel::consume(Element_t element) {
   number = element.inputNumber;
   element.result = handleOperation();
   produce(element);
