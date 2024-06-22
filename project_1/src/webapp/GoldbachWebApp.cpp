@@ -115,10 +115,10 @@ bool GoldbachWebApp::serveGoldbach(HttpRequest& httpRequest,
       HttpResponse& httpResponse) {
   (void) httpRequest;
 
-  int64_t sumCount, a, b, c = 0;
+  //int64_t sumCount, a, b, c = 0;
 
   // Set the headers:
-  httpResponse.setHeader("Server", "AttoServer v1.0");
+  httpResponse.setHeader("Server", "AttoServer v1.1");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
 
   try {
