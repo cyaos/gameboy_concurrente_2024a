@@ -4,6 +4,11 @@
 
 #include "HttpApp.hpp"
 
+HttpApp::HttpApp():
+Consumer() {
+  this->createOwnQueue();
+}
+
 void HttpApp::start(uint64_t totalSolvers) {
   (void) totalSolvers;
   // Default base class implementation, does nothing.
@@ -47,4 +52,12 @@ void HttpApp::setAppKey(std::string appKey) {
 
 std::string HttpApp::getAppKey() const {
   return this -> appKey;
+}
+
+void HttpApp::setSolvedQueue(Queue<Element_t> * solvedQueue) {
+  this->solved = solvedQueue;
+}
+
+void HttpApp::setSender(Sender * sender) {
+  this->sender = sender;
 }

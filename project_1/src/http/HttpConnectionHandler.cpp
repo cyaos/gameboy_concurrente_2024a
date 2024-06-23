@@ -6,6 +6,7 @@
 #include "HttpConnectionHandler.hpp"
 #include "Log.hpp"
 #include "NetworkAddress.hpp"
+#include "Sender.hpp"
 
 void HttpConnectionHandler::setAppsQueue(std::vector<HttpApp*> applications) {
   this -> applications = applications;
@@ -39,9 +40,7 @@ void HttpConnectionHandler::consume(Socket socket) {
       package.socket = socket;
       mutex.lock();
       package.id = *ID;
-      int temp = *ID;
-      ++temp;
-      *ID = temp;
+      (*ID)++;
       mutex.unlock();
 
       // Give subclass a chance to respond the HTTP request:
@@ -56,10 +55,12 @@ void HttpConnectionHandler::consume(Socket socket) {
         socket.close();
         break;
       } else if (package.httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
+        this->sender->addPackage(package);
         this->produce(package);
       } else if (package.httpRequest.getURI().rfind("/goldbach/goldbach", 0)
         == 0) {
         package.isFact = true;
+        this->sender->addPackage(package);
         this->produce(package);
       }
     }
@@ -186,4 +187,8 @@ void HttpConnectionHandler::setID(int64_t * num) {
 
 int64_t * HttpConnectionHandler::getID() {
   return this->ID;
+}
+
+void HttpConnectionHandler::setSender(Sender * sender) {
+  this->sender = sender;
 }

@@ -15,9 +15,9 @@
 #include "Socket.hpp"
 #include "Assembler.hpp"
 
-class Organizer : public Assembler<Element_t, std::vector<Element_t>>{  // ID and result
+class Organizer : public Assembler<Element_t, std::vector<Element_t>>{
  private:
-  //int64_t maxKey;
+  // int64_t maxKey;
   std::map<int64_t, std::vector<Element_t>> * results;
 
  public:

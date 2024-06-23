@@ -1,5 +1,6 @@
 // Copyright 2024 GameBoy
 
+#include <utility>
 #include "Organizer.hpp"
 
 // Organizer::Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey)
@@ -8,8 +9,7 @@
 // }
 
 Organizer::Organizer():
-Assembler()
-{
+Assembler() {
   results = new std::map<int64_t, std::vector<Element_t>>();
 }
 
@@ -29,7 +29,7 @@ void Organizer::consume(Element_t element) {
     Element_t defElem;
     defElem.id = -1;
     std::vector<Element_t> newVec(element.size, defElem);
-    //newVec.resize(element.size);
+    // newVec.resize(element.size);
     newVec[0] = element;
     results->insert(std::make_pair(actualID, newVec));
     itr = results->find(actualID);
@@ -41,7 +41,7 @@ void Organizer::consume(Element_t element) {
       emptys++;
     }
   }
-  if (emptys == 0){
+  if (emptys == 0) {
     produce(itr->second);
   }
 }

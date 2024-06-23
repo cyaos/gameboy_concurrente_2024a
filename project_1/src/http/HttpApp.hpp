@@ -15,6 +15,7 @@
 #include "Queue.hpp"
 #include "URIAnalyzer.hpp"
 #include "Structs.hpp"
+#include "Sender.hpp"
 
 class HttpRequest;   // Forward declaration.
 class HttpResponse;  // Forward declaration.
@@ -39,7 +40,8 @@ class HttpApp : public Consumer <HttpPackage_t> {
 
   /// ...
   URIAnalyzer uriAnalyzer;
-
+  Queue<Element_t> * solved;
+  Sender * sender;
   /// ...
   //  std::vector<Model*>* models;  // Solvers.
   //  std::vector<T*>* models;  // Solvers.
@@ -48,7 +50,8 @@ class HttpApp : public Consumer <HttpPackage_t> {
   // Queue<HttpPackage>* entryQueue;
 
   /// Constructor:
-  HttpApp() = default;
+  // HttpApp() = default;
+  HttpApp();
 
   /// Destructor:
   ~HttpApp() = default;
@@ -82,6 +85,8 @@ class HttpApp : public Consumer <HttpPackage_t> {
   void setAppKey(std::string appKey);
 
   std::string getAppKey() const;
+  void setSolvedQueue(Queue<Element_t> * solvedQueue);
+  void setSender(Sender * sender);
 };
 
 #endif  // HTTPAPP_H

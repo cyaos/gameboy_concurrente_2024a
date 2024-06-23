@@ -10,7 +10,10 @@
 #include "HttpResponse.hpp"
 #include "Log.hpp"
 #include "NetworkAddress.hpp"
+#include "Organizer.hpp"
+#include "Sender.hpp"
 #include "Socket.hpp"
+#include "FactWebApp.hpp"
 
 const char* const usage =
   "Usage: webserv [port] [handlers]\n"
@@ -64,6 +67,11 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       // Log the main thread Id:
       this -> logMainThreadId();
+      Queue<Element_t>* solved = new Queue<Element_t>();
+      this->organizer = new Organizer();
+      organizer->setConsumingQueue(solved);
+      applications[0]->setSolvedQueue(solved);
+      applications[1]->setSolvedQueue(solved);
 
       // Start all web applications:
       this -> startApps();
@@ -72,15 +80,22 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       stopApps = true;  // Web apps must be stopped at some point.
 
       // Initiate the server socket queue:
-      this -> socketQueue = new (Queue<Socket>);
-      this -> packageQueue = new (Queue<HttpPackage_t>);
+      this -> socketQueue = new Queue<Socket>();
+      this -> packageQueue = new Queue<HttpPackage_t>();
       // std::cout << "Started socketQueue" << std::endl;
-      *idGen = 0;
+      idCounter = new int64_t;
+      *idCounter = 0;
       // Initiate the Http Connection Handlers:
+      this->sender = new Sender();
       this -> initHttpConnectionHandlers();
       // std::cout << "Started connection handlers" << std::endl;
 
       this->httpDispatcher = new HttpDispatcher();
+      Queue<std::vector<Element_t>>* organized =
+      new Queue<std::vector<Element_t>>();
+      this->organizer->setProducingQueue(organized);
+      this->sender->setConsumingQueue(organized);
+
       httpDispatcher->setConsumingQueue(packageQueue);
       // std::cout << "Started dispatcher" << std::endl;
 
@@ -96,6 +111,10 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       }
 
       this -> httpDispatcher->startThread();
+      this->organizer->startThread();
+      this->sender->startThread();
+      applications[0]->startThread();
+      applications[1]->startThread();
 
       // Start waiting for connections:
       this -> listenForConnections(this -> port);  // tcpserver function.
@@ -141,8 +160,9 @@ void HttpServer::initHttpConnectionHandlers() {
     httpConnectionHandlers[i] -> setConsumingQueue(this -> socketQueue);
     httpConnectionHandlers[i] -> setProducingQueue(this -> packageQueue);
     httpConnectionHandlers[i] -> setAppsQueue(this -> applications);
-    httpConnectionHandlers[i] -> setID(idGen);
+    httpConnectionHandlers[i] -> setID(idCounter);
     httpConnectionHandlers[i] -> setDispatcher(this->httpDispatcher);
+    httpConnectionHandlers[i] -> setSender(this->sender);
     httpConnectionHandlers[i] -> startThread();
   }
 }

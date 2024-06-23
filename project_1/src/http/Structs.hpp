@@ -84,7 +84,7 @@ typedef struct Element {
   Element(int64_t id, int64_t inputNumber, int64_t order, int64_t size)
       : id(id), inputNumber(inputNumber), order(order), size(size) {}
 
-  Element() : id(0), inputNumber(0), order(0), size(0) {}
+  Element() : id(-1), inputNumber(0), order(0), size(0) {}
 
   bool operator==(const Element& other) const {
     return ((this -> id == other.id) &&

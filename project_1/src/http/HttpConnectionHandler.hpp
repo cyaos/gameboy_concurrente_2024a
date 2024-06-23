@@ -14,6 +14,7 @@
 #include "Socket.hpp"
 #include "Structs.hpp"
 #include "HttpDispatcher.hpp"
+#include "Sender.hpp"
 
 /// @brief HTTPconnection handles connections from a queue.
 
@@ -22,6 +23,7 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
  private:
   /// Chain of apps:
   std::vector<HttpApp*> applications;
+  Sender * sender;
   /// Vector with the numbers inserted by the user.
   std::vector<int64_t> number;
   /// Identifies the handler
@@ -74,6 +76,7 @@ class HttpConnectionHandler : public Assembler<Socket, HttpPackage_t> {
   int64_t * getID();
   void setDispatcher(HttpDispatcher* dispatcher);
   HttpDispatcher* getDispatcher();
+  void setSender(Sender * sender);
 };
 
 #endif  // HTTPCONNECTIONHANDLER_H

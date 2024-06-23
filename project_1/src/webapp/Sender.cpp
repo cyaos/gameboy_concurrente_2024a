@@ -199,5 +199,6 @@ void Sender::buildHtmlGold(Element_t element, HttpPackage_t package) {
 void stop() {}
 
 void Sender::addPackage(HttpPackage_t package) {
-  this->packageMap->insert(std::make_pair(package.id, package));
+  // this->packageMap->insert(std::make_pair(package.id, package));
+  this->packageMap->insert({package.id, package});
 }

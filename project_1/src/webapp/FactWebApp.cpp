@@ -31,20 +31,20 @@ void FactWebApp::start(uint64_t totalSolvers) {
 
   this->uriAnalyzer.startThread();
   // std::cout << "Started uri thread" << std::endl;
-  Queue<Element_t>* solved = new Queue<Element_t>();  // FREE
+  // Queue<Element_t>* solved = new Queue<Element_t>();  // FREE
 
   models = std::vector<FactModel*>();
 
-  Organizer* organizer = new Organizer(solved, this->totalSolvers);
+  // Organizer* organizer = new Organizer(solved, this->totalSolvers);
   // remember to delete
 
-  Queue<Element_t>** queueRegisterArray =
-      new Queue<Element_t>*[totalSolvers];  // remember to delete
+  // Queue<Element_t>** queueRegisterArray =
+  //     new Queue<Element_t>*[totalSolvers];  // remember to delete
 
-  for (size_t i = 0; i < this->totalSolvers; ++i) {
-    queueRegisterArray[i] = new Queue<Element_t>();  // remember to delete
-    organizer->registerRedirect(i, queueRegisterArray[i]);
-  }
+  // for (size_t i = 0; i < this->totalSolvers; ++i) {
+  //   queueRegisterArray[i] = new Queue<Element_t>();  // remember to delete
+  //   organizer->registerRedirect(i, queueRegisterArray[i]);
+  // }
 
   for (size_t i = 0; i < this->totalSolvers; i++) {
     // Create a new fact model pointer:
@@ -54,7 +54,7 @@ void FactWebApp::start(uint64_t totalSolvers) {
     models.push_back(newModelPtr);
   }
 
-  organizer->startThread();
+  // organizer->startThread();
 
   // TODO(any) arreglo de senders de tamano maxIDs
   // Sender* sender = new Sender();  // consuming queue is set until some
