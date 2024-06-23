@@ -19,33 +19,48 @@ GoldbachWebApp::GoldbachWebApp() {}
 GoldbachWebApp::~GoldbachWebApp() {}
 
 void GoldbachWebApp::start(uint64_t totalSolvers) {
+  // Start the production chain components:
   this -> totalSolvers = totalSolvers;
-  Queue<HttpPackage_t>* URIqueue = new Queue<HttpPackage_t>();  // FREE
 
+  Queue<HttpPackage_t>* URIqueue = new Queue<HttpPackage_t>();
   uriAnalyzer.setConsumingQueue(URIqueue);
-  Queue<Element_t>* procecedURI = new Queue<Element_t>();  // FREE
 
+  Queue<Element_t>* procecedURI = new Queue<Element_t>();
   uriAnalyzer.setProducingQueue(procecedURI);
-  this -> uriAnalyzer.startThread();
 
-  Queue<Element_t>* solved = new Queue<Element_t>();  // FREE
-  models = std::vector<GoldbachModel*>();
+  this -> uriAnalyzer.startThread();
+  // std::cout << "Started uri thread" << std::endl;
+
+  //  Queue<Element_t>* solved = new Queue<Element_t>();
+
+  this -> models = std::vector<GoldbachModel*>();
 
   for (size_t i = 0; i < this -> totalSolvers; i++) {
     // Create a new fact model pointer:
     GoldbachModel* newModelPtr = new GoldbachModel();
-    newModelPtr->setConsumingQueue(procecedURI);
-    newModelPtr->setProducingQueue(solved);
+    newModelPtr -> setConsumingQueue(this -> procecedURIQueue);
+    newModelPtr -> setProducingQueue(this -> solvedQueue);
     models.push_back(newModelPtr);
   }
 
   for (size_t i = 0; i < this -> totalSolvers; i++) {
-    models[i]->startThread();
+    models[i] -> startThread();
+    // std::cout << "Started model thread" << std::endl;
   }
 }
 
 void GoldbachWebApp::stop() {
-  // TODO(you): Stop producers, consumers, assemblers...
+  // Stop the production chain components:
+  delete this -> URIqueue;
+  delete this -> procecedURIQueue;
+
+  //  delete this -> solvedQueue;
+  //  delete this -> organizer;
+
+  // Delete the models:
+  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
+    delete this -> models[i];
+  }
 }
 
 bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,

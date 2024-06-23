@@ -13,29 +13,29 @@
 #include "Sender.hpp"
 #include "Organizer.hpp"
 #include "Structs.hpp"
-//   #include "HttpRequest.hpp"
-//   #include "HttpResponse.hpp"
 
 FactWebApp::FactWebApp() {}
 
 FactWebApp::~FactWebApp() {}
 
 void FactWebApp::start(uint64_t totalSolvers) {
-  this->totalSolvers = totalSolvers;
+  // Start the production chain components:
+  this -> totalSolvers = totalSolvers;
 
-  Queue<HttpPackage_t>* URIqueue = new Queue<HttpPackage_t>();  // FREE
-  uriAnalyzer.setConsumingQueue(URIqueue);
+  this -> URIqueue = new Queue<HttpPackage_t>();
+  this -> uriAnalyzer.setConsumingQueue(this -> URIqueue);
 
-  Queue<Element_t>* procecedURI = new Queue<Element_t>();  // FREE
-  uriAnalyzer.setProducingQueue(procecedURI);
+  this -> procecedURIQueue = new Queue<Element_t>();
+  uriAnalyzer.setProducingQueue(this -> procecedURIQueue);
 
-  this->uriAnalyzer.startThread();
+  this -> uriAnalyzer.startThread();
   // std::cout << "Started uri thread" << std::endl;
-  // Queue<Element_t>* solved = new Queue<Element_t>();  // FREE
 
-  models = std::vector<FactModel*>();
+  // Queue<Element_t>* solvedQueue = new Queue<Element_t>();
 
-  // Organizer* organizer = new Organizer(solved, this->totalSolvers);
+  this -> models = std::vector<FactModel*>();
+
+  // Organizer* organizer = new Organizer(solved, this -> totalSolvers);
   // remember to delete
 
   // Queue<Element_t>** queueRegisterArray =
@@ -46,15 +46,18 @@ void FactWebApp::start(uint64_t totalSolvers) {
   //   organizer->registerRedirect(i, queueRegisterArray[i]);
   // }
 
-  for (size_t i = 0; i < this->totalSolvers; i++) {
+  for (size_t i = 0; i < this -> totalSolvers; i++) {
     // Create a new fact model pointer:
     FactModel* newModelPtr = new FactModel();
-    newModelPtr->setConsumingQueue(procecedURI);
-    newModelPtr->setProducingQueue(solved);
+    newModelPtr -> setConsumingQueue(this -> procecedURIQueue);
+    newModelPtr -> setProducingQueue(this -> solvedQueue);
     models.push_back(newModelPtr);
+
+    //  this -> models[i] -> startThread();  // NEW
+    //  std::cout << "Started model thread" << std::endl;
   }
 
-  // organizer->startThread();
+  // this -> organizer -> startThread();
 
   // TODO(any) arreglo de senders de tamano maxIDs
   // Sender* sender = new Sender();  // consuming queue is set until some
@@ -62,14 +65,24 @@ void FactWebApp::start(uint64_t totalSolvers) {
   //  is finished procesing
   // sender->
 
-  for (size_t i = 0; i < this->totalSolvers; i++) {
-    models[i]->startThread();
+  for (size_t i = 0; i < this -> totalSolvers; i++) {
+    this -> models[i] -> startThread();
     // std::cout << "Started model thread" << std::endl;
   }
 }
 
 void FactWebApp::stop() {
-  // TODO(you): Stop producers, consumers, assemblers...
+  // Stop the production chain components:
+  delete this -> URIqueue;
+  delete this -> procecedURIQueue;
+
+  //  delete this -> solvedQueue;
+  //  delete this -> organizer;
+
+  // Delete the models:
+  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
+    delete this -> models[i];
+  }
 }
 
 /*bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
@@ -101,16 +114,16 @@ void FactWebApp::stop() {
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
                                    HttpResponse& httpResponse, bool dispatch) {
-  (void)dispatch;
+  (void) dispatch;
 
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
-    return this->serveHomepage(httpRequest, httpResponse);
+    return this -> serveHomepage(httpRequest, httpResponse);
   }
 
   // If the request starts with "/" it shows the main home page
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
-    return this->overallHomePage(httpRequest, httpResponse);
+    return this -> overallHomePage(httpRequest, httpResponse);
   }
 
   // If the request starts with "fact/" is for this web app:
@@ -123,7 +136,7 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
 }
 
 int FactWebApp::run() {
-  this->consumeForever();
+  this -> consumeForever();
   return EXIT_SUCCESS;
 }
 
@@ -133,12 +146,12 @@ void FactWebApp::consume(HttpPackage_t package) {
   // TODO(any): implement the rest.
 
   // mandarle el package al sender
-  uriAnalyzer.getConsumingQueue()->enqueue(package);
+  uriAnalyzer.getConsumingQueue() -> enqueue(package);
 }
 
 bool FactWebApp::serveHomepage(HttpRequest& httpRequest,
                                HttpResponse& httpResponse) {
-  (void)httpRequest;
+  (void) httpRequest;
 
   // Set HTTP response metadata (headers):
   httpResponse.setHeader("Server", "AttoServer v1.1");
@@ -179,7 +192,7 @@ std::vector<int64_t> FactWebApp::getUserNumber(const std::string& URI) {
 
   // Goes over all the matches and store them in a vector:
   for (; it != end; ++it) {
-    std::string matchStr = it->str();
+    std::string matchStr = it -> str();
     int64_t number = std::stoll(matchStr);
     numberVec.push_back(number);
   }
@@ -270,5 +283,6 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest,
 
     // return httpResponse.send();
   }
+
   return httpResponse.send();
 }

@@ -35,19 +35,16 @@ class HttpApp : public Consumer <HttpPackage_t> {
   /// Unique identifier for each WebApp.
   std::string appKey;
 
-  /// ...
   uint64_t totalSolvers;
 
-  /// ...
   URIAnalyzer uriAnalyzer;
-  Queue<Element_t> * solved;
-  Sender * sender;
-  /// ...
-  //  std::vector<Model*>* models;  // Solvers.
-  //  std::vector<T*>* models;  // Solvers.
 
-  // Entry queue of HttpPackages.
-  // Queue<HttpPackage>* entryQueue;
+  Sender* sender;
+
+  // Queues:
+  Queue<HttpPackage_t>* URIqueue;
+  Queue<Element_t>* solvedQueue;
+  Queue<Element_t>* procecedURIQueue;
 
   /// Constructor:
   // HttpApp() = default;

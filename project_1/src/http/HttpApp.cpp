@@ -6,7 +6,7 @@
 
 HttpApp::HttpApp():
 Consumer() {
-  this->createOwnQueue();
+  this -> createOwnQueue();
 }
 
 void HttpApp::start(uint64_t totalSolvers) {
@@ -54,10 +54,10 @@ std::string HttpApp::getAppKey() const {
   return this -> appKey;
 }
 
-void HttpApp::setSolvedQueue(Queue<Element_t> * solvedQueue) {
-  this->solved = solvedQueue;
+void HttpApp::setSolvedQueue(Queue<Element_t>* solvedQueue) {
+  this -> solvedQueue = solvedQueue;
 }
 
-void HttpApp::setSender(Sender * sender) {
-  this->sender = sender;
+void HttpApp::setSender(Sender* sender) {
+  this -> sender = sender;
 }
