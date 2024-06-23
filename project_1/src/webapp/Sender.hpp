@@ -20,7 +20,7 @@ class Sender : public Consumer<std::vector<Element_t>> {
   // size_t amountConsumed;
   // HttpPackage_t httpPackage;
   // int64_t targetApp;
-  std::map<int64_t, HttpPackage_t> packageMap;
+  std::map<int64_t, HttpPackage_t> * packageMap;
 
  public:
   /// @brief Constructor. queue and httpPackage are set manually later on.
@@ -64,5 +64,6 @@ class Sender : public Consumer<std::vector<Element_t>> {
 
   /// @brief Sends a stop condition to the consumeForever method.
   void stop();
+  void addPackage(HttpPackage_t package);
 };
 #endif

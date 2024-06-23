@@ -2,8 +2,9 @@
 
 #include "Sender.hpp"
 
-Sender::Sender() {
-  // this -> amountConsumed = 0;
+Sender::Sender():
+  Consumer() {
+  packageMap = new std::map<int64_t, HttpPackage_t>();
   }
 
 Sender::~Sender() {}
@@ -11,7 +12,7 @@ Sender::~Sender() {}
 void Sender::consume(std::vector<Element_t> result) {
   int64_t actualID = result[0].id;
   std::map<int64_t, HttpPackage_t>::iterator itr =
-  this->packageMap.find(actualID);
+  this->packageMap->find(actualID);
   HttpPackage_t matchingPackage = itr->second;
   for (size_t i = 0; i < result.size(); i++) {
     if (matchingPackage.isFact) {
@@ -21,7 +22,7 @@ void Sender::consume(std::vector<Element_t> result) {
     }
   }
   matchingPackage.httpResponse.send();
-  this->packageMap.erase(matchingPackage.id);
+  this->packageMap->erase(matchingPackage.id);
   // if (targetApp == 1) {
   //   buildHtmlFact(element);
 
@@ -196,3 +197,7 @@ void Sender::buildHtmlGold(Element_t element, HttpPackage_t package) {
 }
 
 void stop() {}
+
+void Sender::addPackage(HttpPackage_t package) {
+  this->packageMap->insert(std::make_pair(package.id, package));
+}

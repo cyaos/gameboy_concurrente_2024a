@@ -4,6 +4,8 @@
 #define ORGANIZER_HPP
 
 #include <iostream>
+#include <vector>
+#include <map>
 
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
@@ -11,16 +13,18 @@
 #include "Dispatcher.hpp"
 #include "Queue.hpp"
 #include "Socket.hpp"
+#include "Assembler.hpp"
 
-class Organizer : public Dispatcher<std::int64_t, Element_t> {  // ID and result
+class Organizer : public Assembler<Element_t, std::vector<Element_t>>{  // ID and result
  private:
-  int64_t maxKey;
+  //int64_t maxKey;
+  std::map<int64_t, std::vector<Element_t>> * results;
 
  public:
   /// @brief Constructor. Receives the consuming queue and the maximum amount
   /// of keys.
-  Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey);
-
+  // Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey);
+  Organizer();
   /// @brief Destructor.
   ~Organizer();
 
@@ -38,7 +42,7 @@ class Organizer : public Dispatcher<std::int64_t, Element_t> {  // ID and result
   /// from calculators.
   /// @param element Contains the element with information on the response.
   /// @return int with the ID of the package.
-  std::int64_t extractKey(const Element_t& element) const override;
+  // std::int64_t extractKey(const Element_t& element) const override;
 
   /// @brief Sends a stop condition to the consumeForever method.
   void stop();
