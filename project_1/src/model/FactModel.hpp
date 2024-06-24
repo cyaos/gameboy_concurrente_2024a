@@ -23,12 +23,11 @@ class FactModel : public Model {
   std::vector<int64_t> powers;
 
  public:
-  /// @brief constructor
-  FactModel():
-  Model() {}
-  /// @brief destructor
-  ~FactModel() {
-  }
+  /// @brief Constructor.
+  FactModel(): Model() {}
+
+  /// @brief Destructor.
+  ~FactModel() {}
 
  public:
   /// @brief checks if a number is prime or composite
@@ -49,7 +48,11 @@ class FactModel : public Model {
   /// @return a vector with the factors and their powers if the prime
   /// factorization was succesfull, an empty vector otherwise
   std::vector<int64_t> handleOperation() override;
+
+  ///
   int run() override;
+
+  ///
   void consume(Element_t element) override;
 
  private:

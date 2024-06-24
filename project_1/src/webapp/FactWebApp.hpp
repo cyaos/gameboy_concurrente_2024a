@@ -38,14 +38,15 @@ class FactWebApp : public HttpApp {
   /// clean up and finish as well.
   void stop() override;
 
-  /// @brief read the number(s) inserted by the user and store them in a
-  /// vector
-  /// @param httpRequest server request
-  /// @param httpResponse server response
-  /// @return the vector with the numbers
+  /// @brief Read the number(s) inserted by the user and store them in a
+  /// vector.
+  /// @param httpRequest Server request.
+  /// @param httpResponse Server response.
+  /// @return Cector with the user numbers.
   std::vector<int64_t> getUserNumber(const std::string& URI) override;
 
-  /// ...
+  /// @brief Call the consume forever method.
+  /// @return Exit success.
   int run() override;
 
   /// @brief Consumes the given HttpPackage.

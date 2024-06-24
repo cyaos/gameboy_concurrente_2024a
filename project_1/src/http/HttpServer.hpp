@@ -94,12 +94,18 @@ class HttpServer : public TcpServer {
   Queue<Socket>* socketQueue;
   Queue<HttpPackage_t>* packageQueue;
 
+  ///
+  Queue<Element_t>* solvedQueue;
+
+  ///
+  Queue<std::vector<Element_t>>* organizedQueue;
+
   /// Dispatcher object that assigns request to specific web apps according to
   /// their key/identifier.
   HttpDispatcher* httpDispatcher;
   Organizer* organizer;
   Sender* sender;
-  int64_t * idCounter;
+  int64_t* idCounter;
 
  public:
   /// Destructor. Singleton. Implement code in stop method instead.

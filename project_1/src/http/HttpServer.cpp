@@ -67,11 +67,14 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       // Log the main thread Id:
       this -> logMainThreadId();
-      Queue<Element_t>* solved = new Queue<Element_t>();
-      this->organizer = new Organizer();
-      organizer->setConsumingQueue(solved);
-      applications[0]->setSolvedQueue(solved);
-      applications[1]->setSolvedQueue(solved);
+
+      this -> solvedQueue = new Queue<Element_t>();
+
+      this -> organizer = new Organizer();
+
+      this -> organizer -> setConsumingQueue(this -> solvedQueue);
+      this -> applications[0] -> setSolvedQueue(this -> solvedQueue);
+      this -> applications[1] -> setSolvedQueue(this -> solvedQueue);
 
       // Start all web applications:
       this -> startApps();
@@ -81,40 +84,40 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 
       // Initiate the server socket queue:
       this -> socketQueue = new Queue<Socket>();
+
       this -> packageQueue = new Queue<HttpPackage_t>();
       // std::cout << "Started socketQueue" << std::endl;
-      idCounter = new int64_t;
+
+      this -> idCounter = new int64_t;
       *idCounter = 0;
-      // Initiate the Http Connection Handlers:
-      this->sender = new Sender();
+
+      this -> sender = new Sender();
       this -> initHttpConnectionHandlers();
-      // std::cout << "Started connection handlers" << std::endl;
+      // std::cout << "Started Http Connection Handlers" << std::endl;
 
-      this->httpDispatcher = new HttpDispatcher();
-      Queue<std::vector<Element_t>>* organized =
-      new Queue<std::vector<Element_t>>();
-      this->organizer->setProducingQueue(organized);
-      this->sender->setConsumingQueue(organized);
+      this -> httpDispatcher = new HttpDispatcher();
 
-      httpDispatcher->setConsumingQueue(packageQueue);
+      this -> organizedQueue = new Queue<std::vector<Element_t>>();
+
+      this -> organizer -> setProducingQueue(this -> organizedQueue);
+      this -> sender -> setConsumingQueue(this -> organizedQueue);
+
+      this -> httpDispatcher -> setConsumingQueue(this -> packageQueue);
       // std::cout << "Started dispatcher" << std::endl;
 
       // Stablish communications:
       for (uint64_t i = 0; i < this -> applications.size(); i++) {
-        /*
-        this -> httpDispatcher.registerRedirect(applications[i] -> getAppKey(),
-                                        applications[i] -> getConsumingQueue());
-        */
-        Queue<HttpPackage_t>* toQueue = applications[i]->getConsumingQueue();
+        Queue<HttpPackage_t>* toQueue = applications[i] -> getConsumingQueue();
         this->httpDispatcher->registerRedirect(applications[i] -> getAppKey(),
                                                 toQueue);
       }
 
-      this -> httpDispatcher->startThread();
-      this->organizer->startThread();
-      this->sender->startThread();
-      applications[0]->startThread();
-      applications[1]->startThread();
+      this -> httpDispatcher -> startThread();
+      this -> organizer -> startThread();
+      this -> sender -> startThread();
+
+      this -> applications[0] -> startThread();
+      this -> applications[1] -> startThread();
 
       // Start waiting for connections:
       this -> listenForConnections(this -> port);  // tcpserver function.
@@ -151,18 +154,19 @@ int64_t HttpServer::run(int argc, char* argv[]) {
 }
 
 void HttpServer::initHttpConnectionHandlers() {
-  httpConnectionHandlers.reserve(maxConnections);
+  httpConnectionHandlers.reserve(this -> maxConnections);
   // Create all Http Connection Handlers threads:
   for (uint64_t i = 0; i < this -> maxConnections; i++) {
-    httpConnectionHandlers.push_back(new HttpConnectionHandler);
+    this -> httpConnectionHandlers.push_back(new HttpConnectionHandler);
 
     // Set the new handler attributes:
-    httpConnectionHandlers[i] -> setConsumingQueue(this -> socketQueue);
+    httpConnectionHandlers[i]-> setConsumingQueue(this -> socketQueue);
     httpConnectionHandlers[i] -> setProducingQueue(this -> packageQueue);
     httpConnectionHandlers[i] -> setAppsQueue(this -> applications);
-    httpConnectionHandlers[i] -> setID(idCounter);
-    httpConnectionHandlers[i] -> setDispatcher(this->httpDispatcher);
-    httpConnectionHandlers[i] -> setSender(this->sender);
+    httpConnectionHandlers[i] -> setID(this -> idCounter);
+    httpConnectionHandlers[i] -> setDispatcher(this -> httpDispatcher);
+    httpConnectionHandlers[i] -> setSender(this -> sender);
+
     httpConnectionHandlers[i] -> startThread();
   }
 }
@@ -186,22 +190,35 @@ void HttpServer::finalize() {
   // Send stop conditions to end the consuming loop:
   for (size_t i = 0; i < this -> maxConnections; i++) {
     Socket emptySocket;  // Stop condition.
-    socketQueue -> enqueue(emptySocket);  // Push an empty socket.
+    this -> socketQueue -> enqueue(emptySocket);  // Push an empty socket.
   }
 
   // Wait to finish (join execution threads):
   for (size_t i = 0; i < this -> maxConnections; i++) {
-    httpConnectionHandlers[i] -> waitToFinish();  // Join secondary thread.
+    this -> httpConnectionHandlers[i] -> waitToFinish();  // Join threads.
   }
 
   // Free Http Connection Handlers pointers:
   for (size_t i = 0; i < this -> maxConnections; i++) {
-    delete httpConnectionHandlers[i];  // Free allocated memory.
+    delete this -> httpConnectionHandlers[i];  // Free allocated memory.
   }
 
-  this -> httpDispatcher->stop();
+  // Stop threads:
+  this -> httpDispatcher -> stop();
+  this -> organizer -> waitToFinish();
+  this -> sender -> waitToFinish();
 
-  delete socketQueue;
+  // Free instance pointers:
+  delete this -> httpDispatcher;
+  delete this -> organizer;
+  delete this -> sender;
+  delete this -> idCounter;
+
+  // Free queue pointers:
+  delete this -> socketQueue;
+  delete this -> packageQueue;
+  delete this -> solvedQueue;
+  delete this -> organizedQueue;
 }
 
 void HttpServer::stop() {
