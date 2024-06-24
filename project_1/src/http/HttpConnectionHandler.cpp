@@ -55,11 +55,11 @@ void HttpConnectionHandler::consume(Socket socket) {
         socket.close();
         break;
       } else if (package.httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
+        package.isFact = true;
         this->sender->addPackage(package);
         this->produce(package);
       } else if (package.httpRequest.getURI().rfind("/goldbach/goldbach", 0)
         == 0) {
-        package.isFact = true;
         this->sender->addPackage(package);
         this->produce(package);
       }
