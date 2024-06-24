@@ -91,7 +91,7 @@ bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
 
   // If the request starts with "goldbach/" is for this web app:
   if (httpRequest.getURI().rfind("/goldbach/goldbach", 0) == 0) {
-    return this -> serveGoldbach(httpRequest, httpResponse);
+    return true;
   }
 
   // If the request starts with "/" it shows the main home page
@@ -108,8 +108,10 @@ int GoldbachWebApp::run() {
   return EXIT_SUCCESS;
 }
 
-void GoldbachWebApp::consume(HttpPackage httpPackage) {
-  std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
+void GoldbachWebApp::consume(HttpPackage packageb ) {
+  //std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
+    uriAnalyzer.getConsumingQueue() -> enqueue(package);
+
   // TODO(any): implement the rest.
 }
 
