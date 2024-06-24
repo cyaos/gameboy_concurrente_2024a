@@ -60,6 +60,7 @@ void HttpConnectionHandler::consume(Socket socket) {
         this->produce(package);
       } else if (package.httpRequest.getURI().rfind("/goldbach/goldbach", 0)
         == 0) {
+        package.isFact = false;
         this->sender->addPackage(package);
         this->produce(package);
       }

@@ -108,7 +108,7 @@ int GoldbachWebApp::run() {
   return EXIT_SUCCESS;
 }
 
-void GoldbachWebApp::consume(HttpPackage packageb ) {
+void GoldbachWebApp::consume(HttpPackage_t package) {
   //std::vector<int64_t> inputs = getUserNumber(httpPackage.httpRequest.getURI());
     uriAnalyzer.getConsumingQueue() -> enqueue(package);
 
