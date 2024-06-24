@@ -30,7 +30,7 @@ void Organizer::consume(Element_t element) {
     defElem.id = -1;
     std::vector<Element_t> newVec(element.size, defElem);
     // newVec.resize(element.size);
-    newVec[0] = element;
+    newVec[element.order] = element;
     results->insert(std::make_pair(actualID, newVec));
     itr = results->find(actualID);
   }
