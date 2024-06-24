@@ -26,12 +26,10 @@ void FactWebApp::start(uint64_t totalSolvers) {
   this -> uriAnalyzer.setConsumingQueue(this -> URIqueue);
 
   this -> procecedURIQueue = new Queue<Element_t>();
-  uriAnalyzer.setProducingQueue(this -> procecedURIQueue);
+  this -> uriAnalyzer.setProducingQueue(this -> procecedURIQueue);
 
   this -> uriAnalyzer.startThread();
   // std::cout << "Started uri thread" << std::endl;
-
-  // Queue<Element_t>* solvedQueue = new Queue<Element_t>();
 
   this -> models = std::vector<FactModel*>();
 
@@ -52,9 +50,6 @@ void FactWebApp::start(uint64_t totalSolvers) {
     newModelPtr -> setConsumingQueue(this -> procecedURIQueue);
     newModelPtr -> setProducingQueue(this -> solvedQueue);
     models.push_back(newModelPtr);
-
-    //  this -> models[i] -> startThread();  // NEW
-    //  std::cout << "Started model thread" << std::endl;
   }
 
   // this -> organizer -> startThread();

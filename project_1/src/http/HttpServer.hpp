@@ -83,7 +83,7 @@ class HttpServer : public TcpServer {
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
 
-  /// ...
+  /// Vector of Http Connection Handlers.
   std::vector<HttpConnectionHandler*> httpConnectionHandlers;
 
   /// Max ammount of HttpConnectionHandlers the web server can manage

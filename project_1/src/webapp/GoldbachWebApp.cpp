@@ -22,18 +22,27 @@ void GoldbachWebApp::start(uint64_t totalSolvers) {
   // Start the production chain components:
   this -> totalSolvers = totalSolvers;
 
-  Queue<HttpPackage_t>* URIqueue = new Queue<HttpPackage_t>();
-  uriAnalyzer.setConsumingQueue(URIqueue);
+  this -> URIqueue = new Queue<HttpPackage_t>();
+  this -> uriAnalyzer.setConsumingQueue(this -> URIqueue);
 
-  Queue<Element_t>* procecedURI = new Queue<Element_t>();
-  uriAnalyzer.setProducingQueue(procecedURI);
+  this -> procecedURIQueue = new Queue<Element_t>();
+  this -> uriAnalyzer.setProducingQueue(this -> procecedURIQueue);
 
   this -> uriAnalyzer.startThread();
   // std::cout << "Started uri thread" << std::endl;
 
-  //  Queue<Element_t>* solved = new Queue<Element_t>();
-
   this -> models = std::vector<GoldbachModel*>();
+
+  // Organizer* organizer = new Organizer(solved, this -> totalSolvers);
+  // remember to delete
+
+  // Queue<Element_t>** queueRegisterArray =
+  //     new Queue<Element_t>*[totalSolvers];  // remember to delete
+
+  // for (size_t i = 0; i < this->totalSolvers; ++i) {
+  //   queueRegisterArray[i] = new Queue<Element_t>();  // remember to delete
+  //   organizer->registerRedirect(i, queueRegisterArray[i]);
+  // }
 
   for (size_t i = 0; i < this -> totalSolvers; i++) {
     // Create a new fact model pointer:
@@ -43,8 +52,16 @@ void GoldbachWebApp::start(uint64_t totalSolvers) {
     models.push_back(newModelPtr);
   }
 
+  // this -> organizer -> startThread();
+
+  // TODO(any) arreglo de senders de tamano maxIDs
+  // Sender* sender = new Sender();  // consuming queue is set until some
+  // request
+  //  is finished procesing
+  // sender->
+
   for (size_t i = 0; i < this -> totalSolvers; i++) {
-    models[i] -> startThread();
+    this -> models[i] -> startThread();
     // std::cout << "Started model thread" << std::endl;
   }
 }
