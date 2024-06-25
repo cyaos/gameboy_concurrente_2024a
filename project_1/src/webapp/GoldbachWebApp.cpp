@@ -46,69 +46,11 @@ void GoldbachWebApp::start(uint64_t totalSolvers) {
   }
 }
 
-/*void GoldbachWebApp::stop() {
-  // Stop the production chain components:
-<<<<<<< HEAD
-  delete this -> URIqueue;
-  delete this -> procecedURIQueue;
-
-  this -> uriAnalyzer.waitToFinish();
-
-  // Wait threads:
-  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> waitToFinish();
-  }
-
-=======
-  Element_t stopModels;
-  //delete this -> URIqueue;
-  //delete this -> procecedURIQueue;
->>>>>>> c5e22dcc97ea18da9977926a90e16425d3674125
-  // Delete the models:
-
-  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this->models[i] -> getConsumingQueue() -> enqueue(stopModels);
-
-  }  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i]-> waitToFinish();
-
-    delete this -> models[i];
-  }
-}*/
-
-/*
-void GoldbachWebApp::stop() {
-  HttpPackage_t stopURI;  // Stop condition of URI.
-  this -> uriAnalyzer.getConsumingQueue() -> enqueue(stopURI);
-  this -> uriAnalyzer.waitToFinish();
-
-  // Wait threads:
-  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> waitToFinish();
-  }
-
-  Element_t stopModels;  // Stop the production chain components.
-
-  // Delete the models:
-
-  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> getConsumingQueue() -> enqueue(stopModels);
-
-  }
-
-  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> waitToFinish();
-    delete this -> models[i];
-  }
-
-  delete this -> URIqueue;
-  delete this -> procecedURIQueue;
-}*/
-
 void GoldbachWebApp::stop() {
   HttpPackage_t stopURI;
 
   this -> uriAnalyzer.getConsumingQueue() -> enqueue(stopURI);
+  this -> uriAnalyzer.waitToFinish();
 
   // Stop the production chain components:
   Element_t stopModels;
