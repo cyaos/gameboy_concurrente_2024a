@@ -193,27 +193,50 @@ void HttpServer::finalize() {
     this -> httpConnectionHandlers[i] -> waitToFinish();  // Join threads.
   }
 
+  std::cout << "Hola 1\n";
+
   // Free Http Connection Handlers pointers:
   for (size_t i = 0; i < this -> maxConnections; i++) {
     delete this -> httpConnectionHandlers[i];  // Free allocated memory.
   }
 
+  std::cout << "Hola 2\n";
+
   // Stop threads:
   this -> httpDispatcher -> stop();
+  std::cout << "Hola 3\n";
+
+  Element_t organizerStop;
+  this -> organizer -> getConsumingQueue() -> enqueue(organizerStop);
   this -> organizer -> waitToFinish();
+  std::cout << "Hola 4\n";
+
+  std::vector<Element_t> senderStop;
+  this -> sender -> getConsumingQueue() -> enqueue(senderStop);
   this -> sender -> waitToFinish();
+  std::cout << "Hola 5\n";
 
   // Free instance pointers:
   delete this -> httpDispatcher;
+  std::cout << "Hola 6\n";
   delete this -> organizer;
+  std::cout << "Hola 7\n";
   delete this -> sender;
+  std::cout << "Hola 8\n";
   delete this -> idCounter;
+  std::cout << "Hola 9\n";
 
   // Free queue pointers:
   delete this -> socketQueue;
+  std::cout << "Hola 10\n";
   delete this -> packageQueue;
+  std::cout << "Hola 11\n";
   delete this -> solvedQueue;
+  std::cout << "Hola 12\n";
   delete this -> organizedQueue;
+  std::cout << "Hola 13\n";
+
+  std::cout << "Hola A\n";
 }
 
 void HttpServer::stop() {
