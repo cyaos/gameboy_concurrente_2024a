@@ -159,14 +159,69 @@ incremented, like the total of requests per connection (`--num-call`) or the rat
 of requests per minute (`--rate`).
 
 
+```
+# Running the program with 4 threads:
+./bin/project_1 8080 4
+```
+
+
+`Httperf` parameters:
+
+```
+httperf --server localhost --port 8080 --uri /fact/fact?number=123+456+789+152 --num-conns 600 --rate 100 --num-call 3 --timeout 1
+```
+
+
 ## Phase 1.1 Results:
 
-...
+```
+Total: connections 600 requests 1800 replies 1800 test-duration 5.991 s
+
+Connection rate: 100.1 conn/s (10.0 ms/conn, <=1 concurrent connections)
+Connection time [ms]: min 0.8 avg 1.1 max 8.4 median 1.5 stddev 0.4
+Connection time [ms]: connect 0.0
+Connection length [replies/conn]: 3.000
+
+Request rate: 300.4 req/s (3.3 ms/req)
+Request size [B]: 94.0
+
+Reply rate [replies/s]: min 300.0 avg 300.0 max 300.0 stddev 0.0 (1 samples)
+Reply time [ms]: response 0.4 transfer 0.0
+Reply size [B]: header 104.0 content 1263.0 footer 0.0 (total 1367.0)
+Reply status: 1xx=0 2xx=1800 3xx=0 4xx=0 5xx=0
+
+CPU time [s]: user 1.63 system 4.36 (user 27.1% system 72.8% total 99.9%)
+Net I/O: 428.6 KB/s (3.5*10^6 bps)
+
+Errors: total 0 client-timo 0 socket-timo 0 connrefused 0 connreset 0
+Errors: fd-unavail 0 addrunavail 0 ftab-full 0 other 0
+```
 
 
 ## Phase 1.2 Results:
 
-...
+```
+Total: connections 600 requests 1800 replies 1800 test-duration 5.992 s
+
+Connection rate: 100.1 conn/s (10.0 ms/conn, <=2 concurrent connections)
+Connection time [ms]: min 1.1 avg 1.7 max 17.7 median 1.5 stddev 1.0
+Connection time [ms]: connect 0.0
+Connection length [replies/conn]: 3.000
+
+Request rate: 300.4 req/s (3.3 ms/req)
+Request size [B]: 94.0
+
+Reply rate [replies/s]: min 300.0 avg 300.0 max 300.0 stddev 0.0 (1 samples)
+Reply time [ms]: response 0.6 transfer 0.0
+Reply size [B]: header 50.0 content 1263.0 footer 0.0 (total 1313.0)
+Reply status: 1xx=0 2xx=1800 3xx=0 4xx=0 5xx=0
+
+CPU time [s]: user 1.59 system 4.40 (user 26.5% system 73.5% total 99.9%)
+Net I/O: 412.8 KB/s (3.4*10^6 bps)
+
+Errors: total 0 client-timo 0 socket-timo 0 connrefused 0 connreset 0
+Errors: fd-unavail 0 addrunavail 0 ftab-full 0 other 0
+```
 
 
 # Credits:
