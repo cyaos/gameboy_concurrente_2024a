@@ -57,4 +57,9 @@ Organizer::~Organizer() {
     delete this -> getConsumingQueue();
     this -> setConsumingQueue(nullptr);
   }
+  if (this-> results) {
+    results->clear();
+    delete results;
+
+  }
 }

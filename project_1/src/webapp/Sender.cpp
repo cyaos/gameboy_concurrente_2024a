@@ -7,7 +7,12 @@ Sender::Sender():
   this->packageMap = new std::map<int64_t, HttpPackage_t>();
   }
 
-Sender::~Sender() {}
+Sender::~Sender() {
+  if (this->packageMap) {
+    packageMap->clear();
+    delete packageMap;
+  }
+}
 
 void Sender::consume(std::vector<Element_t> result) {
   // ID of the consumed vector, all the elements have the same ID
@@ -31,7 +36,7 @@ void Sender::consume(std::vector<Element_t> result) {
 }
 
 int Sender::run() {
-  this -> consumeForever();
+  this->consumeForever();
 
   return EXIT_SUCCESS;
 }

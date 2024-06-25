@@ -18,7 +18,7 @@ abstracting its componentes like producers, consumers and assemblers to mention
 a few. More information about this topic can be found in the next section.
 
 
-## Concurrent Design:
+## Phase 1.2 Design:
 
 The goal of phase `1.2` is to modify the design implememted in phase `1.1` in order
 to prevent the program from making aggressive and unbalanced consumption of the
@@ -33,6 +33,11 @@ available in the system.
 
 
 ![ConcurrentWebServerDiagram](WebServerDiagram2.svg)
+
+
+## MPI Design:
+
+![MPI Design](ServidorWeb_MPI.svg)
 
 
 ## Analysis Document:

@@ -9,7 +9,6 @@ HttpDispatcher::HttpDispatcher() {
 HttpDispatcher::~HttpDispatcher() {
   // Deletes the consumingQueue and turns it into a nullptr:
   if (this -> getConsumingQueue()) {
-    delete this -> getConsumingQueue();
     this -> setConsumingQueue(nullptr);
   }
 }
