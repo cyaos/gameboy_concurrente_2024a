@@ -2,19 +2,23 @@
 
 #include "Sender.hpp"
 
-Sender::Sender():
-  Consumer() {
+Sender::Sender() : Consumer() {
   packageMap = new std::map<int64_t, HttpPackage_t>();
-  }
+}
 
-Sender::~Sender() {}
+Sender::~Sender() {
+  if (this->packageMap) {
+    packageMap->clear();
+    delete packageMap;
+  }
+}
 
 void Sender::consume(std::vector<Element_t> result) {
   int64_t actualID = result[0].id;
   std::map<int64_t, HttpPackage_t>::iterator itr =
-  this -> packageMap->find(actualID);
+      this->packageMap->find(actualID);
 
-  HttpPackage_t matchingPackage = itr -> second;
+  HttpPackage_t matchingPackage = itr->second;
   for (size_t i = 0; i < result.size(); i++) {
     if (matchingPackage.isFact) {
       buildHtmlFact(result[i], matchingPackage);
@@ -24,11 +28,11 @@ void Sender::consume(std::vector<Element_t> result) {
   }
 
   matchingPackage.httpResponse.send();
-  this -> packageMap -> erase(matchingPackage.id);
+  this->packageMap->erase(matchingPackage.id);
 }
 
 int Sender::run() {
-  this -> consumeForever();
+  this->consumeForever();
 
   return EXIT_SUCCESS;
 }
@@ -188,10 +192,5 @@ void Sender::buildHtmlGold(Element_t element, HttpPackage_t package) {
 }
 
 void Sender::addPackage(HttpPackage_t package) {
-  this -> packageMap -> insert({package.id, package});
-    if (this->packageMap) {
-    packageMap->clear();
-    delete packageMap;
-
-  }
+  this->packageMap->insert({package.id, package});
 }
