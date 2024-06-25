@@ -63,8 +63,7 @@ class HttpApp : public Consumer <HttpPackage_t> {
                                 HttpResponse& httpResponse, bool dispatch) = 0;
 
   /// @brief read the number(s) inserted by the user and store them in a vector
-  /// @param httpRequest server request.
-  /// @param httpResponse server response.
+  /// @param URI request from user as string
   /// @return the vector of numbers.
   virtual std::vector<int64_t> getUserNumber(const std::string& URI) = 0;
 

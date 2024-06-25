@@ -40,7 +40,7 @@ class GoldbachWebApp : public HttpApp {
   int run() override;
 
   /// @brief Consumes the given HttpPackage.
-  /// @param HttpPackage Data to be consumed.
+  /// @param httpPackage Data to be consumed.
   void consume(HttpPackage_t httpPackage) override;
 
  protected:
@@ -56,8 +56,7 @@ class GoldbachWebApp : public HttpApp {
 
   /// @brief read the number(s) inserted by the user and store them in a
   /// vector
-  /// @param httpRequest server request
-  /// @param httpResponse server response
+  /// @param URI string that contains user request
   /// @return the vector with the numbers
   std::vector<int64_t> getUserNumber(const std::string& URI) override;
 };

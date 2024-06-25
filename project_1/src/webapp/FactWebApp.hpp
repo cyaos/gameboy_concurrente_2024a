@@ -40,8 +40,7 @@ class FactWebApp : public HttpApp {
 
   /// @brief Read the number(s) inserted by the user and store them in a
   /// vector.
-  /// @param httpRequest Server request.
-  /// @param httpResponse Server response.
+  /// @param URI string that contains the user request
   /// @return Cector with the user numbers.
   std::vector<int64_t> getUserNumber(const std::string& URI) override;
 
@@ -50,7 +49,7 @@ class FactWebApp : public HttpApp {
   int run() override;
 
   /// @brief Consumes the given HttpPackage.
-  /// @param HttpPackage Data to be consumed.
+  /// @param package Data to be consumed.
   void consume(HttpPackage_t package) override;
 
  protected:

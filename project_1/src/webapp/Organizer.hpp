@@ -38,12 +38,6 @@ class Organizer : public Assembler<Element_t, std::vector<Element_t>>{
   /// @param element Element received from calculators.
   void consume(Element_t element) override;
 
-  /// @brief Extract the ID (key) of the response in the received response
-  /// from calculators.
-  /// @param element Contains the element with information on the response.
-  /// @return int with the ID of the package.
-  // std::int64_t extractKey(const Element_t& element) const override;
-
   /// @brief Sends a stop condition to the consumeForever method.
   void stop();
 };

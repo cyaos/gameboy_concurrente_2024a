@@ -4,9 +4,9 @@
 #define SENDER_HPP
 
 #include <iostream>
+#include <map>
 #include <string>
 #include <vector>
-#include <map>
 
 #include "Consumer.hpp"
 #include "HttpRequest.hpp"
@@ -17,7 +17,7 @@
 
 class Sender : public Consumer<std::vector<Element_t>> {
  private:
-  std::map<int64_t, HttpPackage_t> * packageMap;
+  std::map<int64_t, HttpPackage_t>* packageMap;
 
  public:
   /// @brief Constructor. queue and httpPackage are set manually later on.
@@ -32,7 +32,7 @@ class Sender : public Consumer<std::vector<Element_t>> {
 
   /// @brief Reads results of the queue into an html string
   /// @details When it reaches Element->size it sends html response
-  /// @param element element containing a result corresponding to the current
+  /// @param result vector of the results corresponding to the current
   /// httppackage.
   void consume(std::vector<Element_t> result) override;
 
@@ -40,23 +40,15 @@ class Sender : public Consumer<std::vector<Element_t>> {
   /// factorial webapp
   /// @details turns the results vector into a string and formats it
   /// @param element contains the results of this number and other information
+  /// @param package package asking for request and awaiting send
   void buildHtmlFact(Element_t element, HttpPackage_t package);
-
-  /// @brief Get access to the package where the sender will build and send the
-  /// httppackage
-  /// @param httpPackage the package to handle
-  // inline void setHttpPackage(const HttpPackage_t& httpPackage) {
-  //   this->httpPackage = httpPackage;
-  // }
-  /// @brief Get access to the package where the sender will build and send the
-  /// httppackage
-  /// @param httpPackage the package to handle
-  // inline void setApp(int64_t appCode) { this->targetApp = appCode; }
 
   /// @brief Builds a string of html code with the information from Element for
   /// goldbach
   /// @details turns the results vector into a string and formats it
   /// @param element contains the results of this number and other information
+  /// @param package package asking for request and awaiting send
+
   void buildHtmlGold(Element_t element, HttpPackage_t package);
 
   /// @brief Sends a stop condition to the consumeForever method.

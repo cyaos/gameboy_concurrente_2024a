@@ -47,22 +47,22 @@ typedef struct HttpPackage {
 
   // Methods:
 
-
   /// @brief Constructor by ommision.
   HttpPackage() : id(0), socket(), httpResponse(socket), httpRequest(socket) {}
 
   /// @brief Constructor.
   /// @param socket the socket that contains the request and response.
+  /// @param id id of the connection handler that made the request.
   HttpPackage(const Socket& socket, int64_t id)
       : id(id), httpResponse(socket), httpRequest(socket) {
-        this->socket = socket;
-      }
+    this->socket = socket;
+  }
 
   /// @brief Overload of the == operator for comparisons.
   /// @param other The other package.
   /// @return true if they're the same, false otherwise.
   int operator==(const HttpPackage& other) const {
-    return this -> socket == other.socket;
+    return this->socket == other.socket;
   }
 } HttpPackage_t;
 
@@ -91,9 +91,9 @@ typedef struct Element {
   /// @return true if attributes are the same
 
   bool operator==(const Element& other) const {
-    return ((this -> id == other.id) &&
-            (this -> inputNumber == other.inputNumber) &&
-            (this -> order == other.order) && (this -> size == other.size));
+    return ((this->id == other.id) &&
+            (this->inputNumber == other.inputNumber) &&
+            (this->order == other.order) && (this->size == other.size));
   }
 
 } Element_t;

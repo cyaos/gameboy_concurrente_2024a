@@ -18,7 +18,7 @@ class GoldbachModel : public Model {
 
  public:
   /// @brief checks if a number is prime
-  /// @param number the number to check
+  /// @param n number being checked
   /// @return 1 if the number is prime, 0 otherwise
   int isPrime(int64_t n);
 
@@ -33,7 +33,6 @@ class GoldbachModel : public Model {
   std::vector<int64_t> goldbach_even(int64_t number);
 
   /// @brief decides which goldbach function to call
-  /// @param number the user input
   /// @return vector containing all the solutions the
   ///         goldbach function returned
   std::vector<int64_t> handleOperation() override;
