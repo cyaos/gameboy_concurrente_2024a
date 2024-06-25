@@ -189,4 +189,9 @@ void Sender::buildHtmlGold(Element_t element, HttpPackage_t package) {
 
 void Sender::addPackage(HttpPackage_t package) {
   this -> packageMap -> insert({package.id, package});
+    if (this->packageMap) {
+    packageMap->clear();
+    delete packageMap;
+
+  }
 }

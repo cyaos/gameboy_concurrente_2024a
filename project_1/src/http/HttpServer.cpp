@@ -213,6 +213,7 @@ void HttpServer::finalize() {
   this->sender->waitToFinish();
 
   // Free instance pointers:
+  delete this->httpDispatcher->getConsumingQueue();
   delete this->httpDispatcher;
   delete this->organizer;
   delete this->sender;
