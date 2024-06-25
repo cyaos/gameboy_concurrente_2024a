@@ -137,6 +137,7 @@ int64_t HttpServer::run(int argc, char* argv[]) {
     std::cerr << "Exception: " << error.what() << std::endl;
   }
 
+  
   // If applications were started:
   if (stopApps == true) {
     this -> stopApps();  // Stop all web apps.
@@ -145,7 +146,7 @@ int64_t HttpServer::run(int argc, char* argv[]) {
   this -> finalize();  // Finalize the server execution.
 
   Log::getInstance().stop();  // Stop the log service.
-
+  exit(0);
   return EXIT_SUCCESS;
 }
 
@@ -229,10 +230,6 @@ void HttpServer::finalize() {
   // Free queue pointers:
   delete this -> socketQueue;
   std::cout << "Hola 10\n";
-  delete this -> packageQueue;
-  std::cout << "Hola 11\n";
-  delete this -> solvedQueue;
-  std::cout << "Hola 12\n";
   delete this -> organizedQueue;
   std::cout << "Hola 13\n";
 
