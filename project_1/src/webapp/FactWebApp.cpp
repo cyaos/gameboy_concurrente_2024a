@@ -85,7 +85,8 @@ int FactWebApp::run() {
 }
 
 void FactWebApp::consume(HttpPackage_t package) {
-  // mandarle el package al analizer de uris para iniciar el procesamiento del numero
+  // mandarle el package al analizer de uris
+  // para iniciar el procesamiento del numero
   uriAnalyzer.getConsumingQueue() -> enqueue(package);
 }
 
@@ -116,27 +117,5 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest,
 
   // Send the response to the client (user agent):
   return httpResponse.send();
-}
-
-std::vector<int64_t> FactWebApp::getUserNumber(const std::string& URI) {
-  std::string uri = URI;
-
-  std::vector<int64_t> numberVec;
-
-  // Regex for searching numbers in the URI:
-  std::regex numberRegex("-?\\d+(?:\\.\\d+)?");
-
-  // Searches for all the matches:
-  std::sregex_iterator it(uri.begin(), uri.end(), numberRegex);
-  std::sregex_iterator end;
-
-  // Goes over all the matches and store them in a vector:
-  for (; it != end; ++it) {
-    std::string matchStr = it -> str();
-    int64_t number = std::stoll(matchStr);
-    numberVec.push_back(number);
-  }
-
-  return numberVec;
 }
 

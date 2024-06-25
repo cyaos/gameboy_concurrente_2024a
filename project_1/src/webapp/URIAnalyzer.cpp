@@ -15,7 +15,6 @@ int URIAnalyzer::run() {
 }
 
 void URIAnalyzer::consume(HttpPackage httpPackage) {
-
   std::vector<int64_t> numberVec;
   std::string uri = httpPackage.httpRequest.getURI();
   std::regex numberRegex("-?\\d+(?:\\.\\d+)?");

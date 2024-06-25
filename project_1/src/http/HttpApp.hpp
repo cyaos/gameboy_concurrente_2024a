@@ -62,11 +62,6 @@ class HttpApp : public Consumer <HttpPackage_t> {
   virtual bool handleHttpRequest(HttpRequest& httpRequest,
                                 HttpResponse& httpResponse, bool dispatch) = 0;
 
-  /// @brief read the number(s) inserted by the user and store them in a vector
-  /// @param URI request from user as string
-  /// @return the vector of numbers.
-  virtual std::vector<int64_t> getUserNumber(const std::string& URI) = 0;
-
   /// Called when the web server stops, in order to allow the web application
   /// clean up resoruces and finish as well.
   virtual void stop();

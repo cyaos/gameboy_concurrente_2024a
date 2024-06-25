@@ -170,7 +170,6 @@ void HttpServer::initHttpConnectionHandlers() {
 void HttpServer::startApps() {
   for (size_t index = 0; index < this -> applications.size(); ++index) {
     this -> applications[index] -> start(maxConnections);
-    std::cout << "Started app" << index << std::endl;
   }
 }
 
