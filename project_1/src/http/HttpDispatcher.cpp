@@ -22,17 +22,17 @@ int HttpDispatcher::run() {
 
 void HttpDispatcher::consume(HttpPackage_t httpPackage) {
   // Extract the key of the web app:
-  const std::string& key = this->extractKey(httpPackage);
-  const auto& itr = this->toQueues.find(key);
-  if ( itr != this->toQueues.end() ) {
-    itr->second->enqueue(httpPackage);
+  const std::string& key = this -> extractKey(httpPackage);
+  const auto& itr = this -> toQueues.find(key);
+  if (itr != this -> toQueues.end()) {
+    itr -> second -> enqueue(httpPackage);
   }
 }
 
 std::string HttpDispatcher::extractKey(const HttpPackage_t& httpPackage) const {
   std::string uri = httpPackage.httpRequest.getURI();
 
-  return uri.substr(1, 4);  // susbstring contains "fact" or "gold"
+  return uri.substr(1, 4);  // Susbstring that contains "fact" or "gold".
 }
 
 void HttpDispatcher::stop() {
