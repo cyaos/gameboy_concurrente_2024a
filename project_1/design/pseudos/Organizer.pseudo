@@ -1,0 +1,26 @@
+procedure consume(element)
+  actualID = element.id
+  itr = results.find(actualID)
+
+  if itr == results.end() then
+    defElem = Element_t()
+    defElem.id = -1
+    newVec = new List(element.size, defElem)
+    newVec[element.order] = element
+    results.insert(actualID, newVec)
+    itr = results.find(actualID)
+  end if
+
+  itr.second[element.order] = element
+  emptys = 0
+
+  for i from 0 to itr.second.size() - 1 do
+    if itr.second[i].id == -1 then
+      emptys++
+    end if
+  end for
+
+  if emptys == 0 then
+    produce(itr.second)
+  end if
+end procedure
