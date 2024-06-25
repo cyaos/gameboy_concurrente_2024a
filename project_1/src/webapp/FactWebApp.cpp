@@ -46,14 +46,30 @@ void FactWebApp::start(uint64_t totalSolvers) {
 }
 
 void FactWebApp::stop() {
+
+    HttpPackage_t stopURI;
+
+  // Delete analyzer:
+
+  this -> uriAnalyzer.getConsumingQueue() -> enqueue(stopURI);
+
+  //delete this -> uriAnalyzer;
+
   // Stop the production chain components:
-  delete this -> URIqueue;
-  delete this -> procecedURIQueue;
+  Element_t stopModels;
 
   // Delete the models:
+
   for (uint64_t i = 0; i < this -> totalSolvers; i++) {
+    this->models[i] -> getConsumingQueue() -> enqueue(stopModels);
+
+  }  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
+    this -> models[i]-> waitToFinish();
+
     delete this -> models[i];
   }
+  delete this -> URIqueue;
+  delete this -> procecedURIQueue;
 }
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,

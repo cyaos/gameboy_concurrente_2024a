@@ -48,12 +48,17 @@ void GoldbachWebApp::start(uint64_t totalSolvers) {
 
 void GoldbachWebApp::stop() {
   // Stop the production chain components:
-  delete this -> URIqueue;
-  delete this -> procecedURIQueue;
-
-
+  Element_t stopModels;
+  //delete this -> URIqueue;
+  //delete this -> procecedURIQueue;
   // Delete the models:
+
   for (uint64_t i = 0; i < this -> totalSolvers; i++) {
+    this->models[i] -> getConsumingQueue() -> enqueue(stopModels);
+
+  }  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
+    this -> models[i]-> waitToFinish();
+
     delete this -> models[i];
   }
 }

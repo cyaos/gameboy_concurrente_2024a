@@ -27,7 +27,14 @@ class FactModel : public Model {
   FactModel(): Model() {}
 
   /// @brief Destructor.
-  ~FactModel() {}
+  ~FactModel() {
+    if (this->consumingQueue) {
+    this->consumingQueue = nullptr;
+  }
+    if (this->producingQueue) {
+    this->producingQueue = nullptr;
+  }
+  }
 
  public:
   /// @brief checks if a number is prime or composite

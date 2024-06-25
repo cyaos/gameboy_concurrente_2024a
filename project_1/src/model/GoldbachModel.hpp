@@ -14,7 +14,14 @@ class GoldbachModel : public Model {
  public:
   GoldbachModel() : Model() {}
 
-  ~GoldbachModel() {}
+  ~GoldbachModel() {
+    if (this->consumingQueue) {
+    this->consumingQueue = nullptr;
+  }
+    if (this->producingQueue) {
+    this->producingQueue = nullptr;
+  }
+  }
 
  public:
   /// @brief checks if a number is prime
