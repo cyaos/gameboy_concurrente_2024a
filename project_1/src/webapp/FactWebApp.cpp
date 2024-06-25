@@ -10,8 +10,8 @@
 #include <string>
 #include <vector>
 
-#include "Sender.hpp"
 #include "Organizer.hpp"
+#include "Sender.hpp"
 #include "Structs.hpp"
 
 FactWebApp::FactWebApp() {}
@@ -20,71 +20,67 @@ FactWebApp::~FactWebApp() {}
 
 void FactWebApp::start(uint64_t totalSolvers) {
   // Start the production chain components:
-  this -> totalSolvers = totalSolvers;
+  this->totalSolvers = totalSolvers;
 
-  this -> URIqueue = new Queue<HttpPackage_t>();
-  this -> uriAnalyzer.setConsumingQueue(this -> URIqueue);
+  this->URIqueue = new Queue<HttpPackage_t>();
+  this->uriAnalyzer.setConsumingQueue(this->URIqueue);
 
-  this -> procecedURIQueue = new Queue<Element_t>();
-  this -> uriAnalyzer.setProducingQueue(this -> procecedURIQueue);
+  this->procecedURIQueue = new Queue<Element_t>();
+  this->uriAnalyzer.setProducingQueue(this->procecedURIQueue);
 
-  this -> uriAnalyzer.startThread();
+  this->uriAnalyzer.startThread();
 
-  this -> models = std::vector<FactModel*>();
+  this->models = std::vector<FactModel*>();
 
-  for (size_t i = 0; i < this -> totalSolvers; i++) {
+  for (size_t i = 0; i < this->totalSolvers; i++) {
     // Create a new fact model pointer:
     FactModel* newModelPtr = new FactModel();
-    newModelPtr -> setConsumingQueue(this -> procecedURIQueue);
-    newModelPtr -> setProducingQueue(this -> solvedQueue);
+    newModelPtr->setConsumingQueue(this->procecedURIQueue);
+    newModelPtr->setProducingQueue(this->solvedQueue);
     models.push_back(newModelPtr);
   }
 
-  for (size_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> startThread();
+  for (size_t i = 0; i < this->totalSolvers; i++) {
+    this->models[i]->startThread();
   }
 }
 
-
 void FactWebApp::stop() {
-
   HttpPackage_t stopURI;
 
-  this -> uriAnalyzer.getConsumingQueue() -> enqueue(stopURI);
-  this -> uriAnalyzer.waitToFinish();
-
+  this->uriAnalyzer.getConsumingQueue()->enqueue(stopURI);
+  this->uriAnalyzer.waitToFinish();
 
   // Stop the production chain components:
   Element_t stopModels;
 
   // Delete the models:
 
-  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> getConsumingQueue() -> enqueue(stopModels);
+  for (uint64_t i = 0; i < this->totalSolvers; i++) {
+    this->models[i]->getConsumingQueue()->enqueue(stopModels);
+  }
+  for (uint64_t i = 0; i < this->totalSolvers; i++) {
+    this->models[i]->waitToFinish();
 
-  }  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i]-> waitToFinish();
-
-    delete this -> models[i];
+    delete this->models[i];
   }
 
-  delete this -> URIqueue;
-  delete this -> procecedURIQueue;
+  delete this->URIqueue;
+  delete this->procecedURIQueue;
 }
-
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
                                    HttpResponse& httpResponse, bool dispatch) {
-  (void) dispatch;
+  (void)dispatch;
 
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
-    return this -> serveHomepage(httpRequest, httpResponse);
+    return this->serveHomepage(httpRequest, httpResponse);
   }
 
   // If the request starts with "/" it shows the main home page
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
-    return this -> overallHomePage(httpRequest, httpResponse);
+    return this->overallHomePage(httpRequest, httpResponse);
   }
 
   // If the request starts with "fact/" is for this web app:
@@ -97,19 +93,19 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
 }
 
 int FactWebApp::run() {
-  this -> consumeForever();
+  this->consumeForever();
   return EXIT_SUCCESS;
 }
 
 void FactWebApp::consume(HttpPackage_t package) {
   // mandarle el package al analizer de uris
   // para iniciar el procesamiento del numero
-  uriAnalyzer.getConsumingQueue() -> enqueue(package);
+  uriAnalyzer.getConsumingQueue()->enqueue(package);
 }
 
 bool FactWebApp::serveHomepage(HttpRequest& httpRequest,
                                HttpResponse& httpResponse) {
-  (void) httpRequest;
+  (void)httpRequest;
 
   // Set HTTP response metadata (headers):
   httpResponse.setHeader("Server", "AttoServer v1.1");
@@ -135,4 +131,3 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest,
   // Send the response to the client (user agent):
   return httpResponse.send();
 }
-

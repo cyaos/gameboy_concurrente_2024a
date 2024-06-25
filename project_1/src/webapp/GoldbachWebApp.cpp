@@ -20,66 +20,64 @@ GoldbachWebApp::~GoldbachWebApp() {}
 
 void GoldbachWebApp::start(uint64_t totalSolvers) {
   // Start the production chain components:
-  this -> totalSolvers = totalSolvers;
+  this->totalSolvers = totalSolvers;
 
-  this -> URIqueue = new Queue<HttpPackage_t>();
-  this -> uriAnalyzer.setConsumingQueue(this -> URIqueue);
+  this->URIqueue = new Queue<HttpPackage_t>();
+  this->uriAnalyzer.setConsumingQueue(this->URIqueue);
 
-  this -> procecedURIQueue = new Queue<Element_t>();
-  this -> uriAnalyzer.setProducingQueue(this -> procecedURIQueue);
+  this->procecedURIQueue = new Queue<Element_t>();
+  this->uriAnalyzer.setProducingQueue(this->procecedURIQueue);
 
-  this -> uriAnalyzer.startThread();
+  this->uriAnalyzer.startThread();
 
-  this -> models = std::vector<GoldbachModel*>();
+  this->models = std::vector<GoldbachModel*>();
 
-  for (size_t i = 0; i < this -> totalSolvers; i++) {
+  for (size_t i = 0; i < this->totalSolvers; i++) {
     // Create a new fact model pointer:
     GoldbachModel* newModelPtr = new GoldbachModel();
-    newModelPtr -> setConsumingQueue(this -> procecedURIQueue);
-    newModelPtr -> setProducingQueue(this -> solvedQueue);
+    newModelPtr->setConsumingQueue(this->procecedURIQueue);
+    newModelPtr->setProducingQueue(this->solvedQueue);
     models.push_back(newModelPtr);
   }
 
-
-  for (size_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> startThread();
+  for (size_t i = 0; i < this->totalSolvers; i++) {
+    this->models[i]->startThread();
   }
 }
 
 void GoldbachWebApp::stop() {
   HttpPackage_t stopURI;
 
-  this -> uriAnalyzer.getConsumingQueue() -> enqueue(stopURI);
-  this -> uriAnalyzer.waitToFinish();
+  this->uriAnalyzer.getConsumingQueue()->enqueue(stopURI);
+  this->uriAnalyzer.waitToFinish();
 
   // Stop the production chain components:
   Element_t stopModels;
 
   // Delete the models:
 
-  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> getConsumingQueue() -> enqueue(stopModels);
-
+  for (uint64_t i = 0; i < this->totalSolvers; i++) {
+    this->models[i]->getConsumingQueue()->enqueue(stopModels);
   }
 
-  for (uint64_t i = 0; i < this -> totalSolvers; i++) {
-    this -> models[i] -> waitToFinish();
+  for (uint64_t i = 0; i < this->totalSolvers; i++) {
+    this->models[i]->waitToFinish();
 
-    delete this -> models[i];
+    delete this->models[i];
   }
 
-  delete this -> URIqueue;
-  delete this -> procecedURIQueue;
+  delete this->URIqueue;
+  delete this->procecedURIQueue;
 }
 
-
 bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
-                                  HttpResponse& httpResponse, bool dispatch) {
-  (void) dispatch;
+                                       HttpResponse& httpResponse,
+                                       bool dispatch) {
+  (void)dispatch;
 
   // If the home page was asked:
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/goldbach") {
-    return this -> serveHomepage(httpRequest, httpResponse);
+    return this->serveHomepage(httpRequest, httpResponse);
   }
 
   // If the request starts with "goldbach/" is for this web app:
@@ -89,7 +87,7 @@ bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
 
   // If the request starts with "/" it shows the main home page
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
-    return this -> overallHomePage(httpRequest, httpResponse);
+    return this->overallHomePage(httpRequest, httpResponse);
   }
 
   // Unrecognized request:
@@ -97,19 +95,19 @@ bool GoldbachWebApp::handleHttpRequest(HttpRequest& httpRequest,
 }
 
 int GoldbachWebApp::run() {
-  this -> consumeForever();
+  this->consumeForever();
   return EXIT_SUCCESS;
 }
 
 void GoldbachWebApp::consume(HttpPackage_t package) {
-    uriAnalyzer.getConsumingQueue() -> enqueue(package);
+  uriAnalyzer.getConsumingQueue()->enqueue(package);
 
   // TODO(any): implement the rest.
 }
 
 bool GoldbachWebApp::serveHomepage(HttpRequest& httpRequest,
-      HttpResponse& httpResponse) {
-  (void) httpRequest;
+                                   HttpResponse& httpResponse) {
+  (void)httpRequest;
 
   // Set HTTP response metadata (headers):
   httpResponse.setHeader("Server", "AttoServer v1.1");
