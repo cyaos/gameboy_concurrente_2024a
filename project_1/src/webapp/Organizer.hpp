@@ -17,14 +17,14 @@
 
 class Organizer : public Assembler<Element_t, std::vector<Element_t>>{
  private:
-  // int64_t maxKey;
+  /// map that contains vectors of e
   std::map<int64_t, std::vector<Element_t>> * results;
 
  public:
   /// @brief Constructor. Receives the consuming queue and the maximum amount
   /// of keys.
-  // Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey);
   Organizer();
+
   /// @brief Destructor.
   ~Organizer();
 

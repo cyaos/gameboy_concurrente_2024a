@@ -4,26 +4,29 @@
 
 Sender::Sender():
   Consumer() {
-  packageMap = new std::map<int64_t, HttpPackage_t>();
+  this->packageMap = new std::map<int64_t, HttpPackage_t>();
   }
 
 Sender::~Sender() {}
 
 void Sender::consume(std::vector<Element_t> result) {
+  // ID of the consumed vector, all the elements have the same ID
   int64_t actualID = result[0].id;
+  // searches for the package that has the same ID 
   std::map<int64_t, HttpPackage_t>::iterator itr =
   this -> packageMap->find(actualID);
-
   HttpPackage_t matchingPackage = itr -> second;
   for (size_t i = 0; i < result.size(); i++) {
-    if (matchingPackage.isFact) {
+    // makes a response to the package for every element that is in the vector
+    if (matchingPackage.isFact) { // if the request asks for a prime factorization
       buildHtmlFact(result[i], matchingPackage);
-    } else {
+    } else { // if the request asks for a goldbach sum
       buildHtmlGold(result[i], matchingPackage);
     }
   }
-
+  // sends the http response
   matchingPackage.httpResponse.send();
+  // erase the package from the map
   this -> packageMap -> erase(matchingPackage.id);
 }
 
@@ -188,5 +191,6 @@ void Sender::buildHtmlGold(Element_t element, HttpPackage_t package) {
 }
 
 void Sender::addPackage(HttpPackage_t package) {
+  // inserts a new package in the map
   this -> packageMap -> insert({package.id, package});
 }

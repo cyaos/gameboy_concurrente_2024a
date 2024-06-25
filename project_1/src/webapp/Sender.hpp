@@ -17,6 +17,7 @@
 
 class Sender : public Consumer<std::vector<Element_t>> {
  private:
+  /// map that contains all the packages that doesn't have a result yet
   std::map<int64_t, HttpPackage_t>* packageMap;
 
  public:
