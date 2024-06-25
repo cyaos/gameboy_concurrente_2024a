@@ -3,10 +3,6 @@
 #include <utility>
 #include "Organizer.hpp"
 
-// Organizer::Organizer(Queue<Element_t>* consumingQueue, int64_t maxKey)
-//     : Dispatcher<std::int64_t, Element_t>(consumingQueue) {
-//   this->maxKey = maxKey;
-// }
 
 Organizer::Organizer():
 Assembler() {
@@ -14,14 +10,6 @@ Assembler() {
 }
 
 void Organizer::consume(Element_t element) {
-  // get the id of the element:
-//   const std::int64_t& key = extractKey(element);
-//   const auto& itr = this->toQueues.find(key);
-
-//   if (itr != this->toQueues.end()) {
-//     itr->second->enqueue(element);  // add the element to the corresponding
-//                                     // queue
-//   }
   std::map<int64_t, std::vector<Element_t>>::iterator itr;
   int64_t actualID = element.id;
   itr = results->find(actualID);
@@ -29,7 +17,6 @@ void Organizer::consume(Element_t element) {
     Element_t defElem;
     defElem.id = -1;
     std::vector<Element_t> newVec(element.size, defElem);
-    // newVec.resize(element.size);
     newVec[element.order] = element;
     results->insert(std::make_pair(actualID, newVec));
     itr = results->find(actualID);
@@ -51,15 +38,6 @@ int Organizer::run() {
 
   return EXIT_SUCCESS;
 }
-
-// std::int64_t Organizer::extractKey(const Element_t& element) const {
-//   std::int64_t key;
-//   key = element.id;
-//   if (!(key >= 0 && key < maxKey)) {
-//     throw std::runtime_error("organizer: invalid key");
-//   }
-//   return key;
-// }
 
 Organizer::~Organizer() {
   if (this->getConsumingQueue()) {

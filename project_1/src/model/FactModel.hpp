@@ -44,15 +44,15 @@ class FactModel : public Model {
   std::vector<int64_t> getPowers();
 
   /// @brief checks if the number is valid and call the other functions
-  /// @param n number to factorize
   /// @return a vector with the factors and their powers if the prime
   /// factorization was succesfull, an empty vector otherwise
   std::vector<int64_t> handleOperation() override;
 
-  ///
+  /// @brief calls consumeForever
   int run() override;
 
-  ///
+  /// @brief processes an element from consumingQueue
+  /// @param element to process
   void consume(Element_t element) override;
 
  private:

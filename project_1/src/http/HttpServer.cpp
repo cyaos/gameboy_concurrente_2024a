@@ -76,24 +76,21 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       this -> applications[0] -> setSolvedQueue(this -> solvedQueue);
       this -> applications[1] -> setSolvedQueue(this -> solvedQueue);
 
-      // Start all web applications:
+      // start webapps
       this -> startApps();
-      // std::cout << "Started apps" << std::endl;
 
       stopApps = true;  // Web apps must be stopped at some point.
 
-      // Initiate the server socket queue:
+      // initiate all queues as well as the Sender, dispatcher and organizer
       this -> socketQueue = new Queue<Socket>();
 
       this -> packageQueue = new Queue<HttpPackage_t>();
-      // std::cout << "Started socketQueue" << std::endl;
 
       this -> idCounter = new int64_t;
       *idCounter = 0;
 
       this -> sender = new Sender();
       this -> initHttpConnectionHandlers();
-      // std::cout << "Started Http Connection Handlers" << std::endl;
 
       this -> httpDispatcher = new HttpDispatcher();
 
@@ -103,9 +100,8 @@ int64_t HttpServer::run(int argc, char* argv[]) {
       this -> sender -> setConsumingQueue(this -> organizedQueue);
 
       this -> httpDispatcher -> setConsumingQueue(this -> packageQueue);
-      // std::cout << "Started dispatcher" << std::endl;
 
-      // Stablish communications:
+      // set up app queues:
       for (uint64_t i = 0; i < this -> applications.size(); i++) {
         Queue<HttpPackage_t>* toQueue = applications[i] -> getConsumingQueue();
         this->httpDispatcher->registerRedirect(applications[i] -> getAppKey(),

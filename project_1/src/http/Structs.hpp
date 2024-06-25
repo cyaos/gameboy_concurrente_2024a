@@ -47,7 +47,7 @@ typedef struct HttpPackage {
 
   // Methods:
 
-  /**/
+
   /// @brief Constructor by ommision.
   HttpPackage() : id(0), socket(), httpResponse(socket), httpRequest(socket) {}
 
@@ -86,29 +86,16 @@ typedef struct Element {
 
   Element() : id(-1), inputNumber(0), order(0), size(0) {}
 
+  /// @brief Overload of the == operator for comparisons.
+  /// @param other element were comparing against
+  /// @return true if attributes are the same
+
   bool operator==(const Element& other) const {
     return ((this -> id == other.id) &&
             (this -> inputNumber == other.inputNumber) &&
             (this -> order == other.order) && (this -> size == other.size));
   }
 
-  /// Used for tracing, has an ID of the HttpRequest where it came from.
-  // std::int64_t requestNumber = 0;
-
-  /// Used for tracing, has an ID equal to its order in the queue, used for
-  /// ordering the data for the output to the user.
-  // std::int64_t inputPosition = 0;
-
-  /// Total of values in the request where the input came from, used to check if
-  /// the request is completed for dispatching or not.
-  // std::int64_t requestSize = 0;
-
-  /// Struct that contains a reference to the socket, HttpRequest and the
-  /// HttpResponse where it came from.
-  // HttpPackage httpPackage;
-
-  /// Boolean value to check if the entry is valid or not.
-  // bool valid = 0;
 } Element_t;
 
 #endif  // STRUCTS_HPP

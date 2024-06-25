@@ -15,15 +15,7 @@ int URIAnalyzer::run() {
 }
 
 void URIAnalyzer::consume(HttpPackage httpPackage) {
-  // if (httpPackage.httpRequest.getMethod() == "GET"
-  //   && httpPackage.httpRequest.getURI() == "/fact") {
-  //   this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
-  // }
 
-  // if (httpPackage.httpRequest.getMethod() == "GET"
-  //   && httpPackage.httpRequest.getURI() == "/gold") {
-  //   this -> serveHomepage(httpPackage.httpRequest, httpPackage.httpResponse);
-  // }
   std::vector<int64_t> numberVec;
   std::string uri = httpPackage.httpRequest.getURI();
   std::regex numberRegex("-?\\d+(?:\\.\\d+)?");

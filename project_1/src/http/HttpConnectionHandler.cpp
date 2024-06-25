@@ -69,47 +69,6 @@ void HttpConnectionHandler::consume(Socket socket) {
   }
 }
 
-/*// 1.2 Version:
-void HttpConnectionHandler::consume(Socket socket) {
-  HttpPackage_t httpPackage(socket);
-
-  // While a specific client asks for HttpRequests in the same connection:
-  while (true) {
-    // If the request is not valid or an error happened:
-    if (httpPackage.httpRequest.parse() == false) {
-      Log::append(Log::ERROR, "request", "Invalid HTTP request received");
-
-      // Non-valid requests are normal after a previous valid request. Do not
-      // close the connection yet, because the valid request may take time to
-      // be processed. Just stop waiting for more requests.
-      break;  // Exit consume loop.
-    }
-
-    // If a complete and valid HttpRequest was received:
-
-    // Give subclass a chance to respond the HTTP request:
-    // Returns a boolean indicating if the sent request was handled or not:
-    const bool handled = this -> handleHttpRequest(httpPackage.httpRequest,
-                                                    httpPackage.httpResponse);
-
-    // If subclass did not handle the request or the client used HTTP/1.0:
-    if (!handled || httpPackage.httpRequest.getHttpVersion() == "HTTP/1.0") {
-      Log::append(Log::ERROR, "request", "");
-
-      // The socket will not be used anymore, so close the connection:
-      socket.close();
-      break;
-
-    } else {
-      // Produce a HttpPackage that encapsulates the HttpRequest and Response
-      // obtained from the socket:
-      std::cout << "Hola 1\n";
-      this -> produce(httpPackage);  // BUG
-      std::cout << "Hola 2\n";
-    }
-  }
-}*/
-
 bool HttpConnectionHandler::route(HttpPackage_t package) {
   bool dispatch = true;  // TEST
 
@@ -120,11 +79,7 @@ bool HttpConnectionHandler::route(HttpPackage_t package) {
 
     if (app -> handleHttpRequest(package.httpRequest, package.httpResponse,
      dispatch)) {
-      /*
-      if(dispatch){
-        this->httpDispatcher->getConsumingQueue()->enqueue(package);
-        //llamar al sender y recibir un true
-      }*/
+      //application was able to handle the request
       return true;
     }
   }

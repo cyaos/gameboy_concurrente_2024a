@@ -17,9 +17,6 @@
 
 class Sender : public Consumer<std::vector<Element_t>> {
  private:
-  // size_t amountConsumed;
-  // HttpPackage_t httpPackage;
-  // int64_t targetApp;
   std::map<int64_t, HttpPackage_t> * packageMap;
 
  public:
@@ -64,6 +61,9 @@ class Sender : public Consumer<std::vector<Element_t>> {
 
   /// @brief Sends a stop condition to the consumeForever method.
   void stop();
+
+  /// @brief adds a package to the package map that stores all pending packages
+  /// @param package is the package that is waiting its turn
   void addPackage(HttpPackage_t package);
 };
 #endif
