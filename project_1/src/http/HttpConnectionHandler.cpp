@@ -79,7 +79,7 @@ bool HttpConnectionHandler::route(HttpPackage_t package) {
 
     if (app -> handleHttpRequest(package.httpRequest, package.httpResponse,
      dispatch)) {
-      //application was able to handle the request
+      // application was able to handle the request
       return true;
     }
   }

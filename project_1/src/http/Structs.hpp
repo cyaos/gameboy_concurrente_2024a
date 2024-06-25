@@ -76,14 +76,18 @@ typedef struct Element {
   std::vector<int64_t> result;
   /// position of the numper in the input
   int64_t order;
-
+  // Size of the request
   size_t size;
-  /// where does the response need to be sent
-  // HttpPackage_t package;
 
+  /// @brief Constructor
+  /// @param id the request ID
+  /// @param inputNumber the number to be processed
+  /// @param order the position in the request
+  /// @param size request size
   Element(int64_t id, int64_t inputNumber, int64_t order, int64_t size)
       : id(id), inputNumber(inputNumber), order(order), size(size) {}
 
+  /// @brief Constructor by omision
   Element() : id(-1), inputNumber(0), order(0), size(0) {}
 
   /// @brief Overload of the == operator for comparisons.
@@ -95,7 +99,6 @@ typedef struct Element {
             (this->inputNumber == other.inputNumber) &&
             (this->order == other.order) && (this->size == other.size));
   }
-
 } Element_t;
 
 #endif  // STRUCTS_HPP

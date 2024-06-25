@@ -48,11 +48,7 @@ class Sender : public Consumer<std::vector<Element_t>> {
   /// @details turns the results vector into a string and formats it
   /// @param element contains the results of this number and other information
   /// @param package package asking for request and awaiting send
-
   void buildHtmlGold(Element_t element, HttpPackage_t package);
-
-  /// @brief Sends a stop condition to the consumeForever method.
-  void stop();
 
   /// @brief adds a package to the package map that stores all pending packages
   /// @param package is the package that is waiting its turn

@@ -48,17 +48,6 @@ class GoldbachWebApp : public HttpApp {
   /// @return true If this application handled the request, false otherwise
   /// Sends the homepage as HTTP response
   bool serveHomepage(HttpRequest& httpRequest, HttpResponse& httpResponse);
-
-  /// Handle a HTTP request that starts with "/goldbach"
-  /// @return true if the request was handled, false if it must be
-  /// handled by another application
-  bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
-
-  /// @brief read the number(s) inserted by the user and store them in a
-  /// vector
-  /// @param URI string that contains user request
-  /// @return the vector with the numbers
-  std::vector<int64_t> getUserNumber(const std::string& URI) override;
 };
 
 #endif  // GOLDBACHWEBAPP_HPP

@@ -38,12 +38,6 @@ class FactWebApp : public HttpApp {
   /// clean up and finish as well.
   void stop() override;
 
-  /// @brief Read the number(s) inserted by the user and store them in a
-  /// vector.
-  /// @param URI string that contains the user request
-  /// @return Cector with the user numbers.
-  std::vector<int64_t> getUserNumber(const std::string& URI) override;
-
   /// @brief Call the consume forever method.
   /// @return Exit success.
   int run() override;
@@ -57,12 +51,6 @@ class FactWebApp : public HttpApp {
   /// @return true If this application handled the request, false otherwise
   /// Sends the homepage as HTTP response
   bool serveHomepage(HttpRequest& httpRequest, HttpResponse& httpResponse);
-
-  /// Handle a HTTP request that starts with "/fact"
-  /// @return true if the factorization was handled, false if it must be
-  /// handled by another application
-  bool serveFactorization(HttpRequest& httpRequest,
-  HttpResponse& httpResponse);
 };
 
 #endif  // FACTWEBAPP_HPP

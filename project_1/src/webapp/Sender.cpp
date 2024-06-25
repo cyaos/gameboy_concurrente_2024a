@@ -23,7 +23,6 @@ void Sender::consume(std::vector<Element_t> result) {
   }
   matchingPackage.httpResponse.send();
   this->packageMap->erase(matchingPackage.id);
-
 }
 
 int Sender::run() {
@@ -185,8 +184,6 @@ void Sender::buildHtmlGold(Element_t element, HttpPackage_t package) {
     return;
   }
 }
-
-void stop() {}
 
 void Sender::addPackage(HttpPackage_t package) {
   this->packageMap->insert({package.id, package});
