@@ -15,13 +15,19 @@
 
 /// @brief Class that manages the inputs and outputs
 /// of files.
-class FileHandler {
+class FileManager {
  private:
   /// Will be used to handle files.
   /// ex. fileStream.open(fileName, mode)
   std::fstream fileStream;
 
  public:
+  /// @brief Constructor
+  FileManager();
+
+  /// @brief Destructor
+  ~FileManager();
+
   /// @brief Opens the file that was recieved
   /// @param fileName the name of the file to be worked with
   /// @param mode 1 means reading in binary, 0 means reading a txt
