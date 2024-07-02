@@ -39,13 +39,74 @@ bool FileManager::closeFile() {
   return !fileOpen;
 }
 
-bool FileManager::fileExists(const char * fileName) {}
+bool FileManager::fileExists(const char * fileName) {
+  // temporary fstream to check the existence of the file
+  std::fstream aux;
+  // Attempt to open the file
+  aux.open(fileName, std::fstream::in);
+  // Change boolean depending of whether it exists or not
+  bool exists = aux.is_open();
+  // Close the file before returning
+  aux.close();
+  return exists;
+}
 
 void FileManager::splitString(std::string line, char divider,
-    std::vector<std::string> & splitArray) {}
+  std::vector<std::string> & splitArray) {
+  // Temporary string to hold onto characters before/after the divider
+  std::string temporary;
 
-double FileManager::readBinaryDouble() {}
+  // Iterates through the whole line
+  for (int index = 0; index < line.size(); ++index) {
+    // Saves the characters if they are not the divider
+    if (line[index] != divider) {
+      temporary += line[index];
+    // If it is the divider, it pushes the temporary string into the vector
+    } else {
+      if (!temporary.empty()) {
+        splitArray.push_back(temporary);
+      }
+      // Clears the string for the following set of characters
+      temporary.clear();
+    }
+  }
+  // Push the final set of characters if the temporary string
+  // is not empty
+  if (!temporary.empty()) {
+    splitArray.push_back(temporary);
+  }
+}
 
-size_t FileManager::readBinaryInteger() {}
+double FileManager::readBinaryDouble() {
+  // Double to send back the result
+  double binDouble = 0;
+  // Checks if the file stream is currently open
+  if (fileStream.is_open()) {
+    // It saves the double in binDouble
+    fileStream.read(reinterpret_cast<char*>(&binDouble), 8);
+  } else {
+    // If it is not open, an error message is sent
+    std::cerr << "ERROR: File not found" << std::endl;
+  }
+  return binDouble;
+}
 
-bool FileManager::isEndOfFile() {}
+size_t FileManager::readBinaryInteger() {
+  // size_t to send back the result
+  size_t binInteger = 0;
+  // Checks if the file stream is currently open
+  if (fileStream.is_open()) {
+    // It saves the size_t in binInteger
+    fileStream.read(reinterpret_cast<char*>(&binInteger), 8);
+  } else {
+    // If it is not open, an error message is sent
+    std::cerr << "ERROR: File not found" << std::endl;
+  }
+  return binInteger;
+}
+
+bool FileManager::isEndOfFile() {
+  // Revisa utilizando el llamado a EOF
+  bool isEOF = fileStream.eof();
+  return isEOF;
+}
