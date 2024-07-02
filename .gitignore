@@ -27,3 +27,7 @@ Desktop.ini
 # Documentation directory:
 doc/
 
+# Valgrind files:
+*.valgrind
+*.vgd
+
