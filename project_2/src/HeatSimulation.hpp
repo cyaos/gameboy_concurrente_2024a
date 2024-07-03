@@ -36,9 +36,21 @@ struct dataSimulation {
   std::vector<std::vector<double>> futurePlate;
 };
 
+/// @brief It reads the simulation information from a txt file.
+/// and then saves the information in a vector of dataSimulations.
+/// @param fileRoute The route to the file that contains the information.
+/// @param dataSimulations Reference to the vector to which the structs will be
+/// contained.
+/// @return EXIT_SUCCESS if it is done correctly and no errors arise
 int readFile(const std::string fileRoute,
     std::vector<dataSimulation>& dataSimulations);
 
-bool readTxtLine(dataSimulation& dataSimulation, const std::string& linea);
+/// @brief Reads a line of the text file and it obtains the data
+/// of the simulation object
+/// @param dataSimulation Reference to the struct that contains the data.
+/// @param line The line that will be read.
+/// @return True if the line is read correctly and dataSimulation gets
+/// all the data needed.
+bool readTxtLine(dataSimulation& dataSimulation, const std::string& line);
 
 #endif  // HEATSIMULATION_HPP
