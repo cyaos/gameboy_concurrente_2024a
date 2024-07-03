@@ -57,7 +57,7 @@ void FileManager::splitString(std::string line, char divider,
   std::string temporary;
 
   // Iterates through the whole line
-  for (int index = 0; index < line.size(); ++index) {
+  for (size_t index = 0; index < line.size(); ++index) {
     // Saves the characters if they are not the divider
     if (line[index] != divider) {
       temporary += line[index];
