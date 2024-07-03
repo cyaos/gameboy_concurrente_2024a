@@ -17,7 +17,7 @@ struct dataSimulation {
   /// Name of the resulting biinary file.
   std::string binary;
   /// Coeficient of the thernaml diffusivity.
-  double thermal_diffusivity = 0;
+  double thermalDiffusivity = 0;
   /// Number of rows on the plate.
   size_t rows = 0;
   /// Number of columns on the plate.
@@ -35,5 +35,10 @@ struct dataSimulation {
   /// Matrix that represents the future state of the plate.
   std::vector<std::vector<double>> futurePlate;
 };
+
+int readFile(const std::string fileRoute,
+    std::vector<dataSimulation>& dataSimulations);
+
+bool readTxtLine(dataSimulation& dataSimulation, const std::string& linea);
 
 #endif  // HEATSIMULATION_HPP

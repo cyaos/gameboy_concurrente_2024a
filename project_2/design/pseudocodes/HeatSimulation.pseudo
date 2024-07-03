@@ -1,0 +1,45 @@
+procedure readFile(fileRoute, dataSimulation)
+  file := new std::ifstream(fileRoute)
+
+  if !archivo do
+    print(ERROR: Unable to open file.")
+    return EXIT_FAILURE
+  end if
+
+  divider := fileRoute.rfind("/")
+  line := new std::string
+
+  while getline(file, line) do
+    info := new dataSimulation
+    info.directory := fileRoute.substr(0, divider + 1)
+
+    if leerLineaTxt(info, linea) do
+      infoSimulaciones.push_back(info)
+    end if
+
+  return EXIT_SUCCESS
+end procedure
+
+procedure readTxtLine(infoSimulacion, linea) do
+  ss := new std::istringstream(linea)
+  spaces := new std::vector<std::string>
+
+  space := nueva std::string
+  while ss >> space do
+    spaces.push_back(space)
+  end while
+
+  if spaces.size() != 5 do
+    print("ERROR: the line does not contain 5 spaces")
+    return false
+  end if
+
+  dataSimulation.route := dataSimulation.directory + spaces[0]
+  dataSimulation.binary := spaces[0]
+  dataSimulation.time := std::stod(spaces[1])
+  dataSimulation.thermalDiffusivity:= std::stod(spaces[2])
+  dataSimulation.dimensiones := std::stod(spaces[3])
+  dataSimulation.epsilon := std::stod(spaces[4])
+
+  return true
+end procedure
