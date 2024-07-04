@@ -53,4 +53,10 @@ int readFile(const std::string fileRoute,
 /// all the data needed.
 bool readTxtLine(dataSimulation& dataSimulation, const std::string& line);
 
+/// @brief Reads the values from a binary file and saves the information
+/// in the struct
+/// @param dataSimulation Rerefence to the struct
+/// @return EXIT_SUCCESS if the values were read and saved correctly
+int readPlate(dataSimulation& dataSimulation);
+
 #endif  // HEATSIMULATION_HPP

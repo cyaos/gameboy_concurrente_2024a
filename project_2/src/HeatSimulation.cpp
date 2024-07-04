@@ -66,3 +66,58 @@ bool readTxtLine(dataSimulation &dataSimulation, const std::string &line) {
 
   return true;
 }
+
+int readPlate(dataSimulation& dataSimulation) {
+  // Get the route from the struct
+  std::string route = dataSimulation.route;
+  // Open the binary file
+  std::ifstream file(route, std::ios::binary);
+
+  // Check if it was accessed correctly
+  if (!file) {
+    std::cerr << "ERROR: Could not read the plate " << route << std::endl;
+    return EXIT_FAILURE;
+  }
+
+  // Read the matrix size from the file
+  file.read(reinterpret_cast<char*>(&dataSimulation.rows), sizeof(size_t));
+  file.read(reinterpret_cast<char*>(&dataSimulation.columns), sizeof(size_t));
+
+  // Create a temporary dynamic matrix to save the values read
+  std::vector<std::vector<double>>* auxMatrix1 =
+    new std::vector<std::vector<double>>;
+
+  // Reference to make accessing the temporary matrix easier
+  std::vector<std::vector<double>>&  matrizDePaso2 = *auxMatrix1;
+  // Resize the matrix based on the read data
+  auxMatrix1->resize(dataSimulation.rows);
+
+  // Read the values of the matrix from the file
+  for (size_t row = 0; row < dataSimulation.rows; ++row) {
+    matrizDePaso2[row].resize(dataSimulation.columns);
+    for (size_t column = 0; column < dataSimulation.columns; ++column) {
+      file.read(reinterpret_cast<char*>
+          (&(matrizDePaso2[row][column])), sizeof(double));
+    }
+  }
+
+  file.close();
+
+  // Create the plates needed for the simulation
+  dataSimulation.futurePlate.resize(dataSimulation.rows,
+    std::vector<double>(dataSimulation.columns));
+  dataSimulation.pastPlate.resize(dataSimulation.rows,
+    std::vector<double>(dataSimulation.columns));
+
+  // Transfer the values from the temp matrix to the simulation ones
+  for (size_t row = 0; row < dataSimulation.rows; ++row) {
+    for (size_t column = 0; column < dataSimulation.columns; ++column) {
+      dataSimulation.futurePlate[row][column] = matrizDePaso2[row][column];
+      dataSimulation.pastPlate[row][column] = matrizDePaso2[row][column];
+    }
+  }
+  // Free memory
+  delete auxMatrix1;
+
+  return EXIT_SUCCESS;
+}
