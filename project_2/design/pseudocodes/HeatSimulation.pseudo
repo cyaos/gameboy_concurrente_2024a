@@ -1,20 +1,21 @@
 procedure readFile(fileRoute, dataSimulation)
   file := new std::ifstream(fileRoute)
 
-  if !archivo do
+  // Verify the file exists
+  if !file do
     print(ERROR: Unable to open file.")
     return EXIT_FAILURE
   end if
 
+  //Take out information until the file is empty
   divider := fileRoute.rfind("/")
   line := new std::string
-
   while getline(file, line) do
     info := new dataSimulation
     info.directory := fileRoute.substr(0, divider + 1)
-
+    // Save the data in the data vector
     if leerLineaTxt(info, linea) do
-      infoSimulaciones.push_back(info)
+      dataSimulation.push_back(info)
     end if
 
   return EXIT_SUCCESS
@@ -24,16 +25,19 @@ procedure readTxtLine(infoSimulacion, linea) do
   ss := new std::istringstream(linea)
   spaces := new std::vector<std::string>
 
+  // Divide the string into spaces
   space := nueva std::string
   while ss >> space do
     spaces.push_back(space)
   end while
 
+  // Verify it has the correct amount of values
   if spaces.size() != 5 do
     print("ERROR: the line does not contain 5 spaces")
     return false
   end if
 
+  // Save the data into the struct
   dataSimulation.route := dataSimulation.directory + spaces[0]
   dataSimulation.binary := spaces[0]
   dataSimulation.time := std::stod(spaces[1])
@@ -42,4 +46,55 @@ procedure readTxtLine(infoSimulacion, linea) do
   dataSimulation.epsilon := std::stod(spaces[4])
 
   return true
+end procedure
+
+procedure readPlate(dataSimulation)
+  route := dataSimulation.route
+  file := new std::ifstream(route, std::ios::binary)
+
+  if !file do 
+    print("ERROR: Could not read plate.\n)
+    return EXIT_FAILURE
+  end
+
+  // Read plate size, rows and columns
+  file.read(reinterpret_cast<char*>(&infoSimulacion.rows), sizeof(size_t))
+  file.read(reinterpret_cast<char*>(&infoSimulacion.columns), sizeof(size_t))
+
+  // Temp matrix
+  auxMatrix1 := new std::vector<std::vector<double>>
+
+  // Re-dimention the matrix
+  auxMatrix1.resize(dataSimulation.rows)
+
+  // Establecer referencia para facilitar su uso
+  auxMatrix2 := *auxMatrix1
+
+  // Read matrix values from the file
+  for row := 0 till dataSimulation.rows - 1 do
+    auxMatrix2[row].resize(dataSimulation.columns)
+    for column := 0 till dataSimulation.columns - 1 do
+      file.read(reinterpret_cast<char*>(&auxMatrix2[row][column]), sizeof(double))
+    end
+  end
+
+  // Close the file
+  file.close()
+
+  // Create a necesary matrixes for the simulation
+  dataSimulation.futurePlate.resize(dataSimulation.rows, std::vector<double>(dataSimulation.columns))
+  dataSimulation.pastPlate.resize(dataSimulation.rows, std::vector<double>(dataSimulation.columns))
+
+  // Transfer temp matrix data into data struct
+  for row := 0 till dataSimulation.rows - 1 do
+    for column := 0 till dataSimulation.columns - 1 do
+      dataSimulation.futurePlate[row][column] := auxMatrix2[row][column]
+      dataSimulation.pastPlate[row][column] := auxMatrix2[row][column]
+    end
+  end
+
+  // Liberar la memoria utilizada por la matriz temporal
+  delete auxMatrix1
+
+  return EXIT_SUCCESS
 end procedure
