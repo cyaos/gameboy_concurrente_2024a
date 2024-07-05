@@ -65,19 +65,29 @@ void updateCell();
 
 double calculateTemp(double oldTemp, double state);
 
-void generateReport();
+/// @brief Formats the time into YYYY/MM/DD hh:mm:ss.
+/// @param seconds The elapsed time to be converted.
+/// @return A string in the YYYY/MM/DD hh:mm:ss format.
+std::string elapsedTime(const time_t seconds);
+
+/// @brief Creates an output file, then adds the contents
+/// of the simulation data vector into the file.
+/// @param simulationData the vector to be read and added onto
+/// the file.
+/// @return EXIT_SUCCESS if the file is created properly.
+int generateReport(std::vector<simulationData_t>& simulationData);
 
 /// @brief It reads the simulation information from a txt file.
 /// and then saves the information in a vector of dataSimulations.
 /// @param fileRoute The route to the file that contains the information.
 /// @param dataSimulations Reference to the vector to which the structs will be
 /// contained.
-/// @return EXIT_SUCCESS if it is done correctly and no errors arise
+/// @return EXIT_SUCCESS if it is done correctly and no errors arise.
 int readFile(const std::string fileRoute,
     std::vector<simulationData_t>& dataSimulations);
 
 /// @brief Reads a line of the text file and it obtains the data
-/// of the simulation object
+/// of the simulation object.
 /// @param dataSimulation Reference to the struct that contains the data.
 /// @param line The line that will be read.
 /// @return True if the line is read correctly and dataSimulation gets
@@ -85,9 +95,9 @@ int readFile(const std::string fileRoute,
 bool readTxtLine(simulationData_t& simulationData, const std::string& line);
 
 /// @brief Reads the values from a binary file and saves the information
-/// in the struct
-/// @param dataSimulation Rerefence to the struct
-/// @return EXIT_SUCCESS if the values were read and saved correctly
+/// in the struct.
+/// @param dataSimulation Rerefence to the struct.
+/// @return EXIT_SUCCESS if the values were read and saved correctly.
 int readPlate(simulationData_t& simulationData);
 
 #endif  // HEATSIMULATION_HPP

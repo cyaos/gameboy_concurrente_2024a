@@ -129,3 +129,52 @@ int readPlate(simulationData_t& simulationData) {
 
   return EXIT_SUCCESS;
 }
+
+int generateReport(std::vector<simulationData_t>& simulationData) {
+  // Creates a file where the output information will be stored
+  // It will be created in the same directory as the input.txt
+  std::string route = simulationData[0].directory + "/output.txt";
+  std::ofstream outputFile(route, std::ios::trunc);
+
+  // Checks to see if the file was opened/created correctly
+  if (!outputFile) {
+    std::cerr << "ERROR: Output file error." << std::endl;
+    return EXIT_FAILURE;
+  }
+
+  // Iterating through the struct vector, it adds the data to the file
+  for (size_t index; index < simulationData.size(); index++) {
+    double totalTime = simulationData[index].state *
+      simulationData[index].time;
+    // The data being added onto the output file
+    outputFile << simulationData[index].binary << "\t";
+    outputFile << simulationData[index].time << "\t";
+    outputFile << simulationData[index].thermalDiffusivity << "\t";
+    outputFile << simulationData[index].dimentions << "\t";
+    outputFile << simulationData[index].epsilon << "\t";
+    outputFile << simulationData[index].state << "\t";
+
+    // Format the time that has passed
+    outputFile << elapsedTime(static_cast<time_t>(totalTime)) << std::endl;
+  }
+  // Close the file
+  outputFile.close();
+
+  std::cout << "An output file has been generated in: " <<
+    simulationData[0].directory << std::endl;
+
+  return EXIT_SUCCESS;
+}
+
+std::string elapsedTime(const time_t seconds) {
+  // Made taking into consideration it should all fit into
+  // YYYY/MM/DD hh:mm:ss
+  char elapsedTime[48];
+  // Converts the time
+  const std::tm& gmt = * std::gmtime(&seconds);
+  snprintf(elapsedTime, sizeof(elapsedTime), "%04d/%02d/%02d\t%02d:%02d:%02d",
+    gmt.tm_year - 70, gmt.tm_mon, gmt.tm_mday - 1,
+    gmt.tm_hour, gmt.tm_min, gmt.tm_sec);
+  // Returns the string of the formatted time
+  return elapsedTime;
+}
