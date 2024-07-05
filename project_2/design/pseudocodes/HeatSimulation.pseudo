@@ -98,3 +98,51 @@ procedure readPlate(dataSimulation)
 
   return EXIT_SUCCESS
 end procedure
+
+procedure generateReport(simulationData)
+  // Creates a file where the output information will be stored
+  // It will be created in the same directory as the input.txt
+  route := simulationData[0].directory + "/output.txt"
+  ofstream outputFile(rutaCompleta, std::ios::trunc);
+
+  // Checks to see if the file was opened/created correctly
+  if !outputFile then
+    print("ERROR: Output file error.")
+    return EXIT_FAILURE
+  end if
+
+  // Iterating through the struct vector, it adds the data to the file
+  for index from 0 to size of simulationData - 1 do
+    totalTime := simulationData[index].state * simulationData[index].time
+    
+    // The data being added onto the output file
+    outputFile << simulationData[index].binary 
+    outputFile <<  simulationData[index].time
+    outputFile <<  simulationData[index].thermalDiffusivity
+    outputFile <<  simulationData[index].dimensions
+    outputFile <<  simulationData[index].epsilon
+    outputFile <<  simulationData[index].state
+
+    // Format the time that has passed
+    formattedTime := elapsedTime(totalTime)
+    outputFile << formattedTime to outputFile
+  end for
+
+  // Close the file
+  close outputFile
+
+  print "An output file has been generated in: " + simulationData[0].directory
+
+  return EXIT_SUCCESS
+end procedure
+
+procedure elapsedTime(seconds)
+  // Made taking into consideration it should all fit into
+  // YYYY/MM/DD hh:mm:ss
+  declare elapsedTime as a character array of size 48
+  // Converts the time
+  gmt := convert seconds to GMT
+  format elapsedTime as "YYYY/MM/DD hh:mm:ss" using gmt
+  // Returns the string of the formatted time
+  return elapsedTime
+end procedure
