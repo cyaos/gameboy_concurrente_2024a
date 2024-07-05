@@ -1,16 +1,16 @@
 // Copyright 2024 GameBoy
 
-#include <iostream>
 #include "HeatSimulation.hpp"
 
-int main(int argc, char* argv[]) {
-  // Checks to see if the correct amount of arguments are sent
-  if (argc != 2) {
-    std::cerr << "USE: " << argv[0] << "/[name-of-file.txt]" << std::endl;
-    return EXIT_FAILURE;
-  }
+// PROGRAM ARGUMENTS:
+// - argv[0] = program name
+// - argv[1] = job path / input file
+// - argv[2] = total threads
 
-  std::vector<dataSimulation> dataSimulations;
+int main(int argc, char* argv[]) {
+  checkArguments(argc, argv);
+
+  std::vector<simulationData_t> dataSimulations;
   readFile(argv[1], dataSimulations);
 
   // USED TO CHECK IF IT IS READING THE TXT FILES CORRECTLY
@@ -26,7 +26,13 @@ int main(int argc, char* argv[]) {
   //   std::cout << dataSimulations[i].epsilon << std::endl;
   // }
 
+  return EXIT_SUCCESS;
+}
 
-  return 0;
+void checkArguments(int argc, char* argv[]) {
+  if (argc != 2) {
+    std::cerr << "USE: " << argv[0] << "/[name-of-file.txt]\n";
+    exit(EXIT_FAILURE);
+  }
 }
 
