@@ -178,3 +178,32 @@ std::string elapsedTime(const time_t seconds) {
   // Return the string of the formatted time:
   return elapsedTime;
 }
+
+int prepareSimulation(simulationData_t& simulationData) {
+  // The matrices are initialized with the dimentions.
+  // The dimentions are already initialized within the struct
+  // with a value of 0
+  simulationData.futurePlate.resize(simulationData.totalRows,
+    std::vector<double>(simulationData.totalColumns));
+  simulationData.pastPlate.resize(simulationData.totalRows,
+    std::vector<double>(simulationData.totalColumns));
+
+  // Makes sure the plate file is accessible before the
+  // simulation takes place
+  if (!(readPlate(simulationData) == EXIT_SUCCESS)) {
+    std::cerr << "ERROR: Something went wrong while reading the" <<
+      " binary file" <<std::endl;
+
+    return EXIT_FAILURE;
+  } else {
+    runSimulation(simulationData);
+  // Write the obtained results into the plate file
+  // updatePlate(simulationData) still to be implemented
+  }
+  return EXIT_SUCCESS;
+}
+
+void runSimulation(simulationData_t& simulationData) {
+  (void)simulationData; // Just to stop the tsan warning in the meantime
+  std::cout << "This function doesn't do anything yet :sob:" << std::endl;
+}

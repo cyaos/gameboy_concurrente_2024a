@@ -20,6 +20,10 @@ int main(int argc, char* argv[]) {
 
   printDataSimulations(dataSimulations);  // TEST
 
+  for (size_t index = 0; index < dataSimulations.size(); index++) {
+    prepareSimulation(dataSimulations[index]);
+  }
+
   return EXIT_SUCCESS;
 }
 
@@ -42,7 +46,7 @@ void printDataSimulations(std::vector<simulationData_t> dataSimulations) {
   // USED TO CHECK IF IT IS READING THE TXT FILES CORRECTLY
   // To test, enter ./bin/project_2 ./tests/job001/job001.txt
   for (size_t i = 0; i < dataSimulations.size(); i++) {
-    std::cout << "LINE " << i << ":\n";
+    std::cout << "LINE " << i << ": ";
     std::cout << dataSimulations[i].route << " ";
     std::cout << dataSimulations[i].directory << " ";
     std::cout << dataSimulations[i].binary << " ";

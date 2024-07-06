@@ -68,7 +68,9 @@ void printDataSimulations(std::vector<simulationData_t> dataSimulations);
 
 void initPlate(std::string inputPath);
 
-void runSimulation();
+int prepareSimulation(simulationData_t& simulationData);
+
+void runSimulation(simulationData_t& simulationData);
 
 void updatePlate();
 
