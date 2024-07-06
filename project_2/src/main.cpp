@@ -8,7 +8,11 @@
 // - argv[2] = total threads
 
 int main(int argc, char* argv[]) {
-  checkArguments(argc, argv);
+  size_t total_threads = 0;
+
+  checkArguments(argc, argv, total_threads);
+
+  std::cout << "Total threads " << total_threads << "\n";  // TEST
 
   std::vector<simulationData_t> dataSimulations;
 
@@ -19,10 +23,18 @@ int main(int argc, char* argv[]) {
   return EXIT_SUCCESS;
 }
 
-void checkArguments(int argc, char* argv[]) {
+void checkArguments(int argc, char* argv[], size_t &total_threads) {
   if (argc < 2) {
     std::cerr << "USE: " << argv[0] << "/[name-of-file.txt]\n";
     exit(EXIT_FAILURE);
+  }
+
+  if (argc == 3) {
+    std::cout << "Using argv[2] " << argv[2] << " as total_threads.\n";
+    total_threads = std::stoll(argv[2]);
+  } else {
+    std::cout << "Using current CPU cores available as total_threads.\n";
+    total_threads = std::thread::hardware_concurrency();
   }
 }
 

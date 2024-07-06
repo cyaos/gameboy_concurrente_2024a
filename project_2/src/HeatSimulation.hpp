@@ -8,6 +8,7 @@
 
 #include <iostream>
 #include <string>
+#include <thread>
 #include <vector>
 
 /// @brief Struct that stores information related to the que heat transfer
@@ -58,7 +59,7 @@ struct simulationData_t {
 /// @brief Check if the program arguments are correct or not.
 /// @param argc Total of arguments.
 /// @param argv Array of arguments.
-void checkArguments(int argc, char* argv[]);
+void checkArguments(int argc, char* argv[], size_t &total_threads);
 
 /// @brief Print all the members of all the dataSimulation structs. It is used
 /// to check if the program is reading the input files correctly.
