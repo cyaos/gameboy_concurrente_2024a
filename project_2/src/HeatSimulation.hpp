@@ -4,6 +4,7 @@
 #define HEATSIMULATION_HPP
 
 #include <inttypes.h>
+#include <omp.h>
 
 #include <iostream>
 #include <string>
@@ -21,7 +22,7 @@ struct simulationData_t {
   /// Directory to place the output files.
   std::string directory = "";  // std::string outputPath;
 
-  /// Name of the resulting biinary file.
+  /// Name of the resulting binary file.
   std::string binary = "";
 
   /// Coeficient of the thermal diffusivity (a).
@@ -53,7 +54,16 @@ struct simulationData_t {
 };
 
 // Functions:
+
+/// @brief Check if the program arguments are correct or not.
+/// @param argc Total of arguments.
+/// @param argv Array of arguments.
 void checkArguments(int argc, char* argv[]);
+
+/// @brief Print all the members of all the dataSimulation structs. It is used
+/// to check if the program is reading the input files correctly.
+/// @param dataSimulation Vector that contains all the data simulations.
+void printDataSimulations(std::vector<simulationData_t> dataSimulations);
 
 void initPlate(std::string inputPath);
 
@@ -80,19 +90,18 @@ int generateReport(std::vector<simulationData_t>& simulationData);
 /// @brief It reads the simulation information from a txt file.
 /// and then saves the information in a vector of dataSimulations.
 /// @param fileRoute The route to the file that contains the information.
-/// @param dataSimulations Reference to the vector to which the structs will be
-/// contained.
-/// @return EXIT_SUCCESS if it is done correctly and no errors arise.
-int readFile(const std::string fileRoute,
+/// @param dataSimulations Reference to the vector to which the structs will
+/// be contained.
+void readFile(const std::string fileRoute,
     std::vector<simulationData_t>& dataSimulations);
 
-/// @brief Reads a line of the text file and it obtains the data
-/// of the simulation object.
+/// @brief Reads a line of the text file and it obtains the data of the
+/// simulation object.
 /// @param dataSimulation Reference to the struct that contains the data.
 /// @param line The line that will be read.
-/// @return True if the line is read correctly and dataSimulation gets
-/// all the data needed.
-bool readTxtLine(simulationData_t& simulationData, const std::string& line);
+/// @return True if the line is read correctly and dataSimulation gets all the
+/// data needed.
+bool readTextLine(simulationData_t& simulationData, const std::string& line);
 
 /// @brief Reads the values from a binary file and saves the information
 /// in the struct.

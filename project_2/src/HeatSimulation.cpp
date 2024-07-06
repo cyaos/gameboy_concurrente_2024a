@@ -5,39 +5,38 @@
 #include <sstream>
 #include <iomanip>
 #include <iostream>
+
 #include "HeatSimulation.hpp"
 
-int readFile(std::string fileRoute, std::vector<simulationData_t>&
+void readFile(const std::string fileRoute, std::vector<simulationData_t>&
     dataSimulations) {
 
   std::ifstream file(fileRoute);
 
-  // Checks if the input is correct. Otherwise it prints out the
-  // error message.
+  // Checks if the input is correct. Otherwise it prints an error message.
   if (!file) {
-      std::cerr << "ERROR: Could not open file." << std::endl;
-      return EXIT_FAILURE;
+      std::cerr << "ERROR: Couldn't open file " << fileRoute << "\n";
+      exit(EXIT_FAILURE);
   }
 
-  // Continuously take out information from the file until all
-  // lines are read
+  // Continuously take out information from the file until all lines are read:
   size_t divider = fileRoute.rfind("/");
   std::string line = "";
 
   while (std::getline(file, line)) {
-    simulationData_t data;
-    data.directory = fileRoute.substr(0, divider + 1);
+    simulationData_t newSimulationData;
 
-    // Save the simulation information in a dataSimulation vector
-    if (readTxtLine(data, line) == true) {
-      dataSimulations.push_back(data);
+    newSimulationData.directory =
+      (divider != std::string::npos) ? fileRoute.substr(0, divider + 1) : "";
+
+    // Save the simulation information in the dataSimulation vector:
+    if (readTextLine(newSimulationData, line) == true) {
+      dataSimulations.push_back(newSimulationData);
     }
   }
-
-  return EXIT_SUCCESS;
 }
 
-bool readTxtLine(simulationData_t& simulationData, const std::string &line) {
+bool readTextLine(simulationData_t& simulationData, const std::string &line) {
   // Used to treat a string as a cin:
   std::istringstream ss(line);
   std::vector<std::string> spaces;
@@ -56,8 +55,7 @@ bool readTxtLine(simulationData_t& simulationData, const std::string &line) {
       return false;
   }
 
-  // Save the information into the struct.
-  // Pass strings to doubles.
+  // Save the information into the struct and cast strings to doubles:
   simulationData.route = simulationData.directory + spaces[0];
   simulationData.binary = spaces[0];
   simulationData.time = std::stod(spaces[1]);
@@ -77,16 +75,16 @@ int readPlate(simulationData_t& simulationData) {
 
   // Check if it was accessed correctly:
   if (!file) {
-    std::cerr << "ERROR: Could not read the plate " << route << "\n";
+    std::cerr << "ERROR: Couldn't read the plate. " << route << "\n";
     exit(EXIT_FAILURE);
   }
 
   // Read the matrix size from the file:
   file.read(reinterpret_cast<char*>
-  (&simulationData.totalRows), sizeof(size_t));
+    (&simulationData.totalRows), sizeof(size_t));
 
   file.read(reinterpret_cast<char*>
-  (&simulationData.totalColumns), sizeof(size_t));
+    (&simulationData.totalColumns), sizeof(size_t));
 
   // Create a temporary dynamic matrix to save the values read:
   std::vector<std::vector<double>>* auxMatrix1 =
@@ -136,17 +134,17 @@ int generateReport(std::vector<simulationData_t>& simulationData) {
   std::string route = simulationData[0].directory + "/output.txt";
   std::ofstream outputFile(route, std::ios::trunc);
 
-  // Checks to see if the file was opened/created correctly
+  // Checks to see if the file was opened/created correctly:
   if (!outputFile) {
-    std::cerr << "ERROR: Output file error." << std::endl;
+    std::cerr << "ERROR: Output file error.\n";
     return EXIT_FAILURE;
   }
 
   // Iterating through the struct vector, it adds the data to the file
-  for (size_t index; index < simulationData.size(); index++) {
-    double totalTime = simulationData[index].state *
-      simulationData[index].time;
-    // The data being added onto the output file
+  for (size_t index = 0; index < simulationData.size(); index++) {
+    double totalTime = simulationData[index].state * simulationData[index].time;
+
+    // The data being added onto the output file:
     outputFile << simulationData[index].binary << "\t";
     outputFile << simulationData[index].time << "\t";
     outputFile << simulationData[index].thermalDiffusivity << "\t";
@@ -154,27 +152,29 @@ int generateReport(std::vector<simulationData_t>& simulationData) {
     outputFile << simulationData[index].epsilon << "\t";
     outputFile << simulationData[index].state << "\t";
 
-    // Format the time that has passed
-    outputFile << elapsedTime(static_cast<time_t>(totalTime)) << std::endl;
+    // Format the time that has passed:
+    outputFile << elapsedTime(static_cast<time_t>(totalTime)) << "\n";
   }
-  // Close the file
+
+  // Close the file:
   outputFile.close();
 
   std::cout << "An output file has been generated in: " <<
-    simulationData[0].directory << std::endl;
+    simulationData[0].directory << "\n";
 
   return EXIT_SUCCESS;
 }
 
 std::string elapsedTime(const time_t seconds) {
-  // Made taking into consideration it should all fit into
-  // YYYY/MM/DD hh:mm:ss
+  // Made taking into consideration it should all fit into YYYY/MM/DD hh:mm:ss
   char elapsedTime[48];
-  // Converts the time
+
+  // Convert the time:
   const std::tm& gmt = * std::gmtime(&seconds);
   snprintf(elapsedTime, sizeof(elapsedTime), "%04d/%02d/%02d\t%02d:%02d:%02d",
     gmt.tm_year - 70, gmt.tm_mon, gmt.tm_mday - 1,
     gmt.tm_hour, gmt.tm_min, gmt.tm_sec);
-  // Returns the string of the formatted time
+
+  // Return the string of the formatted time:
   return elapsedTime;
 }
