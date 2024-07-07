@@ -192,8 +192,7 @@ int prepareSimulation(simulationData_t& simulationData) {
   // simulation takes place
   if (!(readPlate(simulationData) == EXIT_SUCCESS)) {
     std::cerr << "ERROR: Something went wrong while reading the" <<
-      " binary file" <<std::endl;
-
+      " binary file\n";
     return EXIT_FAILURE;
   } else {
     runSimulation(simulationData);
@@ -204,6 +203,70 @@ int prepareSimulation(simulationData_t& simulationData) {
 }
 
 void runSimulation(simulationData_t& simulationData) {
-  (void)simulationData; // Just to stop the tsan warning in the meantime
-  std::cout << "This function doesn't do anything yet :sob:" << std::endl;
+  std::cout << "This function doesn't do anything yet :sob:\n";
+  simulationData.state++;
+  // Passes the plate to the next state
+  updatePlate(simulationData);
+  std::cout << "Current Plate\n";
+  checkPlateState(simulationData.pastPlate);  // TEMP
+  std::cout << "Future Plate\n";
+  checkPlateState(simulationData.futurePlate);  // TEMP
+  // TODO(you): A method to check if the temp is equilibrated
+  // If it is, it should return
+
+  // TODO(you): A method to copy the plate to the past plate
+  // if the plate is not yet equilibrated
+}
+
+void checkPlateState(std::vector<std::vector<double>>& plate) {
+  for (size_t row = 0; row < plate.size(); row++) {
+    for (size_t column = 0; column < plate[row].size(); column++) {
+      std::cout << plate[row][column] << " ";
+    }
+    std::cout << "\n";
+  }
+}
+
+void updatePlate(simulationData_t& simulationData) {
+  for (size_t row = 1; row <= simulationData.totalRows-2; row++) {
+      for (size_t column = 1; column <= simulationData.totalColumns-2;
+        column++) {
+        updateCell(row, column, simulationData);
+      }
+    }
+}
+
+void updateCell(size_t row, size_t column,
+    simulationData_t& simulationData) {
+  // Add up the contents of the adjacent cells of the pastPlate[row][column]
+  // given through the parameters. Up, down, left, and right.
+  double adjacentCellSum = simulationData.pastPlate[row-1][column] +
+    simulationData.pastPlate[row][column+1] +
+    simulationData.pastPlate[row+1][column] +
+    simulationData.pastPlate[row][column-1];
+  // Calls calculate temp to get the next temperature
+  double nextTemperature = calculateTemp(adjacentCellSum,
+    simulationData.pastPlate[row][column], simulationData);
+  // Save the new temperature into the future plate.
+  simulationData.futurePlate[row][column] = nextTemperature;
+}
+
+double calculateTemp(double adjacentCellSum, double currentPlate,
+  simulationData_t& simulationData) {
+  // Calculate the energy lost per cel. The 4 is
+  // based on the amount of cell interactions.
+  // Up, down, left and right
+  double lostEnergy = 4 * currentPlate;
+  // Calculates a factor that influences the rate of heat diffusion,
+  // based on the simulation's time step, thermal diffusivity,
+  // and the grid dimensions.
+  double factor = static_cast<double>((simulationData.time *
+    simulationData.thermalDiffusivity)) /
+    static_cast<double>(simulationData.dimentions*simulationData.dimentions);
+  // Calculate the next temperature based on the calculations done before.
+  // pastPlate[][] + factor * (adjCelSum - lostEnergy).
+  double nextTemperature = currentPlate + factor *
+    (adjacentCellSum - lostEnergy);
+
+  return nextTemperature;
 }

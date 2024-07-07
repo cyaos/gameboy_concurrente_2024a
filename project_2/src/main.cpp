@@ -19,10 +19,11 @@ int main(int argc, char* argv[]) {
   readFile(argv[1], dataSimulations);
 
   printDataSimulations(dataSimulations);  // TEST
-
-  for (size_t index = 0; index < dataSimulations.size(); index++) {
-    prepareSimulation(dataSimulations[index]);
-  }
+  prepareSimulation(dataSimulations[1]);  // Temporary, only tests one
+  // The loop in run simulation has to be fixed before implementing this
+  // for (size_t index = 0; index < dataSimulations.size(); index++) {
+  //   prepareSimulation(dataSimulations[index]);
+  // }
 
   return EXIT_SUCCESS;
 }

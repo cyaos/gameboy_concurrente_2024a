@@ -68,15 +68,37 @@ void printDataSimulations(std::vector<simulationData_t> dataSimulations);
 
 void initPlate(std::string inputPath);
 
+/// @brief Checks to see if the plate is read correctly
+/// before running the simulation
+/// @param simulationData The simulationData to be processed
+/// @return EXIT_SUCCESS if it is done correctly
 int prepareSimulation(simulationData_t& simulationData);
 
+/// @brief Runs the simulation, makes sure everything is
+/// equilibrated before returning.
+/// @param simulationData The simulation data to be managed.
 void runSimulation(simulationData_t& simulationData);
 
-void updatePlate();
+/// @brief Updates the future plate's temperature
+/// @param simulationData The simulation data to be processed.
+void updatePlate(simulationData_t& simulationData);
 
-void updateCell();
+// Updates the cell of the future plate provided
+void updateCell(size_t row, size_t column,
+    simulationData_t& simulationData);
 
-double calculateTemp(double oldTemp, double state);
+/// @brief Calculates the future temperature of the current cell
+/// @param adjacentCellSum The sum of the adjacent cells to the current
+/// @param currentPlate The value of the current cell
+/// @param simulationData The simulation data to be managed
+/// @return The future temperature of the cell
+double calculateTemp(double adjacentCellSum, double currentPlate,
+  simulationData_t& simulationData);
+
+/// @brief Temporary method to check the values of the plate
+/// by using prints.
+/// @param plate The plate to be checked.
+void checkPlateState(std::vector<std::vector<double>>& plate);
 
 /// @brief Formats the time into YYYY/MM/DD hh:mm:ss.
 /// @param seconds The elapsed time to be converted.
