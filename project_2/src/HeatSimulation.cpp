@@ -218,6 +218,21 @@ void runSimulation(simulationData_t& simulationData) {
   // if the plate is not yet equilibrated
 }
 
+bool checkEquilibration(simulationData_t& simulationData) {
+  double epsilon = simulationData.epsilon;
+  bool equilibrated = false;
+  for (size_t i = 0; i < simulationData.totalRows; i++) {
+    for (size_t j = 0; j < simulationData.totalColumns; j++) {
+      if (simulationData.pastPlate[i][j] - simulationData.futurePlate[i][j] == epsilon) {
+        equilibrated = true;
+      }
+    }
+  }
+  return equilibrated;
+}
+
+
+
 void checkPlateState(std::vector<std::vector<double>>& plate) {
   for (size_t row = 0; row < plate.size(); row++) {
     for (size_t column = 0; column < plate[row].size(); column++) {
