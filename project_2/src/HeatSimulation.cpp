@@ -213,7 +213,11 @@ void runSimulation(simulationData_t& simulationData) {
   checkPlateState(simulationData.futurePlate);  // TEMP
   // TODO(you): A method to check if the temp is equilibrated
   // If it is, it should return
-
+  if (!checkEquilibration(simulationData)) {
+    overWrite(simulationData);
+  } else {
+    // break;
+  }
   // TODO(you): A method to copy the plate to the past plate
   // if the plate is not yet equilibrated
 }
@@ -221,8 +225,8 @@ void runSimulation(simulationData_t& simulationData) {
 bool checkEquilibration(simulationData_t& simulationData) {
   double epsilon = simulationData.epsilon;
   bool equilibrated = false;
-  for (size_t i = 0; i < simulationData.totalRows; i++) {
-    for (size_t j = 0; j < simulationData.totalColumns; j++) {
+  for (size_t i = 1; i < simulationData.totalRows - 1; i++) {
+    for (size_t j = 1; j < simulationData.totalColumns - 1 ; j++) {
       if (simulationData.pastPlate[i][j] - simulationData.futurePlate[i][j] == epsilon) {
         equilibrated = true;
       }
@@ -231,7 +235,13 @@ bool checkEquilibration(simulationData_t& simulationData) {
   return equilibrated;
 }
 
-
+void overWrite(simulationData_t& simulationData) {
+  for (size_t i = 1; i < simulationData.totalRows - 1; i++) {
+    for (size_t j = 1; j < simulationData.totalColumns - 1; j++) {
+      simulationData.pastPlate[i][j] = simulationData.pastPlate[i][j];
+    }
+  }
+}
 
 void checkPlateState(std::vector<std::vector<double>>& plate) {
   for (size_t row = 0; row < plate.size(); row++) {
