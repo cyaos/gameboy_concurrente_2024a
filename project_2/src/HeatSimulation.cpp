@@ -190,38 +190,59 @@ int writeToBin(simulationData_t& simulationData) {
 int generateReport(std::vector<simulationData_t>& simulationData) {
   // Creates a file where the output information will be stored
   // It will be created in the same directory as the input.txt
-  std::string route = simulationData[0].directory + "/output.txt";
-  std::ofstream outputFile(route, std::ios::trunc);
 
-  // Iterating through the struct vector, it adds the data to the file
-  for (size_t index = 0; index < simulationData.size(); index++) {
-    double totalTime = simulationData[index].state * simulationData[index].time;
-    std::string route = simulationData[0].directory;
-    std::ofstream outputFile(route, std::ios::trunc);
+  //the filename is the same as the directory name + .tsv
 
-    // Checks to see if the file was opened/created correctly:
-    if (!outputFile) {
-      std::cerr << "ERROR: Output file error.\n";
-      return EXIT_FAILURE;
-    }
-
-    // The data being added onto the output file:
-    outputFile << simulationData[index].binary << "\t";
-    outputFile << simulationData[index].time << "\t";
-    outputFile << simulationData[index].thermalDiffusivity << "\t";
-    outputFile << simulationData[index].dimentions << "\t";
-    outputFile << simulationData[index].epsilon << "\t";
-    outputFile << simulationData[index].state << "\t";
-
-    // Format the time that has passed:
-    outputFile << elapsedTime(static_cast<time_t>(totalTime)) << "\n";
+  
+  std::string filename = simulationData[0].route; 
+  std::cout << filename;
+  //we remove the slash after the name of the directory
+  int index = filename.find_last_of("/"); 
+  if(index == filename.size() - 1) {
+    filename.erase(index);
   }
 
-  // Close the file:
-  outputFile.close();
+  // we remove everything before the slash before the name of the dir
+  index = filename.find_last_of("/");
+  if(index != std::string::npos) {
+    filename.erase(0, index);
+  }
 
-  std::cout << "An output file has been generated in: "
-            << simulationData[0].directory << "\n";
+  filename += ".tsv";
+  std::cout << filename;
+
+  // std::string route = simulationData[0].directory + "/output.txt";
+  // std::ofstream outputFile(route, std::ios::trunc);
+
+  // // Iterating through the struct vector, it adds the data to the file
+  // for (size_t index = 0; index < simulationData.size(); index++) {
+  //   double totalTime = simulationData[index].state * simulationData[index].time;
+  //   std::string route = simulationData[0].directory;
+  //   std::ofstream outputFile(route, std::ios::trunc);
+
+  //   // Checks to see if the file was opened/created correctly:
+  //   if (!outputFile) {
+  //     std::cerr << "ERROR: Output file error.\n";
+  //     return EXIT_FAILURE;
+  //   }
+
+  //   // The data being added onto the output file:
+  //   outputFile << simulationData[index].binary << "\t";
+  //   outputFile << simulationData[index].time << "\t";
+  //   outputFile << simulationData[index].thermalDiffusivity << "\t";
+  //   outputFile << simulationData[index].dimentions << "\t";
+  //   outputFile << simulationData[index].epsilon << "\t";
+  //   outputFile << simulationData[index].state << "\t";
+
+  //   // Format the time that has passed:
+  //   outputFile << elapsedTime(static_cast<time_t>(totalTime)) << "\n";
+  // }
+
+  // // Close the file:
+  // outputFile.close();
+
+  // std::cout << "An output file has been generated in: "
+  //           << simulationData[0].directory << "\n";
 
   return EXIT_SUCCESS;
 }
