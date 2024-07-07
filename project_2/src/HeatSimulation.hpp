@@ -134,4 +134,13 @@ bool readTextLine(simulationData_t& simulationData, const std::string& line);
 /// @return EXIT_SUCCESS if the values were read and saved correctly.
 int readPlate(simulationData_t& simulationData);
 
+/// @brief Checks if the temperature is equilibrated.
+/// @param simulationData The data to be handled
+/// @return True if it is equilibrated.
+bool checkEquilibration(simulationData_t& simulationData);
+
+/// @brief Copies the future plate onto the past plate.
+/// @param simulationData The data to be handled.
+void overWrite(simulationData_t& simulationData);
+
 #endif  // HEATSIMULATION_HPP

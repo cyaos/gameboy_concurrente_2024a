@@ -196,15 +196,12 @@ int prepareSimulation(simulationData_t& simulationData) {
     return EXIT_FAILURE;
   } else {
     runSimulation(simulationData);
-  // Write the obtained results into the plate file
-  // updatePlate(simulationData) still to be implemented
   }
   return EXIT_SUCCESS;
 }
 
 void runSimulation(simulationData_t& simulationData) {
-  std::cout << "This function doesn't do anything yet :sob:\n";
-  bool equilibrated = checkEquilibration(simulationData);
+  bool equilibrated = false;
   while (!equilibrated) {
     simulationData.state++;
     // Passes the plate to the next state
@@ -227,21 +224,21 @@ void runSimulation(simulationData_t& simulationData) {
 
 bool checkEquilibration(simulationData_t& simulationData) {
   double epsilon = simulationData.epsilon;
-  bool equilibrated = false;
-  for (size_t i = 1; i < simulationData.totalRows - 1; i++) {
-    for (size_t j = 1; j < simulationData.totalColumns - 1 ; j++) {
-      if (simulationData.pastPlate[i][j] - simulationData.futurePlate[i][j] == epsilon) {
-        equilibrated = true;
+  for (size_t i = 1; i <= simulationData.totalRows - 2; i++) {
+    for (size_t j = 1; j <= simulationData.totalColumns - 2 ; j++) {
+      if (std::abs(simulationData.futurePlate[i][j] -
+        simulationData.pastPlate[i][j]) > epsilon) {
+        return false;
       }
     }
   }
-  return equilibrated;
+  return true;
 }
 
 void overWrite(simulationData_t& simulationData) {
-  for (size_t i = 1; i < simulationData.totalRows - 1; i++) {
-    for (size_t j = 1; j < simulationData.totalColumns - 1; j++) {
-      simulationData.pastPlate[i][j] = simulationData.pastPlate[i][j];
+  for (size_t i = 0; i < simulationData.totalRows - 1; i++) {
+    for (size_t j = 0; j < simulationData.totalColumns -1; j++) {
+      simulationData.pastPlate[i][j] = simulationData.futurePlate[i][j];
     }
   }
 }
