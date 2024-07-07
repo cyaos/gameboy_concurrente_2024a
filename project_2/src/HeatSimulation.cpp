@@ -1,22 +1,22 @@
 // Copyright [2024] Gameboy
 
-#include <cmath>
-#include <fstream>
-#include <sstream>
-#include <iomanip>
-#include <iostream>
-
 #include "HeatSimulation.hpp"
 
-void readFile(const std::string fileRoute, std::vector<simulationData_t>&
-    dataSimulations) {
+#include <cmath>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
 
+void readFile(const std::string fileRoute,
+              std::vector<simulationData_t>& dataSimulations) {
   std::ifstream file(fileRoute);
 
   // Checks if the input is correct. Otherwise it prints an error message.
   if (!file) {
-      std::cerr << "ERROR: Couldn't open file " << fileRoute << "\n";
-      exit(EXIT_FAILURE);
+    std::cerr << "ERROR: Couldn't open file " << fileRoute << "\n";
+    exit(EXIT_FAILURE);
   }
 
   // Continuously take out information from the file until all lines are read:
@@ -27,7 +27,7 @@ void readFile(const std::string fileRoute, std::vector<simulationData_t>&
     simulationData_t newSimulationData;
 
     newSimulationData.directory =
-      (divider != std::string::npos) ? fileRoute.substr(0, divider + 1) : "";
+        (divider != std::string::npos) ? fileRoute.substr(0, divider + 1) : "";
 
     // Save the simulation information in the dataSimulation vector:
     if (readTextLine(newSimulationData, line) == true) {
@@ -36,7 +36,7 @@ void readFile(const std::string fileRoute, std::vector<simulationData_t>&
   }
 }
 
-bool readTextLine(simulationData_t& simulationData, const std::string &line) {
+bool readTextLine(simulationData_t& simulationData, const std::string& line) {
   // Used to treat a string as a cin:
   std::istringstream ss(line);
   std::vector<std::string> spaces;
@@ -51,8 +51,8 @@ bool readTextLine(simulationData_t& simulationData, const std::string &line) {
 
   // Checks that there are exactly 5 spaces, ttherwise print error:
   if (spaces.size() != 5) {
-      std::cerr << "ERROR: the line does not contain 5 spaces.\n";
-      return false;
+    std::cerr << "ERROR: the line does not contain 5 spaces.\n";
+    return false;
   }
 
   // Save the information into the struct and cast strings to doubles:
@@ -80,40 +80,41 @@ int readPlate(simulationData_t& simulationData) {
   }
 
   // Read the matrix size from the file:
-  file.read(reinterpret_cast<char*>
-    (&simulationData.totalRows), sizeof(size_t));
+  file.read(reinterpret_cast<char*>(&simulationData.totalRows), sizeof(size_t));
 
-  file.read(reinterpret_cast<char*>
-    (&simulationData.totalColumns), sizeof(size_t));
+  file.read(reinterpret_cast<char*>(&simulationData.totalColumns),
+            sizeof(size_t));
 
   // Create a temporary dynamic matrix to save the values read:
   std::vector<std::vector<double>>* auxMatrix1 =
-    new std::vector<std::vector<double>>;
+      new std::vector<std::vector<double>>;
 
   // Reference to make accessing the temporary matrix easier:
-  std::vector<std::vector<double>>&  matrizDePaso2 = *auxMatrix1;
+  std::vector<std::vector<double>>& matrizDePaso2 = *auxMatrix1;
 
   // Resize the matrix based on the read data:
-  auxMatrix1 -> resize(simulationData.totalRows);
+  auxMatrix1->resize(simulationData.totalRows);
 
   // Read the values of the matrix from the file:
   for (size_t row = 0; row < simulationData.totalRows; ++row) {
     matrizDePaso2[row].resize(simulationData.totalColumns);
 
     for (size_t column = 0; column < simulationData.totalColumns; ++column) {
-      file.read(reinterpret_cast<char*>
-          (&(matrizDePaso2[row][column])), sizeof(double));
+      file.read(reinterpret_cast<char*>(&(matrizDePaso2[row][column])),
+                sizeof(double));
     }
   }
 
   file.close();
 
   // Create the plates needed for the simulation:
-  simulationData.futurePlate.resize(simulationData.totalRows,
-    std::vector<double>(simulationData.totalColumns));
+  simulationData.futurePlate.resize(
+      simulationData.totalRows,
+      std::vector<double>(simulationData.totalColumns));
 
-  simulationData.pastPlate.resize(simulationData.totalRows,
-    std::vector<double>(simulationData.totalColumns));
+  simulationData.pastPlate.resize(
+      simulationData.totalRows,
+      std::vector<double>(simulationData.totalColumns));
 
   // Transfer the values from the temp matrix to the simulation ones:
   for (size_t row = 0; row < simulationData.totalRows; ++row) {
@@ -128,21 +129,75 @@ int readPlate(simulationData_t& simulationData) {
   return EXIT_SUCCESS;
 }
 
+int writeToBin(simulationData_t& simulationData) {
+  // writes the final state of the simulation into a plate file
+  std::string filename = simulationData.binary;
+  std::string finalK = std::to_string(simulationData.state);
+  std::string toInsert = "-" + finalK;  // the -k
+  size_t insertPos =
+      filename.find_last_of('.');  // finds the index of the . before the bin
+  if (insertPos != std::string::npos) {
+    filename.insert(insertPos, toInsert);
+  }
+  std::string route = simulationData.directory + "/" + filename;
+  std::ofstream outputFile(route, std::ios::binary);
+
+  if (!outputFile) {
+    std::cerr << "ERROR: Output file error.\n";
+    return EXIT_FAILURE;
+  }
+  char rowBuf[8];
+  char colBuf[8];
+
+  uint64_t totalRows = simulationData.totalRows;
+  uint64_t totalCols = simulationData.totalColumns;
+  std::memcpy(rowBuf, &simulationData.totalRows,
+              sizeof(simulationData.totalRows));
+  std::memcpy(colBuf, &simulationData.totalColumns,
+              sizeof(simulationData.totalRows));
+
+
+  outputFile.write(rowBuf, 8);
+  outputFile.write(colBuf, 8);
+
+  //memcpy the matrix
+  double matrix[totalRows][totalCols];
+
+  //copy vector into matrix
+  for (uint64_t i = 0; i < totalRows; ++i) {
+    for (uint64_t j = 0; j < totalCols; ++j) {
+      matrix[i][j] = simulationData.pastPlate[i][j];
+    }
+  }
+  char matrixBuf[(totalRows * totalCols * sizeof(double))];
+  std::memcpy(matrixBuf, matrix, totalRows * totalCols * sizeof(double));
+  // for (int i = 0; i < (totalRows * totalCols * sizeof(double)); ++i) {
+  //   std::cout << std::hex << std::setw(2) << std::setfill('0')
+  //             << (static_cast<int>(matrixBuf[i]) & 0xFF) << " ";
+  // }
+  outputFile.write(matrixBuf, (totalRows * totalCols * sizeof(double)));
+
+  outputFile.close();
+  return EXIT_SUCCESS;
+}
+
 int generateReport(std::vector<simulationData_t>& simulationData) {
   // Creates a file where the output information will be stored
   // It will be created in the same directory as the input.txt
   std::string route = simulationData[0].directory + "/output.txt";
   std::ofstream outputFile(route, std::ios::trunc);
 
-  // Checks to see if the file was opened/created correctly:
-  if (!outputFile) {
-    std::cerr << "ERROR: Output file error.\n";
-    return EXIT_FAILURE;
-  }
-
   // Iterating through the struct vector, it adds the data to the file
   for (size_t index = 0; index < simulationData.size(); index++) {
     double totalTime = simulationData[index].state * simulationData[index].time;
+    std::string route = simulationData[0].directory;
+    std::ofstream outputFile(route, std::ios::trunc);
+
+    // Checks to see if the file was opened/created correctly:
+    if (!outputFile) {
+      std::cerr << "ERROR: Output file error.\n";
+      return EXIT_FAILURE;
+    }
 
     // The data being added onto the output file:
     outputFile << simulationData[index].binary << "\t";
@@ -159,8 +214,8 @@ int generateReport(std::vector<simulationData_t>& simulationData) {
   // Close the file:
   outputFile.close();
 
-  std::cout << "An output file has been generated in: " <<
-    simulationData[0].directory << "\n";
+  std::cout << "An output file has been generated in: "
+            << simulationData[0].directory << "\n";
 
   return EXIT_SUCCESS;
 }
@@ -170,10 +225,10 @@ std::string elapsedTime(const time_t seconds) {
   char elapsedTime[48];
 
   // Convert the time:
-  const std::tm& gmt = * std::gmtime(&seconds);
+  const std::tm& gmt = *std::gmtime(&seconds);
   snprintf(elapsedTime, sizeof(elapsedTime), "%04d/%02d/%02d\t%02d:%02d:%02d",
-    gmt.tm_year - 70, gmt.tm_mon, gmt.tm_mday - 1,
-    gmt.tm_hour, gmt.tm_min, gmt.tm_sec);
+           gmt.tm_year - 70, gmt.tm_mon, gmt.tm_mday - 1, gmt.tm_hour,
+           gmt.tm_min, gmt.tm_sec);
 
   // Return the string of the formatted time:
   return elapsedTime;
@@ -183,19 +238,24 @@ int prepareSimulation(simulationData_t& simulationData) {
   // The matrices are initialized with the dimentions.
   // The dimentions are already initialized within the struct
   // with a value of 0
-  simulationData.futurePlate.resize(simulationData.totalRows,
-    std::vector<double>(simulationData.totalColumns));
-  simulationData.pastPlate.resize(simulationData.totalRows,
-    std::vector<double>(simulationData.totalColumns));
+  simulationData.futurePlate.resize(
+      simulationData.totalRows,
+      std::vector<double>(simulationData.totalColumns));
+  simulationData.pastPlate.resize(
+      simulationData.totalRows,
+      std::vector<double>(simulationData.totalColumns));
 
   // Makes sure the plate file is accessible before the
   // simulation takes place
   if (!(readPlate(simulationData) == EXIT_SUCCESS)) {
-    std::cerr << "ERROR: Something went wrong while reading the" <<
-      " binary file\n";
+    std::cerr << "ERROR: Something went wrong while reading the"
+              << " binary file\n";
     return EXIT_FAILURE;
   } else {
     runSimulation(simulationData);
+    /// NOTE: no se si el ultimo estado es el future o el past entonces por
+    /// mientras le copie el past al bin xd
+    writeToBin(simulationData);
   }
   return EXIT_SUCCESS;
 }
@@ -217,6 +277,7 @@ void runSimulation(simulationData_t& simulationData) {
     } else {
       equilibrated = true;
     }
+
     // TODO(you): A method to copy the plate to the past plate
     // if the plate is not yet equilibrated
   }
@@ -225,9 +286,9 @@ void runSimulation(simulationData_t& simulationData) {
 bool checkEquilibration(simulationData_t& simulationData) {
   double epsilon = simulationData.epsilon;
   for (size_t i = 1; i <= simulationData.totalRows - 2; i++) {
-    for (size_t j = 1; j <= simulationData.totalColumns - 2 ; j++) {
+    for (size_t j = 1; j <= simulationData.totalColumns - 2; j++) {
       if (std::abs(simulationData.futurePlate[i][j] -
-        simulationData.pastPlate[i][j]) > epsilon) {
+                   simulationData.pastPlate[i][j]) > epsilon) {
         return false;
       }
     }
@@ -237,7 +298,7 @@ bool checkEquilibration(simulationData_t& simulationData) {
 
 void overWrite(simulationData_t& simulationData) {
   for (size_t i = 0; i < simulationData.totalRows - 1; i++) {
-    for (size_t j = 0; j < simulationData.totalColumns -1; j++) {
+    for (size_t j = 0; j < simulationData.totalColumns - 1; j++) {
       simulationData.pastPlate[i][j] = simulationData.futurePlate[i][j];
     }
   }
@@ -253,31 +314,30 @@ void checkPlateState(std::vector<std::vector<double>>& plate) {
 }
 
 void updatePlate(simulationData_t& simulationData) {
-  for (size_t row = 1; row <= simulationData.totalRows-2; row++) {
-      for (size_t column = 1; column <= simulationData.totalColumns-2;
-        column++) {
-        updateCell(row, column, simulationData);
-      }
+  for (size_t row = 1; row <= simulationData.totalRows - 2; row++) {
+    for (size_t column = 1; column <= simulationData.totalColumns - 2;
+         column++) {
+      updateCell(row, column, simulationData);
     }
+  }
 }
 
-void updateCell(size_t row, size_t column,
-    simulationData_t& simulationData) {
+void updateCell(size_t row, size_t column, simulationData_t& simulationData) {
   // Add up the contents of the adjacent cells of the pastPlate[row][column]
   // given through the parameters. Up, down, left, and right.
-  double adjacentCellSum = simulationData.pastPlate[row-1][column] +
-    simulationData.pastPlate[row][column+1] +
-    simulationData.pastPlate[row+1][column] +
-    simulationData.pastPlate[row][column-1];
+  double adjacentCellSum = simulationData.pastPlate[row - 1][column] +
+                           simulationData.pastPlate[row][column + 1] +
+                           simulationData.pastPlate[row + 1][column] +
+                           simulationData.pastPlate[row][column - 1];
   // Calls calculate temp to get the next temperature
-  double nextTemperature = calculateTemp(adjacentCellSum,
-    simulationData.pastPlate[row][column], simulationData);
+  double nextTemperature = calculateTemp(
+      adjacentCellSum, simulationData.pastPlate[row][column], simulationData);
   // Save the new temperature into the future plate.
   simulationData.futurePlate[row][column] = nextTemperature;
 }
 
 double calculateTemp(double adjacentCellSum, double currentPlate,
-  simulationData_t& simulationData) {
+                     simulationData_t& simulationData) {
   // Calculate the energy lost per cel. The 4 is
   // based on the amount of cell interactions.
   // Up, down, left and right
@@ -286,12 +346,13 @@ double calculateTemp(double adjacentCellSum, double currentPlate,
   // based on the simulation's time step, thermal diffusivity,
   // and the grid dimensions.
   double factor = static_cast<double>((simulationData.time *
-    simulationData.thermalDiffusivity)) /
-    static_cast<double>(simulationData.dimentions*simulationData.dimentions);
+                                       simulationData.thermalDiffusivity)) /
+                  static_cast<double>(simulationData.dimentions *
+                                      simulationData.dimentions);
   // Calculate the next temperature based on the calculations done before.
   // pastPlate[][] + factor * (adjCelSum - lostEnergy).
-  double nextTemperature = currentPlate + factor *
-    (adjacentCellSum - lostEnergy);
+  double nextTemperature =
+      currentPlate + factor * (adjacentCellSum - lostEnergy);
 
   return nextTemperature;
 }

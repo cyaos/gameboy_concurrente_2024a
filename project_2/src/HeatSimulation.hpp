@@ -59,7 +59,7 @@ struct simulationData_t {
 /// @brief Check if the program arguments are correct or not.
 /// @param argc Total of arguments.
 /// @param argv Array of arguments.
-void checkArguments(int argc, char* argv[], size_t &total_threads);
+void checkArguments(int argc, char* argv[], size_t& total_threads);
 
 /// @brief Print all the members of all the dataSimulation structs. It is used
 /// to check if the program is reading the input files correctly.
@@ -84,8 +84,7 @@ void runSimulation(simulationData_t& simulationData);
 void updatePlate(simulationData_t& simulationData);
 
 // Updates the cell of the future plate provided
-void updateCell(size_t row, size_t column,
-    simulationData_t& simulationData);
+void updateCell(size_t row, size_t column, simulationData_t& simulationData);
 
 /// @brief Calculates the future temperature of the current cell
 /// @param adjacentCellSum The sum of the adjacent cells to the current
@@ -93,7 +92,7 @@ void updateCell(size_t row, size_t column,
 /// @param simulationData The simulation data to be managed
 /// @return The future temperature of the cell
 double calculateTemp(double adjacentCellSum, double currentPlate,
-  simulationData_t& simulationData);
+                     simulationData_t& simulationData);
 
 /// @brief Temporary method to check the values of the plate
 /// by using prints.
@@ -104,6 +103,11 @@ void checkPlateState(std::vector<std::vector<double>>& plate);
 /// @param seconds The elapsed time to be converted.
 /// @return A string in the YYYY/MM/DD hh:mm:ss format.
 std::string elapsedTime(const time_t seconds);
+
+/// @brief writes the final plate into a binary file
+/// @param simulationData the struct containging the information
+/// @return success or fail
+int writeToBin(simulationData_t& simulationData);
 
 /// @brief Creates an output file, then adds the contents
 /// of the simulation data vector into the file.
@@ -118,7 +122,7 @@ int generateReport(std::vector<simulationData_t>& simulationData);
 /// @param dataSimulations Reference to the vector to which the structs will
 /// be contained.
 void readFile(const std::string fileRoute,
-    std::vector<simulationData_t>& dataSimulations);
+              std::vector<simulationData_t>& dataSimulations);
 
 /// @brief Reads a line of the text file and it obtains the data of the
 /// simulation object.
