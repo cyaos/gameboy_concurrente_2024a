@@ -151,31 +151,48 @@ int writeToBin(simulationData_t& simulationData) {
 
   uint64_t totalRows = simulationData.totalRows;
   uint64_t totalCols = simulationData.totalColumns;
-  std::memcpy(rowBuf, &simulationData.totalRows,
-              sizeof(simulationData.totalRows));
-  std::memcpy(colBuf, &simulationData.totalColumns,
-              sizeof(simulationData.totalRows));
+  std::memcpy(rowBuf, &simulationData.totalRows, sizeof(simulationData.totalRows));
+  std::memcpy(colBuf, &simulationData.totalColumns, sizeof(simulationData.totalRows));
+  
+  uint64_t totalRows2;
+  uint64_t totalCols2;
+  std::memcpy(&totalRows2, rowBuf, sizeof(simulationData.totalRows));
+  std::memcpy(&totalCols2, colBuf, sizeof(simulationData.totalRows));
 
+  outputFile.write(rowBuf, 8);  
+  outputFile.write(colBuf, 8); 
 
-  outputFile.write(rowBuf, 8);
-  outputFile.write(colBuf, 8);
+  std::cout << totalCols2 << " " << totalRows2;
 
-  //memcpy the matrix
   double matrix[totalRows][totalCols];
 
-  //copy vector into matrix
-  for (uint64_t i = 0; i < totalRows; ++i) {
-    for (uint64_t j = 0; j < totalCols; ++j) {
+  for (int i = 0; i < totalRows; ++i) {
+    for (int j = 0; j < totalCols; ++j) { 
       matrix[i][j] = simulationData.pastPlate[i][j];
     }
+  } 
+  for (int i = 0; i < totalRows; ++i) {
+    for (int j = 0; j < totalCols; ++j) { 
+      std::cout << matrix[i][j] << " ";
+    }
+    std::cout << std::endl;
   }
   char matrixBuf[(totalRows * totalCols * sizeof(double))];
   std::memcpy(matrixBuf, matrix, totalRows * totalCols * sizeof(double));
-  // for (int i = 0; i < (totalRows * totalCols * sizeof(double)); ++i) {
-  //   std::cout << std::hex << std::setw(2) << std::setfill('0')
-  //             << (static_cast<int>(matrixBuf[i]) & 0xFF) << " ";
-  // }
-  outputFile.write(matrixBuf, (totalRows * totalCols * sizeof(double)));
+      for (int i = 0; i < (totalRows * totalCols * sizeof(double)); ++i) {
+        std::cout << std::hex << std::setw(2) << std::setfill('0') << (static_cast<int>(matrixBuf[i]) & 0xFF) << " ";
+    }
+
+  double matrixcpy[totalRows][totalCols];
+  std::memcpy(matrixcpy, matrixBuf, totalRows * totalCols * sizeof(double));
+  for (int i = 0; i < totalRows; ++i) {
+    for (int j = 0; j < totalCols; ++j) { 
+      std::cout << matrixcpy[i][j] << " ";
+    }
+    std::cout << std::endl;
+  } 
+
+
 
   outputFile.close();
   return EXIT_SUCCESS;
@@ -253,8 +270,7 @@ int prepareSimulation(simulationData_t& simulationData) {
     return EXIT_FAILURE;
   } else {
     runSimulation(simulationData);
-    /// NOTE: no se si el ultimo estado es el future o el past entonces por
-    /// mientras le copie el past al bin xd
+    ///NOTE: no se si el ultimo estado es el future o el past entonces por mientras le copie el past al bin xd
     writeToBin(simulationData);
   }
   return EXIT_SUCCESS;
