@@ -146,6 +146,8 @@ int writeToBin(simulationData_t& simulationData) {
     std::cerr << "ERROR: Output file error.\n";
     return EXIT_FAILURE;
   }
+
+  // memcpy the rows and the columns
   char rowBuf[8];
   char colBuf[8];
 
@@ -156,21 +158,22 @@ int writeToBin(simulationData_t& simulationData) {
   std::memcpy(colBuf, &simulationData.totalColumns,
               sizeof(simulationData.totalRows));
 
-
   outputFile.write(rowBuf, 8);
   outputFile.write(colBuf, 8);
 
-  //memcpy the matrix
+  // memcpy the matrix
   double matrix[totalRows][totalCols];
 
-  //copy vector into matrix
+  // copy vector into matrix
   for (uint64_t i = 0; i < totalRows; ++i) {
     for (uint64_t j = 0; j < totalCols; ++j) {
       matrix[i][j] = simulationData.pastPlate[i][j];
     }
   }
-  
-  char matrixBuf[(totalRows * totalCols * sizeof(double))];
+
+  uint64_t matrixSize = (totalRows * totalCols * sizeof(double));
+
+  char* matrixBuf = new char[matrixSize];
   std::memcpy(matrixBuf, matrix, totalRows * totalCols * sizeof(double));
   // for (int i = 0; i < (totalRows * totalCols * sizeof(double)); ++i) {
   //   std::cout << std::hex << std::setw(2) << std::setfill('0')
@@ -179,6 +182,8 @@ int writeToBin(simulationData_t& simulationData) {
   outputFile.write(matrixBuf, (totalRows * totalCols * sizeof(double)));
 
   outputFile.close();
+
+  delete[] matrixBuf;
   return EXIT_SUCCESS;
 }
 
