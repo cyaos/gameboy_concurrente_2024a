@@ -204,22 +204,25 @@ int prepareSimulation(simulationData_t& simulationData) {
 
 void runSimulation(simulationData_t& simulationData) {
   std::cout << "This function doesn't do anything yet :sob:\n";
-  simulationData.state++;
-  // Passes the plate to the next state
-  updatePlate(simulationData);
-  std::cout << "Current Plate\n";
-  checkPlateState(simulationData.pastPlate);  // TEMP
-  std::cout << "Future Plate\n";
-  checkPlateState(simulationData.futurePlate);  // TEMP
-  // TODO(you): A method to check if the temp is equilibrated
-  // If it is, it should return
-  if (!checkEquilibration(simulationData)) {
-    overWrite(simulationData);
-  } else {
-    // break;
+  bool equilibrated = checkEquilibration(simulationData);
+  while (!equilibrated) {
+    simulationData.state++;
+    // Passes the plate to the next state
+    updatePlate(simulationData);
+    std::cout << "Current Plate\n";
+    checkPlateState(simulationData.pastPlate);  // TEMP
+    std::cout << "Future Plate\n";
+    checkPlateState(simulationData.futurePlate);  // TEMP
+    // TODO(you): A method to check if the temp is equilibrated
+    // If it is, it should return
+    if (!checkEquilibration(simulationData)) {
+      overWrite(simulationData);
+    } else {
+      equilibrated = true;
+    }
+    // TODO(you): A method to copy the plate to the past plate
+    // if the plate is not yet equilibrated
   }
-  // TODO(you): A method to copy the plate to the past plate
-  // if the plate is not yet equilibrated
 }
 
 bool checkEquilibration(simulationData_t& simulationData) {
