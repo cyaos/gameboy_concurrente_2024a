@@ -2,13 +2,20 @@
 
 The following project is about a program that simulates heat transfer to a plate
 of a specific material. The goal is to to find the moment where it reaches thermal
-equilibrium.
+equilibrium. First we must create a serial version, so then we can apply the profiling
+method to optimize it making parallel some region of the codes using the `Open MP`.
+technology.
 
 
 # User Manual:
 
 This program was designed to run in 64-bit Unix-like operating systems like
 `GNU/Linux` and `Mac OS`.
+
+
+## Program Design:
+
+[Design Document][./design/design.md]
 
 
 ## Program Build / Compilation:
@@ -83,47 +90,12 @@ Using current CPU cores available as total_threads.
 ```
 
 
-# Profiling:
-
-Profilling is an useful method to determine which code regions use more resources
-like CPU power in a program. Normally there is a relationship, where from the 100%
-of the code, a 10% takes more resources than the 90% left. In this case we used
-`Callgrind` from the `Valgrind` tool set to measure stats in the serial version of
-the program to probe information and have a better idea of what exactly we must
-optimize in our parallel version.
-
-```
-make clean
-
-make debug  # Include the source code in the executable file (-g flag).
-
-valgrind --tool=callgrind --separate-threads=yes ./bin/proyect_2 ./tests/...
-```
-
-`Valgrind` generate a report in a date base, so in orden to understand the data, is necesaary
-to visualize it. Fortunately, for this purpose there is a tool called `KCachegrind`.
-
-In a terminal in the same directory where the files `callgrind.out.6615` and
-`callgrind.out.6615-01` where generated, type the following command:
-
-```
-kcachegrind &
-```
-
-![KCachegrind report][kcachegrind.png]
-
-
-As we can see, from all the regions of the code, `updateCell` and `updatePlate`
-are the ones that stays more time in the execution stack and execute more instructions.
-These are great candidates to be optimized.
-
-
 # Performance Analysis:
 
 Due that there are two implementations of the program, one serial and other
-parallel that use the technology `Open Mp`, is interesting to compare both
+parallel that use the technology `Open MP`, is interesting to compare both
 versions in terms of performance during their execution. Using a large test case
-for both versions, we measurured the execution time in a slave node in the Arenal
+for both versions, we measured the execution time in a slave node in the Arenal
 computer cluster.
 
 We used the `perf` tool for this purpose, because it gives relevant and useful
@@ -152,12 +124,17 @@ S = T serial / T parallel
 S = 215.61 / 164.89 = 1.31
 ```
 
-# Efficiency (E):
+## Efficiency (E):
 
 ```
-E = speed up / workers
+E = speed up / total threads
 E = 1.31 / 4 = 0.32
 ```
+
+
+## Graphic:
+
+![serial-omp_graphic][serial-omp_graphic.png]
 
 
 # Credits:
