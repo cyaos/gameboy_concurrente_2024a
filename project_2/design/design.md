@@ -35,7 +35,7 @@ In a terminal in the same directory where the files `callgrind.out.6615` and
 kcachegrind &
 ```
 
-![KCachegrind report][kcachegrind.png]
+![KCachegrind report](kcachegrind.png)
 
 
 As we can see, from all the regions of the code, `updateCell` and `updatePlate`

@@ -71,9 +71,9 @@ procedure readPlate(dataSimulation)
   auxMatrix2 := *auxMatrix1
 
   // Read matrix values from the file
-  for row := 0 till dataSimulation.rows - 1 do
+  for row := 0 till dataSimulation.rows - 1 :
     auxMatrix2[row].resize(dataSimulation.columns)
-    for column := 0 till dataSimulation.columns - 1 do
+    for column := 0 till dataSimulation.columns - 1 do:
       file.read(reinterpret_cast<char*>(&auxMatrix2[row][column]), sizeof(double))
     end
   end
@@ -97,6 +97,39 @@ procedure readPlate(dataSimulation)
   delete auxMatrix1
 
   return EXIT_SUCCESS
+end procedure
+
+procedure writeToBin(simulationData[]):
+  fileName := simulationData.binary
+  finalK := toString(simulationData.state)
+  toInsert := "-" + finalK
+  insertPos := filename.findLastOf(".")
+
+  if inserPos != string_possition
+    filename.insert(insertPos, toInsert)
+
+  route = simulationData.directory + "/" + filename
+  outputFile = open_binary_output(route)
+
+  if outputFile is not open:
+    print "ERROR: Output file error."
+    return exit_failure
+
+  write_binary(outputFile, simulationData.totalRows, sizeof(size_t))
+  write_binary(outputFile, simulationData.totalColumns, sizeof(size_t))
+
+  for i from 0 to simulationData.totalRows - 1:
+    for j from 0 to simulationData.totalColumns - 1:
+      matrix[i][j] = simulationData.pastPlate[i][j]
+
+  matrixBuf = create_buffer(matrix, sizeof(double) * simulationData.totalRows * simulationData.totalColumns)
+  write_binary(outputFile, matrixBuf, sizeof(double) * simulationData.totalRows * simulationData.totalColumns)
+
+  close(outputFile)
+  delete matrixBuf
+
+  return exit_success
+
 end procedure
 
 procedure generateReport(simulationData)
@@ -145,4 +178,93 @@ procedure elapsedTime(seconds)
   format elapsedTime as "YYYY/MM/DD hh:mm:ss" using gmt
   // Returns the string of the formatted time
   return elapsedTime
+end procedure
+
+procedure prepareSimulation(simulationData):
+  resize_matrix(simulationData.futurePlate, simulationData.totalRows, simulationData.totalColumns)
+  resize_matrix(simulationData.pastPlate, simulationData.totalRows, simulationData.totalColumns)
+
+  if readPlate(simulationData) != exit_success:
+    print "ERROR: Something went wrong while reading the binary file"
+    return exit_failure
+  else:
+    runSimulation(simulationData)
+    writeToBin(simulationData)
+
+  return exit_success
+end procedure
+
+procedure runSimulation(simulationData):
+  equilibrated = false
+
+  while not equilibrated:
+    simulationData.state += 1
+    updatePlate(simulationData)
+
+    if not checkEquilibration(simulationData):
+      overWrite(simulationData)
+    else:
+      equilibrated = true
+
+end procedure
+
+procedure checkEquilibration(simulationData):
+  epsilon = simulationData.epsilon
+  equilibrated = true
+  rows = simulationData.totalRows
+  columns = simulationData.totalColumns
+
+  #pragma omp parallel for schedule(dynamic)
+  for i from 0 to rows * columns - 1:
+    row = i / rows
+    column = i % columns
+
+    if row > 0 and row < rows - 1 and column > 0 and column < columns - 1 and
+       abs(simulationData.futurePlate[row][column] - simulationData.pastPlate[row][column]) > epsilon:
+      equilibrated = false
+
+  return equilibrated
+end procedure
+
+procedure overWrite(simulationData):
+  rows = simulationData.totalRows
+  columns = simulationData.totalColumns
+
+  #pragma omp parallel for schedule(dynamic)
+  for i from 0 to rows * columns - 1:
+    row = i / rows
+    column = i % columns
+
+    if row > 0 and row < rows - 1 and column > 0 and column < columns - 1:
+      simulationData.pastPlate[row][column] = simulationData.futurePlate[row][column]
+end procedure
+
+procedure updatePlate(simulationData):
+  rows = simulationData.totalRows
+  columns = simulationData.totalColumns
+
+  #pragma omp parallel for schedule(dynamic)
+  for i from 0 to rows * columns - 1:
+    row = i / rows
+    column = i % columns
+
+    if row > 0 and row < rows - 1 and column > 0 and column < columns - 1:
+      updateCell(row, column, simulationData)
+end procedure
+
+procedure updateCell(row, column, simulationData):
+  adjacentCellSum = simulationData.pastPlate[row - 1][column] +
+                    simulationData.pastPlate[row][column + 1] +
+                    simulationData.pastPlate[row + 1][column] +
+                    simulationData.pastPlate[row][column - 1]
+
+  nextTemperature = calculateTemp(adjacentCellSum, simulationData.pastPlate[row][column], simulationData)
+  simulationData.futurePlate[row][column] = nextTemperature
+end procedure
+
+procedure calculateTemp(adjacentCellSum, currentPlate, simulationData):
+  lostEnergy = 4 * currentPlate
+  factor = (simulationData.time * simulationData.thermalDiffusivity) / (simulationData.dimentions * simulationData.dimentions)
+  nextTemperature = currentPlate + factor * (adjacentCellSum - lostEnergy)
+  return nextTemperature
 end procedure

@@ -1,0 +1,38 @@
+procedure main(argc, argv):
+  total_threads = 0
+  call checkArguments(argc, argv, total_threads)
+
+  print total_threads
+
+  call omp_set_num_threads()
+
+  dataSimulations[]
+
+  call readFile(argv[1], dataSimulations[])
+
+  print dataSimulations[]
+
+  for i in dataSimulations:
+    call prepareSimulation(dataSimulations[i])
+  end
+
+  call generateReport(dataSimulations[])
+
+  return exit_success
+end procedure
+
+procedure checkArguments:
+  if argc < 2:
+    print usage
+    call exit_failure
+
+  if argc == 3:
+    total_threads := stringToLong(argv[2])
+
+  else:
+    total_threads := call omp_get_num_procs()
+end procedure
+
+procedure printDataSimulations(dataSimulations[]):
+  call print all values
+end procedure

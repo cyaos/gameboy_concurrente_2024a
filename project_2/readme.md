@@ -15,7 +15,7 @@ This program was designed to run in 64-bit Unix-like operating systems like
 
 ## Program Design:
 
-[Design Document][./design/design.md]
+[Design Document](./design/design.md)
 
 
 ## Program Build / Compilation:
