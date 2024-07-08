@@ -21,10 +21,14 @@ int main(int argc, char* argv[]) {
 
   printDataSimulations(dataSimulations);  // TEST
   // prepareSimulation(dataSimulations[1]);
+  double start = omp_get_wtime();
   for (size_t index = 0; index < dataSimulations.size(); index++) {
     prepareSimulation(dataSimulations[index]);
   }
+  double end = omp_get_wtime();
+  double time = end - start;
   generateReport(dataSimulations);
+  printf("duracion: %.4lfs\n", time);
   return EXIT_SUCCESS;
 }
 
