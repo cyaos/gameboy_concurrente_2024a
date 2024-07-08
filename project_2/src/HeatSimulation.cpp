@@ -257,7 +257,7 @@ std::string elapsedTime(const time_t seconds) {
 
   // Convert the time:
   const std::tm& gmt = *std::gmtime(&seconds);
-  snprintf(elapsedTime, sizeof(elapsedTime), "%04d/%02d/%02d\t%02d:%02d:%02d",
+  snprintf(elapsedTime, sizeof elapsedTime, "%04d/%02d/%02d\t%02d:%02d:%02d",
            gmt.tm_year - 70, gmt.tm_mon, gmt.tm_mday - 1, gmt.tm_hour,
            gmt.tm_min, gmt.tm_sec);
 
@@ -312,7 +312,7 @@ bool checkEquilibration(simulationData_t& simulationData) {
 
   #pragma omp parallel for schedule(dynamic)
   for (size_t i = 0; i < rows * columns; i++) {
-    size_t row = i / rows;
+    size_t row = i / columns;
     size_t column = i % columns;
 
     if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1
@@ -330,7 +330,7 @@ void overWrite(simulationData_t& simulationData) {
 
   #pragma omp parallel for schedule(dynamic)
   for (size_t i = 0; i < rows * columns; i++) {
-    size_t row = i / rows;
+    size_t row = i / columns;
     size_t column = i % columns;
 
     if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1) {
@@ -356,7 +356,7 @@ void updatePlate(simulationData_t& simulationData) {
 
   #pragma omp parallel for schedule(dynamic)
   for (size_t i = 0; i < rows * columns; i++) {
-    size_t row = i / rows;
+    size_t row = i / columns;
     size_t column = i % columns;
 
     if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1) {
