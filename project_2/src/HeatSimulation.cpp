@@ -312,21 +312,45 @@ void runSimulation(simulationData_t& simulationData) {
 
 bool checkEquilibration(simulationData_t& simulationData) {
   double epsilon = simulationData.epsilon;
-  for (size_t i = 1; i <= simulationData.totalRows - 2; i++) {
-    for (size_t j = 1; j <= simulationData.totalColumns - 2; j++) {
-      if (std::abs(simulationData.futurePlate[i][j] -
-                   simulationData.pastPlate[i][j]) > epsilon) {
-        return false;
-      }
+  // for (size_t i = 1; i <= simulationData.totalRows - 2; i++) {
+  //   for (size_t j = 1; j <= simulationData.totalColumns - 2; j++) {
+  //     if (std::abs(simulationData.futurePlate[i][j] -
+  //                  simulationData.pastPlate[i][j]) > epsilon) {
+  //       return false;
+  //     }
+  //   }
+  // }
+  // return true;
+  bool equilibrated = true;
+  size_t rows = simulationData.totalRows;
+  size_t columns = simulationData.totalColumns;
+  #pragma omp parallel for schedule(dynamic)
+  for (size_t i = 0; i < rows * columns; i++) {
+    size_t row = i / rows;
+    size_t column = i % columns;
+    if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1
+    && std::abs(simulationData.futurePlate[row][column] -
+    simulationData.pastPlate[row][column]) > epsilon) {
+      equilibrated = false;
     }
   }
-  return true;
+  return equilibrated;
 }
 
 void overWrite(simulationData_t& simulationData) {
-  for (size_t i = 0; i < simulationData.totalRows - 1; i++) {
-    for (size_t j = 0; j < simulationData.totalColumns - 1; j++) {
-      simulationData.pastPlate[i][j] = simulationData.futurePlate[i][j];
+  // for (size_t i = 0; i < simulationData.totalRows - 1; i++) {
+  //   for (size_t j = 0; j < simulationData.totalColumns - 1; j++) {
+  //     simulationData.pastPlate[i][j] = simulationData.futurePlate[i][j];
+  //   }
+  // }
+  size_t rows = simulationData.totalRows;
+  size_t columns = simulationData.totalColumns;
+  #pragma omp parallel for schedule(dynamic)
+  for (size_t i = 0; i < rows * columns; i++) {
+    size_t row = i / rows;
+    size_t column = i % columns;
+    if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1) {
+      simulationData.pastPlate[row][column] = simulationData.futurePlate[row][column];
     }
   }
 }
