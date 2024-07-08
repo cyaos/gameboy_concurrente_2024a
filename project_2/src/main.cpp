@@ -19,11 +19,11 @@ int main(int argc, char* argv[]) {
   readFile(argv[1], dataSimulations);
 
   printDataSimulations(dataSimulations);  // TEST
-  prepareSimulation(dataSimulations[1]);
-  // for (size_t index = 0; index < dataSimulations.size(); index++) {
-  //   prepareSimulation(dataSimulations[index]);
-  // }
-
+  // prepareSimulation(dataSimulations[1]);
+  for (size_t index = 0; index < dataSimulations.size(); index++) {
+    prepareSimulation(dataSimulations[index]);
+  }
+  generateReport(dataSimulations);
   return EXIT_SUCCESS;
 }
 
