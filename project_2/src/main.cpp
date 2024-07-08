@@ -57,4 +57,3 @@ void printDataSimulations(std::vector<simulationData_t> dataSimulations) {
     std::cout << dataSimulations[i].epsilon << "\n";
   }
 }
-

@@ -1,6 +1,6 @@
 // Copyright [2024] Gameboy
 
-#include "HeatSimulation.hpp"
+#include <omp.h>
 
 #include <cmath>
 #include <cstring>
@@ -8,7 +8,8 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
-#include <omp.h>
+
+#include "HeatSimulation.hpp"
 
 void readFile(const std::string fileRoute,
               std::vector<simulationData_t>& dataSimulations) {
@@ -176,15 +177,13 @@ int writeToBin(simulationData_t& simulationData) {
 
   char* matrixBuf = new char[matrixSize];
   std::memcpy(matrixBuf, matrix, totalRows * totalCols * sizeof(double));
-  // for (int i = 0; i < (totalRows * totalCols * sizeof(double)); ++i) {
-  //   std::cout << std::hex << std::setw(2) << std::setfill('0')
-  //             << (static_cast<int>(matrixBuf[i]) & 0xFF) << " ";
-  // }
+
   outputFile.write(matrixBuf, (totalRows * totalCols * sizeof(double)));
 
   outputFile.close();
 
   delete[] matrixBuf;
+
   return EXIT_SUCCESS;
 }
 
@@ -268,8 +267,7 @@ std::string elapsedTime(const time_t seconds) {
 
 int prepareSimulation(simulationData_t& simulationData) {
   // The matrices are initialized with the dimentions.
-  // The dimentions are already initialized within the struct
-  // with a value of 0
+  // The dimentions are already initialized within the struct with a value of 0.
   simulationData.futurePlate.resize(
       simulationData.totalRows,
       std::vector<double>(simulationData.totalColumns));
@@ -277,18 +275,16 @@ int prepareSimulation(simulationData_t& simulationData) {
       simulationData.totalRows,
       std::vector<double>(simulationData.totalColumns));
 
-  // Makes sure the plate file is accessible before the
-  // simulation takes place
+  // Makes sure the plate file is accessible before the simulation takes place:
   if (!(readPlate(simulationData) == EXIT_SUCCESS)) {
     std::cerr << "ERROR: Something went wrong while reading the"
               << " binary file\n";
     return EXIT_FAILURE;
   } else {
     runSimulation(simulationData);
-    /// NOTE: no se si el ultimo estado es el future o el past entonces por
-    /// mientras le copie el past al bin xd
     writeToBin(simulationData);
   }
+
   return EXIT_SUCCESS;
 }
 
@@ -296,12 +292,10 @@ void runSimulation(simulationData_t& simulationData) {
   bool equilibrated = false;
   while (!equilibrated) {
     simulationData.state++;
-    // Passes the plate to the next state
+
+    // Passes the plate to the next state:
     updatePlate(simulationData);
-    // std::cout << "Current Plate\n";
-    // checkPlateState(simulationData.pastPlate);  // TEMP
-    // std::cout << "Future Plate\n";
-    // checkPlateState(simulationData.futurePlate);  // TEMP
+
     if (!checkEquilibration(simulationData)) {
       overWrite(simulationData);
     } else {
@@ -312,22 +306,15 @@ void runSimulation(simulationData_t& simulationData) {
 
 bool checkEquilibration(simulationData_t& simulationData) {
   double epsilon = simulationData.epsilon;
-  // for (size_t i = 1; i <= simulationData.totalRows - 2; i++) {
-  //   for (size_t j = 1; j <= simulationData.totalColumns - 2; j++) {
-  //     if (std::abs(simulationData.futurePlate[i][j] -
-  //                  simulationData.pastPlate[i][j]) > epsilon) {
-  //       return false;
-  //     }
-  //   }
-  // }
-  // return true;
   bool equilibrated = true;
   size_t rows = simulationData.totalRows;
   size_t columns = simulationData.totalColumns;
+
   #pragma omp parallel for schedule(dynamic)
   for (size_t i = 0; i < rows * columns; i++) {
     size_t row = i / rows;
     size_t column = i % columns;
+
     if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1
     && std::abs(simulationData.futurePlate[row][column] -
     simulationData.pastPlate[row][column]) > epsilon) {
@@ -338,19 +325,17 @@ bool checkEquilibration(simulationData_t& simulationData) {
 }
 
 void overWrite(simulationData_t& simulationData) {
-  // for (size_t i = 0; i < simulationData.totalRows - 1; i++) {
-  //   for (size_t j = 0; j < simulationData.totalColumns - 1; j++) {
-  //     simulationData.pastPlate[i][j] = simulationData.futurePlate[i][j];
-  //   }
-  // }
   size_t rows = simulationData.totalRows;
   size_t columns = simulationData.totalColumns;
+
   #pragma omp parallel for schedule(dynamic)
   for (size_t i = 0; i < rows * columns; i++) {
     size_t row = i / rows;
     size_t column = i % columns;
+
     if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1) {
-      simulationData.pastPlate[row][column] = simulationData.futurePlate[row][column];
+      simulationData.pastPlate[row][column] =
+        simulationData.futurePlate[row][column];
     }
   }
 }
@@ -360,6 +345,7 @@ void checkPlateState(std::vector<std::vector<double>>& plate) {
     for (size_t column = 0; column < plate[row].size(); column++) {
       std::cout << plate[row][column] << " ";
     }
+
     std::cout << "\n";
   }
 }
@@ -367,10 +353,12 @@ void checkPlateState(std::vector<std::vector<double>>& plate) {
 void updatePlate(simulationData_t& simulationData) {
   size_t rows = simulationData.totalRows;
   size_t columns = simulationData.totalColumns;
+
   #pragma omp parallel for schedule(dynamic)
   for (size_t i = 0; i < rows * columns; i++) {
     size_t row = i / rows;
     size_t column = i % columns;
+
     if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1) {
       updateCell(row, column, simulationData);
     }
@@ -384,19 +372,21 @@ void updateCell(size_t row, size_t column, simulationData_t& simulationData) {
                            simulationData.pastPlate[row][column + 1] +
                            simulationData.pastPlate[row + 1][column] +
                            simulationData.pastPlate[row][column - 1];
-  // Calls calculate temp to get the next temperature
+
+  // Calls calculate temp to get the next temperature.
   double nextTemperature = calculateTemp(
       adjacentCellSum, simulationData.pastPlate[row][column], simulationData);
+
   // Save the new temperature into the future plate.
   simulationData.futurePlate[row][column] = nextTemperature;
 }
 
 double calculateTemp(double adjacentCellSum, double currentPlate,
                      simulationData_t& simulationData) {
-  // Calculate the energy lost per cel. The 4 is
-  // based on the amount of cell interactions.
-  // Up, down, left and right
+  // Calculate the energy lost per cel. The 4 is based on the amount of cell
+  // interactions. Up, down, left and right.
   double lostEnergy = 4 * currentPlate;
+
   // Calculates a factor that influences the rate of heat diffusion,
   // based on the simulation's time step, thermal diffusivity,
   // and the grid dimensions.
