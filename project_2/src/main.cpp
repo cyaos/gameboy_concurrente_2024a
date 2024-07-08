@@ -13,6 +13,7 @@ int main(int argc, char* argv[]) {
   checkArguments(argc, argv, total_threads);
 
   std::cout << "Total threads " << total_threads << "\n";  // TEST
+  omp_set_num_threads(total_threads);
 
   std::vector<simulationData_t> dataSimulations;
 
@@ -38,7 +39,7 @@ void checkArguments(int argc, char* argv[], size_t &total_threads) {
     total_threads = std::stoll(argv[2]);
   } else {
     std::cout << "Using current CPU cores available as total_threads.\n";
-    total_threads = std::thread::hardware_concurrency();
+    total_threads = omp_get_num_procs();
   }
 }
 

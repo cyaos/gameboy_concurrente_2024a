@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <omp.h>
 
 void readFile(const std::string fileRoute,
               std::vector<simulationData_t>& dataSimulations) {
@@ -301,16 +302,11 @@ void runSimulation(simulationData_t& simulationData) {
     // checkPlateState(simulationData.pastPlate);  // TEMP
     // std::cout << "Future Plate\n";
     // checkPlateState(simulationData.futurePlate);  // TEMP
-    // TODO(you): A method to check if the temp is equilibrated
-    // If it is, it should return
     if (!checkEquilibration(simulationData)) {
       overWrite(simulationData);
     } else {
       equilibrated = true;
     }
-
-    // TODO(you): A method to copy the plate to the past plate
-    // if the plate is not yet equilibrated
   }
 }
 
@@ -345,9 +341,13 @@ void checkPlateState(std::vector<std::vector<double>>& plate) {
 }
 
 void updatePlate(simulationData_t& simulationData) {
-  for (size_t row = 1; row <= simulationData.totalRows - 2; row++) {
-    for (size_t column = 1; column <= simulationData.totalColumns - 2;
-         column++) {
+  size_t rows = simulationData.totalRows;
+  size_t columns = simulationData.totalColumns;
+  #pragma omp parallel for schedule(dynamic)
+  for (size_t i = 0; i < rows * columns; i++) {
+    size_t row = i / rows;
+    size_t column = i % columns;
+    if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1) {
       updateCell(row, column, simulationData);
     }
   }
