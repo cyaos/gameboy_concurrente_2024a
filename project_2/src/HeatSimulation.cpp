@@ -318,6 +318,7 @@ bool checkEquilibration(simulationData_t& simulationData) {
     if (row > 0 && row < rows - 1 && column > 0 && column < columns - 1
     && std::abs(simulationData.futurePlate[row][column] -
     simulationData.pastPlate[row][column]) > epsilon) {
+      #pragma omp critical
       equilibrated = false;
     }
   }
