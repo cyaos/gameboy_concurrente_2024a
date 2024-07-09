@@ -126,7 +126,7 @@ void checkArguments(int argc, char* argv[], size_t& total_threads,
 
   } else {
     std::cout << "Using current CPU cores available as total_threads.\n";
-    total_threads = std::thread::hardware_concurrency();
+    total_threads = omp_get_max_threads();
     std::cout << "Using current CPUs available as number of processes.\n";
     total_processes = -1;
   }
