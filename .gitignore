@@ -31,3 +31,5 @@ doc/
 *.valgrind
 *.vgd
 
+# Jobs to heavy to upload
+job020/

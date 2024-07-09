@@ -2,7 +2,7 @@
 
 # Compiler and tool flags
 CC=cc
-XC=g++
+XC=mpic++
 DEFS=
 FLAGS=$(strip -Wall -Wextra -fopenmp$(DEFS))
 FLAGC=$(FLAGS) -std=gnu11
