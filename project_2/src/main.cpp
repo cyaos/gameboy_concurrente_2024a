@@ -6,11 +6,24 @@
 // PROGRAM ARGUMENTS:
 // - argv[0] = program name
 // - argv[1] = job path / input file
-// - argv[2] = total threads
-void checkArguments(int argc, char* argv[], size_t& total_threads,
-                    int& total_processes);
-int determineLowest(uint64_t workload[], int total_processes);
+/**
+ * @brief Checks the command-line arguments and sets the number of threads and processes.
+ * @param argc argument count.
+ * @param argv the arguments.
+ * @param total_threads variable that will store the total number of threads.
+ * @param total_processes variable that will store the total number of processes.
+ */
+void checkArguments(int argc, char* argv[],
+                    size_t& total_threads, int& total_processes);
 
+/**
+ * @brief main that initializes MPI, reads simulation data from a file, distributes work among processes, 
+ * performs the simulations, and generates a report.
+ * 
+ * @param argc argument count.
+ * @param argv array containing the arguments.
+ * @return error code
+ */
 int main(int argc, char* argv[]) {
   size_t total_threads = 0;
   int total_processes = 0;
@@ -119,6 +132,10 @@ void checkArguments(int argc, char* argv[], size_t& total_threads,
   }
 }
 
+/**
+ * @brief Prints the details of each simulation data entry.
+ * @param dataSimulations vector that contains the data.
+ */
 void printDataSimulations(std::vector<simulationData_t> dataSimulations) {
   // USED TO CHECK IF IT IS READING THE TXT FILES CORRECTLY
   // To test, enter ./bin/project_2 ./tests/job001/job001.txt
@@ -132,18 +149,4 @@ void printDataSimulations(std::vector<simulationData_t> dataSimulations) {
     std::cout << dataSimulations[i].dimentions << " ";
     std::cout << dataSimulations[i].epsilon << "\n";
   }
-}
-
-int determineLowest(uint64_t workload[], int total_processes) {
-  int min_index = 0;
-  uint64_t min = workload[0];
-
-  for (int i = 1; i < total_processes; ++i) {
-    if (workload[i] < min) {
-      min = workload[i];
-      min_index = i;
-    }
-  }
-
-  return min_index;
 }
