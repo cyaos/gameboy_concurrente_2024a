@@ -90,7 +90,7 @@ Using current CPU cores available as total_threads.
 ```
 
 
-# Performance Analysis:
+# Performance Analysis - (Serial and Open MP):
 
 Due that there are two implementations of the program, one serial and other
 parallel that use the technology `Open MP`, is interesting to compare both
@@ -135,6 +135,50 @@ E = 1.31 / 4 = 0.32
 ## Graphic:
 
 ![serial-omp_graphic][serial-omp_graphic.png]
+
+
+# Performance Analysis - (Open MP and MPI):
+
+To verify if there was a performance improvement in the program, the development
+team tested it in the Arenal Computer Cluster.
+
+## Distributed Version (MPI):
+
+Here we measured performance running the program in all the available slave nodes
+in the cluster. We created as much procecces as processor cores in it. We only
+created one thread in each process.
+
+### Speed Up (S):
+
+-.
+
+
+## Efficiency (E):
+
+-.
+
+
+## Hybrid Version (Open MP + MPI):
+
+Here we measured performance running the program in all the available slave nodes
+in the cluster. We created one process for each slave node and as much execution
+threads as processor cores available.
+
+
+### Speed Up (S):
+
+-.
+
+
+## Efficiency (E):
+
+-.
+
+
+## Performance Discussion:
+
+-After measuring each test run of the program, we can we can have various conclusions
+about the results obtained. We got the ... performace ...
 
 
 # Credits:

@@ -1,5 +1,19 @@
+// MPI global constants:
+process_number
+process_count
+process_hostname
+any_process
+any_tag
+
 procedure main(argc, argv):
+
+  call determinelowest(workload[], total_processes)
+
+  MPI_Init(&argc, &argv)
+
   total_threads = 0
+
+  MPI_Init(&argc, &argv)
   call checkArguments(argc, argv, total_threads)
 
   print total_threads
@@ -8,15 +22,85 @@ procedure main(argc, argv):
 
   dataSimulations[]
 
-  call readFile(argv[1], dataSimulations[])
+  process_number = -1;
+  MPI_Comm_rank(MPI_COMM_WORLD, process_number)
 
-  print dataSimulations[]
+  process_count = -1;
+  MPI_Comm_size(MPI_COMM_WORLD, &process_count);
 
-  for i in dataSimulations:
-    call prepareSimulation(dataSimulations[i])
-  end
+  if total_processes == -1 || total_processes > process_count
+    total_processes := process_count
 
-  call generateReport(dataSimulations[])
+  process_hostname[MPI_MAX_PROCESSOR_NAME] = {'\0'}
+    hostname_length = -1;
+    MPI_Get_processor_name(process_hostname, hostname_length)
+
+      if process_number == 0
+      readFile(argv[1], dataSimulations)
+
+      if process_count == 1:
+        double start = omp_get_wtime()
+
+        for index in dataSimulations.size:
+          prepareSimulation(dataSimulations[index])
+
+        generateReport(dataSimulations);
+        print("duracion: %.4lfs\n", time);
+
+      else:
+        current_index = 0;
+        workload[total_processes] = {0};  // We only use chosen amount
+
+        while current_index < dataSimulations.size():
+          // We find the process that has the lowest workload assigned
+          dest_process_num = determineLowest(workload, total_processes)
+
+          // Edit the workload:
+          workload[dest_process_num] +=
+              (dataSimulations[current_index].totalColumns *
+               dataSimulations[current_index].totalRows);
+
+          // Send datasimulation:
+          MPI_Send(&dataSimulations[current_index],
+                   sizeof(dataSimulations[current_index]), MPI_BYTE,
+                   dest_process_num, 0, MPI_COMM_WORLD)
+
+          current_index += 1
+        }
+
+        simulationData_t nullData
+        nullData.totalRows = 0
+
+        // Send it to ALL processes:
+        for i in process_count:
+          MPI_Send(&nullData, sizeof(nullData), MPI_BYTE, i, 0, MPI_COMM_WORLD)
+
+        MPI_Barrier(MPI_COMM_WORLD)
+        generateReport(dataSimulations)
+
+    else:
+
+      toSimulateþ[]
+      simulationData_t data
+
+      while true:
+        MPI_Recv(&data, sizeof(simulationData_t), MPI_BYTE, MPI_ANY_SOURCE,
+                 MPI_ANY_TAG, MPI_COMM_WORLD, MPI_STATUS_IGNORE)
+        if data.totalRows == 0
+          break
+
+        toSimulate.push_back(data)
+
+      for i in i toSimulate.size:
+        print "reached prepare simulation\n"
+        prepareSimulation(toSimulate[i])
+
+      MPI_Barrier(MPI_COMM_WORLD);
+
+    MPI_Finalize();
+
+  else:
+    print "Could not initialize MPI"
 
   return exit_success
 end procedure
@@ -35,4 +119,18 @@ end procedure
 
 procedure printDataSimulations(dataSimulations[]):
   call print all values
+end procedure
+
+procedure determineLowest(workload[], total_processes):
+  min_index := 0
+  min := workload[0]
+
+  for (i in total_processes)
+    if workload[i] < min
+      min := workload[i]
+      min_index := i
+    end
+  end
+
+  return min_index;
 end procedure
