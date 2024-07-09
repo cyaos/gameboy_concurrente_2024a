@@ -5,7 +5,8 @@
 
 #include <inttypes.h>
 #include <omp.h>
-
+#include <mpi.h>
+#include <algorithm>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -66,7 +67,10 @@ void checkArguments(int argc, char* argv[], size_t& total_threads);
 /// @param dataSimulation Vector that contains all the data simulations.
 void printDataSimulations(std::vector<simulationData_t> dataSimulations);
 
-void initPlate(std::string inputPath);
+/// @brief Recieves the process information
+/// @param simulationData The vector of simulation information
+/// @return EXIT_SUCCESS if it is successful
+int recieveData(std::vector<simulationData_t>& simulationData);
 
 /// @brief Checks to see if the plate is read correctly
 /// before running the simulation
@@ -146,5 +150,23 @@ bool checkEquilibration(simulationData_t& simulationData);
 /// @brief Copies the future plate onto the past plate.
 /// @param simulationData The data to be handled.
 void overWrite(simulationData_t& simulationData);
+
+/// @brief Calulates which simulation the current process
+/// should start with.
+/// @param rank The process rank number
+/// @param end The end of the vector
+/// @param workers The amount of workers
+/// @param begin The start of the vector
+/// @return The index to which the process should start handling
+int calculateStart(int rank, int end, int workers, int begin);
+
+/// @brief Calulates which simulation the current process
+/// should end with.
+/// @param rank The process rank number
+/// @param end The end of the vector
+/// @param workers The amount of workers
+/// @param begin The start of the vector
+/// @return The index to which the process should end handling with
+int calculateEnd(int rank, int end, int workers, int begin);
 
 #endif  // HEATSIMULATION_HPP

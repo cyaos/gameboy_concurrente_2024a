@@ -402,3 +402,45 @@ double calculateTemp(double adjacentCellSum, double currentPlate,
 
   return nextTemperature;
 }
+
+int recieveData(std::vector<simulationData_t>& simulationData) {
+  int start = 0, end = simulationData.size();
+  int error = EXIT_SUCCESS;
+
+  // Obtain total number of processes
+  int process_count = -1;
+  MPI_Comm_size(MPI_COMM_WORLD, &process_count);
+
+  // Start and end to distribute simulations
+  int start_index = -1, end_index = -1;
+
+  // Procesos MPI
+  for (int source = 1; source < process_count; ++source) {
+    // Calculate the start and end index of every process
+    start_index = calculateStart(source, end, process_count, start);
+    end_index = calculateEnd(source, end, process_count, start);
+
+    for (int simulation_index = start_index; simulation_index < end_index;
+    ++simulation_index) {
+      // Recieve the data of every process
+      if (MPI_Recv(&simulationData[simulation_index].state, 1, MPI_INT64_T,
+        source, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS) {
+        std::cerr << "ERROR: Could not recieve data correctly.\n";
+        error = EXIT_FAILURE;
+      }
+    }
+  }
+  return error;
+}
+
+int calculateStart(int rank, int end, int workers, int begin) {
+  // Calculate total range to distribute the simulations
+  const int range = end - begin;
+  // Return the start index of the current process
+  return begin + rank * (range / workers) + std::min(rank, range % workers);
+}
+
+int calculateEnd(int rank, int end, int workers, int begin) {
+  // Calculates the start to return the start of the next process
+  return calculateStart(rank + 1, end, workers, begin);
+}
