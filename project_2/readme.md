@@ -138,9 +138,6 @@ versions in terms of performance during their execution. Using a large test case
 for both versions, we measured the execution time in a slave node in the Arenal
 computer cluster.
 
-We used the `perf` tool for this purpose, because it gives relevant and useful
-information about the execution of the programs.
-
 
 ## Results:
 
@@ -174,7 +171,7 @@ E = 1.31 / 4 = 0.32
 
 ## Graphic:
 
-![serial-omp_graphic][serial-omp_graphic.png]
+![serial-omp_graphic](./img/serial-omp_graphic.png)
 
 
 # Performance Analysis - (Open MP and MPI):
@@ -190,12 +187,15 @@ created one thread in each process.
 
 ### Speed Up (S):
 
--.
-
+```
+S = 325.989 / 170.975 = 1.91
+```
 
 ## Efficiency (E):
 
--.
+```
+E = 1.91 / 4 = 0.48
+```
 
 
 ## Hybrid Version (Open MP + MPI):
@@ -207,19 +207,31 @@ threads as processor cores available.
 
 ### Speed Up (S):
 
--.
+```
+S = 325.989 / 101.36 = 3.22
+```
 
 
 ## Efficiency (E):
 
--.
+```
+E = 3.22 / 4 = 0.805
+```
 
 
 ## Performance Discussion:
 
--After measuring each test run of the program, we can we can have various conclusions
-about the results obtained. We got the ... performace ...
+After measuring each test run of the program, we can we can have various conclusions
+about the results obtained. We got a better performace times in the distributed versions
+of the progra, this because now it is running in more machines, so now it has more resoruces
+like CPU power. Comparing the pure MPI version and the hybrid one, we got better results
+in the latter. This happens because now the program is using both MPI and Open MP technologies
+to calculate the results, so there is more parallelism during its execution.
 
+
+## Graphic:
+
+![Versions comparison](./img/compare.png)
 
 # Credits:
 
