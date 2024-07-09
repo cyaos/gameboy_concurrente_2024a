@@ -150,3 +150,5 @@ help:
 	@echo "  ubsan     Build for detecting undefined behavior"
 
 FLAG += -fopenmp
+CC=mpicc
+XC=mpic++

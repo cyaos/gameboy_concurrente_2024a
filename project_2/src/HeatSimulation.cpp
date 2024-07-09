@@ -423,7 +423,7 @@ int recieveData(std::vector<simulationData_t>& simulationData) {
     for (int simulation_index = start_index; simulation_index < end_index;
     ++simulation_index) {
       // Recieve the data of every process
-      if (MPI_Recv(&simulationData[simulation_index].state, 1, MPI_INT64_T,
+      if (MPI_Recv(&simulationData[simulation_index].state, 1, MPI_UINT64_T,
         source, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS) {
         std::cerr << "ERROR: Could not recieve data correctly.\n";
         error = EXIT_FAILURE;

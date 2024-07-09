@@ -92,7 +92,7 @@ int main(int argc, char* argv[]) {
     for (int simulation_index = start_index; simulation_index <
     end_index; ++simulation_index) {
       if (MPI_Send(&dataSimulations[simulation_index].state, 1,
-      MPI_INT64_T, 0, 0, MPI_COMM_WORLD) != MPI_SUCCESS) {
+      MPI_UINT64_T, 0, 0, MPI_COMM_WORLD) != MPI_SUCCESS) {
         std::cerr << "ERROR: Could not send data.\n";
         error = EXIT_FAILURE;
       }
