@@ -27,6 +27,9 @@ To easy the compilation process, a make file is included. This file has some
 defined rules to compile the program. There is more information about this topic
 at the end of this section.
 
+if using a computer cluster like Arenal, compile and distribute work in the master
+node, and run processess on slave nodes.
+
 **Steps:**
 
 1. Open a terminal
@@ -44,6 +47,14 @@ make clean
 
 make
 ```
+
+If using the Arenal cluster, use the included `Make` file. Make sure that the file
+included `XC=mpic+`
+
+```
+make
+```
+
 
 4. Compilation including extra tools:
 
@@ -87,6 +98,35 @@ the number of CPU cores available at the moment the program will start its execu
 ./bin/project_2 ./tests/job001/job001.txt
 
 Using current CPU cores available as total_threads.
+```
+
+
+Arenal Cluster:
+
+Remember to previsuly setup the MPI config file to assign and map workload to each
+slave node.
+```
+#!/bin/bash
+
+### Execution file of jobs of slurm(queue system)
+
+#SBATCH --overcommit          # Run more jobs than the defined in SLURM nodes
+#SBATCH -J test               # Job name
+#SBATCH -o job.%j.out         # Name of stdout output file (%j expands to jobId)
+#SBATCH -N 2                  # Total number of nodes requested
+#SBATCH -n 8                  # Total number of mpi tasks requested
+#SBATCH -t 01:00:00           # Run time (hh:mm:ss) - 30 min
+#SBATCH -p normal              # Partition to use, can be: debug, normal
+
+# Launch MPI-based executable
+
+prun ./bin/project_2 ./tests/job002/job002.txt program_commands_and_args
+```
+
+
+Finally run:
+```
+batch-job.mpi
 ```
 
 
